@@ -4,9 +4,7 @@
 
 Sigue una solicitud desde una interfaz de Linux hasta un servidor web, un disco compartido o una extensión telefónica. Cada módulo parte de un problema concreto y acompaña los apuntes originales con comandos para comprobar el resultado.
 
-[Buscar prácticas](https://iclexi.github.io/linux-sysadmin-labs/?lang=es) · [Plantilla para el informe](REPORT.es.md)
-
-![Linux · Índice interactivo](docs/es.png)
+[Plantilla para el informe](REPORT.es.md)
 
 ## Por dónde empezar
 
@@ -31,8 +29,6 @@ Sigue una solicitud desde una interfaz de Linux hasta un servidor web, un disco 
 ## Reproducir una práctica
 
 Empieza con una instantánea de la máquina y una red privada de pruebas. Abre un módulo y compara las comprobaciones con los apuntes originales enlazados en cada ejercicio. Anota tus resultados reales, incluidos los fallos. Las comprobaciones presuponen que ya instalaste los servicios correspondientes.
-
-El índice funciona sin conexión. Abre `index.html` en tu equipo. El progreso se guarda en este navegador si el almacenamiento está disponible.
 
 ---
 

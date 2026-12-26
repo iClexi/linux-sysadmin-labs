@@ -1,6 +1,6 @@
 # Linux Sysadmin Labs
 
-Maintain both languages under `labs/` and match each relative link to its actual case. The standalone explorer reads `labs.js` and uses no backend. Keep topic names, command examples and the two catalogs consistent. Test the language picker, search, progress and a local file opening without a network. Do not run exercise commands on a workstation.
+Keep the module index navigable directly in GitHub. Pair English and Spanish guides under `labs/`, verify source links and test the report templates. Never run exercise commands on a workstation.
 
 ## Before submitting
 

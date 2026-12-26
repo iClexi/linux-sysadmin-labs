@@ -4,9 +4,7 @@
 
 Follow a request from a Linux interface to a web server, a shared disk or a phone extension. Each module starts with a concrete problem and pairs the original lab notes with commands for checking the result.
 
-[Browse and search](https://iclexi.github.io/linux-sysadmin-labs/) · [Download a report template](REPORT.md)
-
-![Linux · Interactive index](docs/en.png)
+[Download a report template](REPORT.md)
 
 ## Choose a starting point
 
@@ -31,8 +29,6 @@ Follow a request from a Linux interface to a web server, a shared disk or a phon
 ## Reproduce a lab
 
 Start with a VM snapshot and a private test network. Open a module and compare its checks with the original Spanish notes linked under each exercise. Record your actual result, including failures. The checks assume the relevant services are already installed.
-
-The searchable index also works offline. Open `index.html` locally. Progress is kept in this browser when storage is available.
 
 ---
 
