@@ -4,7 +4,9 @@
 
 A blog survives a container restart. Will it survive recreation? Trace the web files and the database to separate persistent volumes.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/Laboratorio-8-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
 
@@ -18,7 +20,7 @@ docker info --format '{{.ServerVersion}}'
 docker ps
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-8-Adrian-Alcantara/blob/main/Practica%201%20-%20Instalacion%20y%20configuracion%20de%20Docker)
+[Video 8.1](https://youtu.be/NU4SpaCJSgE) · [Apuntes en español](notes/08-01.es.txt)
 
 ### 2. Portainer and Nginx
 
@@ -29,7 +31,7 @@ docker ps --format 'table {{.Names}}\t{{.Ports}}'
 sudo nginx -t
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-8-Adrian-Alcantara/blob/main/Practica%202%20-%20Instalacion%20de%20Portainer)
+[Video 8.2](https://youtu.be/HE86PGQovWc) · [Apuntes en español](notes/08-02.es.txt)
 
 ### 3. WordPress with Compose
 
@@ -41,7 +43,7 @@ docker compose ps
 docker volume ls
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-8-Adrian-Alcantara/blob/main/Practica%203%20-%20Despliegue%20de%20contenedor%20de%20Wordpress%20utilizando%20Docker-Compose)
+[Video 8.3](https://youtu.be/eQ6FjgvSb0M) · [Apuntes en español](notes/08-03.es.txt)
 
 ### What to record
 

@@ -4,7 +4,9 @@
 
 Un recurso funciona en Linux, pero el cliente Windows no entra al dominio. Revisa primero la identidad y los nombres antes de cambiar permisos.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-7-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -17,7 +19,7 @@ sudo exportfs -v
 findmnt -t nfs,nfs4
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-7-Adrian-Alcantara/blob/main/Practica%201%20-%20Compartir%20archivos%20entre%20linux%20utilizando%20NFS.txt)
+[Video 7.1](https://youtu.be/EsyWZVW4ZCY) · [Apuntes en español](notes/07-01.es.txt)
 
 ### 2. Archivos compartidos con Windows
 
@@ -28,7 +30,7 @@ testparm -s
 systemctl is-active smbd
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-7-Adrian-Alcantara/blob/main/Practica%202%20-%20Creacion%20de%20fileserver%20compatible%20con%20Windows%20utilizando%20SAMBA.txt)
+[Video 7.2](https://youtu.be/TQyzKhZ2USY) · [Apuntes en español](notes/07-02.es.txt)
 
 ### 3. Controlador de dominio Samba
 
@@ -40,7 +42,7 @@ timedatectl status
 sudo samba-tool domain info 127.0.0.1
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-7-Adrian-Alcantara/blob/main/Practica%203%20-%20%20Creacion%20de%20controlador%20de%20Dominio%20con%20cliente%20Windows.txt)
+[Video 7.3](https://youtu.be/YQltBDej7a0) · [Apuntes en español](notes/07-03.es.txt)
 
 ### Qué registrar
 

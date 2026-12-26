@@ -4,7 +4,9 @@
 
 Un servidor que no conoces responde lento. Averigua qué recurso está bajo presión antes de reiniciar nada.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/COMANDOS-ESENCIALES)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Este módulo se basa en los apuntes del laboratorio. No hay una grabación identificada para este módulo. Usa valores propios en lugar de los marcadores.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -18,7 +20,7 @@ free -h
 ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/COMANDOS-ESENCIALES/blob/main/COMANDOS%20ESENCIALES)
+[Apuntes en español](notes/00-01.es.txt)
 
 ### 2. Almacenamiento
 
@@ -30,7 +32,7 @@ df -i
 lsblk -f
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/COMANDOS-ESENCIALES/blob/main/COMANDOS%20ESENCIALES)
+[Apuntes en español](notes/00-01.es.txt)
 
 ### 3. Conectividad
 
@@ -42,7 +44,7 @@ ip route
 getent hosts localhost
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/COMANDOS-ESENCIALES/blob/main/COMANDOS%20ESENCIALES)
+[Apuntes en español](notes/00-01.es.txt)
 
 ### 4. Servicios y registros
 
@@ -53,7 +55,7 @@ systemctl --failed
 journalctl -p err -b -n 20 --no-pager
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/COMANDOS-ESENCIALES/blob/main/COMANDOS%20ESENCIALES)
+[Apuntes en español](notes/00-01.es.txt)
 
 ### Qué registrar
 

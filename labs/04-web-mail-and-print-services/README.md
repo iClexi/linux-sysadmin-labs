@@ -4,7 +4,9 @@
 
 An active service can still answer the wrong website, queue a message forever or reject a print job. Check the result a client sees.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/Laboratorio-4-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
 
@@ -18,7 +20,7 @@ apache2ctl -S
 curl -I http://127.0.0.1/
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-4-Adrian-Alcantara/blob/main/Practica%201%20-%20Servidor%20HTTP.txt)
+[Video 4.1](https://youtu.be/WX8tEPQS_rg) · [Apuntes en español](notes/04-01.es.txt)
 
 ### 2. Postfix relay
 
@@ -30,7 +32,7 @@ systemctl is-active postfix
 postqueue -p
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-4-Adrian-Alcantara/blob/main/Practica%202%20-%20Servidor%20Postfix.txt)
+[Video 4.2](https://youtu.be/3D6ZiT-LnDs) · [Apuntes en español](notes/04-02.es.txt)
 
 ### 3. CUPS PDF printer
 
@@ -42,7 +44,7 @@ lpstat -t
 lpstat -W completed -o
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-4-Adrian-Alcantara/blob/main/Practica%203%20-%20Instalar%20un%20servidor%20de%20Impresion.txt)
+[Video 4.3](https://youtu.be/5o1l3VROgRs) · [Apuntes en español](notes/04-03.es.txt)
 
 ### What to record
 

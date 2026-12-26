@@ -4,7 +4,9 @@
 
 An unfamiliar server is slow. Establish what is under pressure before restarting anything.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/COMANDOS-ESENCIALES)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+This module is based on the lab notes. No matching recording has been identified. Use your own values for placeholders.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
 
@@ -18,7 +20,7 @@ free -h
 ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/COMANDOS-ESENCIALES/blob/main/COMANDOS%20ESENCIALES)
+[Apuntes en español](notes/00-01.es.txt)
 
 ### 2. Storage
 
@@ -30,7 +32,7 @@ df -i
 lsblk -f
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/COMANDOS-ESENCIALES/blob/main/COMANDOS%20ESENCIALES)
+[Apuntes en español](notes/00-01.es.txt)
 
 ### 3. Connectivity
 
@@ -42,7 +44,7 @@ ip route
 getent hosts localhost
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/COMANDOS-ESENCIALES/blob/main/COMANDOS%20ESENCIALES)
+[Apuntes en español](notes/00-01.es.txt)
 
 ### 4. Services and logs
 
@@ -53,7 +55,7 @@ systemctl --failed
 journalctl -p err -b -n 20 --no-pager
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/COMANDOS-ESENCIALES/blob/main/COMANDOS%20ESENCIALES)
+[Apuntes en español](notes/00-01.es.txt)
 
 ### What to record
 

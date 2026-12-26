@@ -4,7 +4,9 @@
 
 Recover access to a test VM without confusing a boot problem with a shell or SSH problem.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/Laboratorio-3-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
 
@@ -17,7 +19,7 @@ grep '^GRUB_' /etc/default/grub
 cat /proc/cmdline
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-3-Adrian-Alcantara/blob/main/Practica%201%20-%20Editando%20GRUB)
+[Video 3.1](https://youtu.be/GGjDnubMXc8) · [Apuntes en español](notes/03-01.es.txt)
 
 ### 2. Shell syntax
 
@@ -28,7 +30,7 @@ printf '%s\n' 'echo "Lab ready"' | bash -n
 echo "$?"
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-3-Adrian-Alcantara/blob/main/Practica%202%20-%20Shell%20Scripting%20en%20Ubuntu%20Server)
+[Video 3.2](https://youtu.be/fGu3YiPTCR0) · [Apuntes en español](notes/03-02.es.txt)
 
 ### 3. SSH service
 
@@ -40,7 +42,7 @@ sudo sshd -t
 ss -ltn
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-3-Adrian-Alcantara/blob/main/Practica%203%20-%20Configuracion%20de%20SSH)
+[Video 3.3](https://youtu.be/AWlR5x99_SU) · [Apuntes en español](notes/03-03.es.txt)
 
 ### What to record
 

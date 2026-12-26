@@ -4,7 +4,9 @@
 
 Un blog sobrevive al reinicio de un contenedor. ¿Sobrevivirá a su recreación? Ubica los archivos web y la base de datos en volúmenes persistentes separados.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-8-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -18,7 +20,7 @@ docker info --format '{{.ServerVersion}}'
 docker ps
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-8-Adrian-Alcantara/blob/main/Practica%201%20-%20Instalacion%20y%20configuracion%20de%20Docker)
+[Video 8.1](https://youtu.be/NU4SpaCJSgE) · [Apuntes en español](notes/08-01.es.txt)
 
 ### 2. Portainer y Nginx
 
@@ -29,7 +31,7 @@ docker ps --format 'table {{.Names}}\t{{.Ports}}'
 sudo nginx -t
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-8-Adrian-Alcantara/blob/main/Practica%202%20-%20Instalacion%20de%20Portainer)
+[Video 8.2](https://youtu.be/HE86PGQovWc) · [Apuntes en español](notes/08-02.es.txt)
 
 ### 3. WordPress con Compose
 
@@ -41,7 +43,7 @@ docker compose ps
 docker volume ls
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-8-Adrian-Alcantara/blob/main/Practica%203%20-%20Despliegue%20de%20contenedor%20de%20Wordpress%20utilizando%20Docker-Compose)
+[Video 8.3](https://youtu.be/eQ6FjgvSb0M) · [Apuntes en español](notes/08-03.es.txt)
 
 ### Qué registrar
 

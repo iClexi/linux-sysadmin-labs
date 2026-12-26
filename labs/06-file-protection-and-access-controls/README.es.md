@@ -4,7 +4,9 @@
 
 ¿Qué control protege un archivo, cuál controla una conexión y cuál registra lo ocurrido? Comprueba cada capa por separado.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -17,7 +19,7 @@ gpg --version
 cmp original.txt restored.txt
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara/blob/main/Practica%201%20-%20Cifrado)
+[Video 6.1](https://youtu.be/L_KQGVYKEIA) · [Apuntes en español](notes/06-01.es.txt)
 
 ### 2. Filtrado local
 
@@ -29,7 +31,7 @@ sudo iptables -S
 ss -ltn
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara/blob/main/Practica%202%20-%20IP%20tables%20y%20ufw)
+[Video 6.2](https://youtu.be/rWNp0gQYzog) · [Apuntes en español](notes/06-02.es.txt)
 
 ### 3. Visibilidad con Snort
 
@@ -40,7 +42,7 @@ snort -V
 systemctl status snort --no-pager
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara/blob/main/Practica%203%20-%20IDS%20Snort)
+[Video 6.3](https://youtu.be/IR3yOwuf90I) · [Apuntes en español](notes/06-03.es.txt)
 
 ### 4. SSH y PAM
 
@@ -51,7 +53,7 @@ sudo sshd -t
 sudo sshd -T | grep -E '^(usepam|kbdinteractiveauthentication|authenticationmethods) '
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara/blob/main/Practica%204%20-%20Configurar%202FA%20con%20google%20authenticator%20Modulo%20PAM%20para%20Acceso%20SSH)
+[Video 6.4](https://youtu.be/b1b7la-8czM) · [Apuntes en español](notes/06-04.es.txt)
 
 ### Qué registrar
 

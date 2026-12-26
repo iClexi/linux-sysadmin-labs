@@ -4,7 +4,9 @@
 
 Recupera el acceso a una máquina de prueba diferenciando el arranque, la ejecución de Bash y el servicio SSH.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-3-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -17,7 +19,7 @@ grep '^GRUB_' /etc/default/grub
 cat /proc/cmdline
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-3-Adrian-Alcantara/blob/main/Practica%201%20-%20Editando%20GRUB)
+[Video 3.1](https://youtu.be/GGjDnubMXc8) · [Apuntes en español](notes/03-01.es.txt)
 
 ### 2. Sintaxis de Bash
 
@@ -28,7 +30,7 @@ printf '%s\n' 'echo "Lab ready"' | bash -n
 echo "$?"
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-3-Adrian-Alcantara/blob/main/Practica%202%20-%20Shell%20Scripting%20en%20Ubuntu%20Server)
+[Video 3.2](https://youtu.be/fGu3YiPTCR0) · [Apuntes en español](notes/03-02.es.txt)
 
 ### 3. Servicio SSH
 
@@ -40,7 +42,7 @@ sudo sshd -t
 ss -ltn
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-3-Adrian-Alcantara/blob/main/Practica%203%20-%20Configuracion%20de%20SSH)
+[Video 3.3](https://youtu.be/AWlR5x99_SU) · [Apuntes en español](notes/03-03.es.txt)
 
 ### Qué registrar
 

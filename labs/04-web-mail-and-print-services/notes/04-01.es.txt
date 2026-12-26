@@ -1,0 +1,121 @@
+# ------------------ INSTALAR Y CONFIGURAR APACHE ------------------
+
+sudo apt update                                # Actualiza la lista de paquetes del sistema
+sudo apt install apache2 -y                   # Instala el servidor web Apache2
+
+sudo rm /var/www/html/index.html               # Elimina el archivo index.html por defecto de Apache
+echo 'Hola Mundo' | sudo tee /var/www/html/index.html  # Crea un nuevo index.html con el texto "Hola Mundo"
+
+# Copiamos la configuración por defecto de Apache para crear un nuevo VirtualHost
+sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/michaelrobles.conf
+
+# Editamos el nuevo archivo de configuración de Apache
+sudo nano /etc/apache2/sites-available/michaelrobles.conf
+# --- Contenido dentro del archivo ---
+# <VirtualHost *:80>
+#     ServerAdmin michael20250845@localhost   # Email del administrador
+#     DocumentRoot /var/www/html              # Carpeta raíz del sitio
+#     ServerName michaelrobles.local          # Nombre del sitio
+# </VirtualHost>
+
+# Activamos el nuevo sitio en Apache
+sudo a2ensite michaelrobles.conf
+
+# Recargamos Apache para aplicar cambios
+sudo systemctl reload apache2
+
+
+# ------------------ INSTALAR Y CONFIGURAR NGINX ------------------
+
+sudo apt install nginx -y                      # Instala el servidor web NGINX
+
+# Detenemos Apache para evitar conflicto de puertos (ambos usan por defecto el 80)
+sudo systemctl stop apache2
+
+# Creamos la carpeta para nuestro sitio en NGINX
+sudo mkdir -p /var/www/misitio_nginx
+
+# Creamos el archivo index.html con el contenido de la página
+sudo nano /var/www/misitio_nginx/index.html
+# --- Contenido dentro del archivo ---
+# <html>
+#   <body>
+#     <h1>Michael Robles</h1>
+#     <h2>Matrícula: 2025 0845</h2>
+#     <h2>Materia: Sistemas Operativos 3</h2>
+#     <p>Servidor NGINX en puerto 8080</p>
+#   </body>
+# </html>
+
+# Copiamos la configuración por defecto de NGINX para modificarla
+sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/misitio8080
+
+# Editamos el nuevo archivo de configuración
+sudo nano /etc/nginx/sites-available/misitio8080
+# --- Contenido dentro del archivo ---
+# server {
+#     listen 8080;                             # Puerto en el que escuchará NGINX
+#     server_name localhost;                   # Nombre del servidor
+#     root /var/www/misitio_nginx;              # Carpeta raíz del sitio
+#     index index.html;                         # Página de inicio
+#
+#     location / {
+#         try_files $uri $uri/ =404;            # Manejo de rutas y errores 404
+#     }
+# }
+
+# Hacemos un enlace simbólico para habilitar el nuevo sitio en NGINX
+sudo ln -s /etc/nginx/sites-available/misitio8080 /etc/nginx/sites-enabled/
+
+# Probamos la configuración de NGINX para asegurarnos de que no haya errores
+sudo nginx -t
+
+# Recargamos NGINX para aplicar cambios
+sudo systemctl reload nginx
+
+
+
+#CODIGOS DEL TROUBLESHOOTING INNECESARIOS
+
+# Verificar estado de NGINX
+sudo systemctl status nginx
+
+# Probar sintaxis de configuración de NGINX
+sudo nginx -t
+
+# Ver si NGINX está escuchando en el puerto 8080
+sudo ss -tulpn | grep 8080
+
+# Ver si hay otro proceso usando el puerto 8080
+sudo lsof -i :8080
+sudo netstat -tulpn | grep 8080
+
+
+
+# Ver archivos de configuración activos en NGINX
+ls -l /etc/nginx/sites-enabled/
+cat /etc/nginx/sites-available/misitio8080
+
+# Verificar existencia y permisos del directorio del sitio
+ls -l /var/www/misitio_nginx/
+
+# Comprobar acceso local al sitio desde la VM
+curl http://localhost:8080
+
+# Comprobar acceso desde Windows a la IP del server y puerto
+ping 10.0.0.154
+curl http://10.0.0.154:8080
+
+# Verificar firewall UFW en Ubuntu y abrir el puerto 8080 si es necesario
+sudo ufw status
+sudo ufw allow 8080/tcp
+sudo ufw reload
+
+# Revisar la IP de la VM para confirmar que está en la red correcta
+ip addr
+
+# Quitar el archivo default de sites-enabled si está causando conflictos
+sudo rm /etc/nginx/sites-enabled/default
+
+# (Opcional) Ver logs de errores de NGINX
+sudo tail -n 30 /var/log/nginx/error.log

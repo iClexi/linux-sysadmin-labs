@@ -4,7 +4,9 @@
 
 Ambas extensiones timbran, pero en una no se escucha nada. Separa el registro y la señalización SIP de la ruta de audio RTP.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-10-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Este módulo se basa en los apuntes del laboratorio. No hay una grabación identificada para este módulo. Usa valores propios en lugar de los marcadores.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -18,7 +20,7 @@ systemctl is-active asterisk
 sudo asterisk -rx 'core show channels'
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-10-Adrian-Alcantara/blob/main/Practica%201%20-%20Instalacion%20y%20Configuracion%20de%20Issabel.md)
+[Apuntes en español](notes/10-01.es.txt)
 
 ### Qué registrar
 

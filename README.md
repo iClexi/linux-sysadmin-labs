@@ -2,6 +2,8 @@
 
 # Linux Sysadmin Labs
 
+**31 lab videos** · Modules 01–09 link directly to the relevant recordings. The command reference and Issabel module use written notes. Every source note is available in this repository.
+
 Follow a request from a Linux interface to a web server, a shared disk or a phone extension. Each module starts with a concrete problem and pairs the original lab notes with commands for checking the result.
 
 [Download a report template](REPORT.md)

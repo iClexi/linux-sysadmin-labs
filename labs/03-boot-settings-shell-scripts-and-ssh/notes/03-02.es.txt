@@ -1,0 +1,72 @@
+# -----------------------------------------
+# SINTAXIS BÁSICA DE UN SCRIPT EN BASH
+# -----------------------------------------
+# 1. Primera línea (shebang) para indicar intérprete:
+#    #!/bin/bash
+#
+# 2. Variables:
+#    VAR="texto"
+#    VAR=$(comando)
+#
+# 3. Pedir datos:
+#    read -p "Mensaje: " VAR
+#
+# 4. Imprimir datos:
+#    echo "texto"
+#
+# 5. Guardar script:
+#    nano script.sh → escribir contenido
+#    CTRL+O → ENTER → CTRL+X
+#
+# 6. Dar permisos de ejecución:
+#    chmod +x script.sh
+#
+# 7. Ejecutar:
+#    ./script.sh
+# -----------------------------------------
+
+# ========== SCRIPT 1: BACKUP ==========
+nano back.sh
+
+# Contenido:
+#!/bin/bash
+USUARIO="$(whoami)"
+FECHA="$(date +'%Y-%m-%d_%H-%M')"
+
+tar -czvf "/home/$USUARIO/bak_${FECHA}.tar.gz" "/home/$USUARIO"
+echo "Backup OK: /home/$USUARIO/bak_${FECHA}.tar.gz"
+
+# Guardar y salir: CTRL+O, ENTER, CTRL+X
+
+# Dar permisos y ejecutar:
+chmod +x back.sh
+./back.sh
+
+# Verificar archivo creado:
+ls -lh ~
+# Ver contenido del backup:
+tar -tzvf bak_YYYY-MM-DD_HH-MM.tar.gz
+
+# ========== SCRIPT 2: GUARDAR CONFIGURACIÓN DE RED ==========
+nano ifconfig1.sh
+
+# Contenido:
+#!/bin/bash
+USUARIO="$(whoami)"
+RUTA="/home/$USUARIO/Desktop"
+mkdir -p "$RUTA"
+
+read -p "Ingrese nombre de archivo: " NOMBRE
+ifconfig > "$RUTA/${NOMBRE}.txt"
+echo "Guardado en: $RUTA/${NOMBRE}.txt"
+
+# Guardar y salir: CTRL+O, ENTER, CTRL+X
+
+# Dar permisos y ejecutar:
+chmod +x ifconfig1.sh
+./ifconfig1.sh
+
+# Verificar archivo creado:
+cd ~/Desktop
+ls -lh
+cat NOMBRE_QUE_PUSISTE.txt

@@ -2,6 +2,8 @@
 
 # Laboratorios de administración Linux
 
+**31 videos de laboratorio** · Los módulos 01 a 09 incluyen enlaces directos a cada práctica. La referencia de comandos y el laboratorio de Issabel se basan en apuntes. Todos los archivos de consulta están aquí y se pueden leer sin entrar en otro repositorio.
+
 Sigue una solicitud desde una interfaz de Linux hasta un servidor web, un disco compartido o una extensión telefónica. Cada módulo parte de un problema concreto y acompaña los apuntes originales con comandos para comprobar el resultado.
 
 [Plantilla para el informe](REPORT.es.md)

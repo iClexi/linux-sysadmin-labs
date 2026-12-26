@@ -4,7 +4,9 @@
 
 Which control protects a file, which controls a connection and which records what happened? Verify one layer at a time.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
 
@@ -17,7 +19,7 @@ gpg --version
 cmp original.txt restored.txt
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara/blob/main/Practica%201%20-%20Cifrado)
+[Video 6.1](https://youtu.be/L_KQGVYKEIA) · [Apuntes en español](notes/06-01.es.txt)
 
 ### 2. Local filtering
 
@@ -29,7 +31,7 @@ sudo iptables -S
 ss -ltn
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara/blob/main/Practica%202%20-%20IP%20tables%20y%20ufw)
+[Video 6.2](https://youtu.be/rWNp0gQYzog) · [Apuntes en español](notes/06-02.es.txt)
 
 ### 3. Snort visibility
 
@@ -40,7 +42,7 @@ snort -V
 systemctl status snort --no-pager
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara/blob/main/Practica%203%20-%20IDS%20Snort)
+[Video 6.3](https://youtu.be/IR3yOwuf90I) · [Apuntes en español](notes/06-03.es.txt)
 
 ### 4. SSH and PAM
 
@@ -51,7 +53,7 @@ sudo sshd -t
 sudo sshd -T | grep -E '^(usepam|kbdinteractiveauthentication|authenticationmethods) '
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-6-Adrian-Alcantara/blob/main/Practica%204%20-%20Configurar%202FA%20con%20google%20authenticator%20Modulo%20PAM%20para%20Acceso%20SSH)
+[Video 6.4](https://youtu.be/b1b7la-8czM) · [Apuntes en español](notes/06-04.es.txt)
 
 ### What to record
 

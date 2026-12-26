@@ -4,9 +4,13 @@
 
 Compare managing one host interactively with applying a repeatable change to a Windows and Linux inventory. Preview scope before any write.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
+
+Terraform can create billable resources. Review the plan before applying it. The Windows notes record the original lab setup, including a network installer. Verify the source of any installer before running it.
 
 ### 1. Webmin service
 
@@ -17,7 +21,7 @@ systemctl is-active webmin
 systemctl status webmin --no-pager
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%201%20Instalacion%20de%20Webmin)
+[Video 9.1](https://youtu.be/iwKF5mHQSPQ) · [Apuntes en español](notes/09-01.es.txt)
 
 ### 2. Terraform on DigitalOcean
 
@@ -28,7 +32,7 @@ terraform fmt -check
 terraform validate
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%202%20Desplieque%20de%20una%20VM%20con%20terraform%20en%20digital%20Ocean)
+[Video 9.2](https://youtu.be/xD0Umh3cSxg) · [Apuntes en español](notes/09-02.es.txt)
 
 ### 3. Ansible inventory
 
@@ -39,7 +43,7 @@ ansible --version
 ansible-inventory -i inventory --graph
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%203%20-%20Instalaci%C3%B3n%20de%20Ansible)
+[Video 9.3](https://youtu.be/V73lVDKVRG8) · [Apuntes en español](notes/09-03.es.txt)
 
 ### 4. Single checks
 
@@ -50,7 +54,7 @@ ansible linux -i inventory --list-hosts
 ansible windows -i inventory --list-hosts
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%204%20-%20Comandos%20Ad-Hoc)
+[Video 9.4](https://youtu.be/0vhrG8fQkJ0) · [Apuntes en español](notes/09-04.es.txt)
 
 ### 5. Repeatable playbooks
 
@@ -61,7 +65,7 @@ ansible-playbook -i inventory site.yml --syntax-check
 ansible-playbook -i inventory site.yml --list-tasks
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%205%20-%20Playbooks)
+[Video 9.5](https://youtu.be/0zCXljvg0AY) · [Apuntes en español](notes/09-05.es.txt)
 
 ### What to record
 

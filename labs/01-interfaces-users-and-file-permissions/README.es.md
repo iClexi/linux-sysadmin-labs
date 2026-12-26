@@ -4,7 +4,9 @@
 
 Una cuenta nueva puede iniciar sesión, pero no leer un archivo compartido. ¿Falla la red, la cuenta o algún directorio superior?
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -18,7 +20,9 @@ ip -br addr
 ip route show
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara/blob/main/Laboratorio%201%20Modulo%201.txt)
+**1.1 · Instalación de Ubuntu Server**. El primer archivo reúne apuntes de las prácticas 1.2 a 1.4. La instalación está en el video.
+
+[Video 1.1](https://youtu.be/eeVui2rOAEc) · [Apuntes en español](notes/01-01.es.txt)
 
 ### 2. Dirección persistente
 
@@ -29,7 +33,7 @@ netplan status --all
 ip route get 192.0.2.1
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara/blob/main/Practica%202%20-%20Configuraci%C3%B3n%20de%20parametros%20de%20red.txt)
+[Video 1.2](https://youtu.be/d91AZTRsiFU) · [Apuntes en español](notes/01-02.es.txt)
 
 ### 3. Identidades locales
 
@@ -41,7 +45,7 @@ id
 getent group sudo
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara/blob/main/Practica%203%20-%20Gestion%20de%20usuarios)
+[Video 1.3](https://youtu.be/iDIosMptXyA) · [Apuntes en español](notes/01-03.es.txt)
 
 ### 4. Acceso a directorios
 
@@ -52,7 +56,7 @@ namei -l /etc/hosts
 stat -c '%A %U:%G %n' /etc/hosts
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara/blob/main/Practica%204%20-%20Gestion%20de%20Permisos%20de%20archivos)
+[Video 1.4](https://youtu.be/j5EJpazgL2g) · [Apuntes en español](notes/01-04.es.txt)
 
 ### Qué registrar
 

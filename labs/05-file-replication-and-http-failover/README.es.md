@@ -4,7 +4,9 @@
 
 Dos nodos web comparten una dirección. Comprueba si entregan el mismo contenido y si solo uno conserva la dirección virtual.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-5-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -16,7 +18,7 @@ Usa dos directorios de prueba y un archivo. Revisa los cambios previstos y la ba
 rsync -ani ./source/ ./replica/
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-5-Adrian-Alcantara/blob/main/Practica%201%20-%20Syncronizacion%20de%20carpetas%20con%20Rsync.txt)
+[Video 5.1](https://youtu.be/Kh-dhhee4X4) · [Apuntes en español](notes/05-01.es.txt)
 
 ### 2. Miembros de Heartbeat
 
@@ -27,7 +29,7 @@ systemctl status heartbeat --no-pager
 journalctl -u heartbeat -n 12 --no-pager
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-5-Adrian-Alcantara/blob/main/Practica%202%20-%20Instalacion%20y%20configuracion%20del%20Cluster.txt)
+[Video 5.2](https://youtu.be/NeWZ7Mn8Fic) · [Apuntes en español](notes/05-02.es.txt)
 
 ### 3. Keepalived y Apache
 
@@ -39,7 +41,7 @@ ip -br addr
 curl -fsS http://127.0.0.1/ | sha256sum
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-5-Adrian-Alcantara/blob/main/Practica%203%20-%20Cluster%20de%20Alta%20Disponibilidad%20HTTP.txt)
+[Video 5.3](https://youtu.be/yE9frwjjyFg) · [Apuntes en español](notes/05-03.es.txt)
 
 ### Qué registrar
 

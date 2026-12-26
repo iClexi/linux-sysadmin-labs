@@ -4,9 +4,13 @@
 
 Compara administrar un equipo de forma interactiva con repetir un cambio en Windows y Linux. Revisa el alcance antes de escribir.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
+
+El despliegue de Terraform puede generar cargos. Revisa el plan antes de aplicar cambios. Los apuntes de Windows muestran cómo estaba configurado el laboratorio, incluido un instalador por red. Revisa la procedencia de cualquier instalador antes de ejecutarlo.
 
 ### 1. Servicio Webmin
 
@@ -17,7 +21,7 @@ systemctl is-active webmin
 systemctl status webmin --no-pager
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%201%20Instalacion%20de%20Webmin)
+[Video 9.1](https://youtu.be/iwKF5mHQSPQ) · [Apuntes en español](notes/09-01.es.txt)
 
 ### 2. Terraform en DigitalOcean
 
@@ -28,7 +32,7 @@ terraform fmt -check
 terraform validate
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%202%20Desplieque%20de%20una%20VM%20con%20terraform%20en%20digital%20Ocean)
+[Video 9.2](https://youtu.be/xD0Umh3cSxg) · [Apuntes en español](notes/09-02.es.txt)
 
 ### 3. Inventario de Ansible
 
@@ -39,7 +43,7 @@ ansible --version
 ansible-inventory -i inventory --graph
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%203%20-%20Instalaci%C3%B3n%20de%20Ansible)
+[Video 9.3](https://youtu.be/V73lVDKVRG8) · [Apuntes en español](notes/09-03.es.txt)
 
 ### 4. Comprobaciones puntuales
 
@@ -50,7 +54,7 @@ ansible linux -i inventory --list-hosts
 ansible windows -i inventory --list-hosts
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%204%20-%20Comandos%20Ad-Hoc)
+[Video 9.4](https://youtu.be/0vhrG8fQkJ0) · [Apuntes en español](notes/09-04.es.txt)
 
 ### 5. Playbooks repetibles
 
@@ -61,7 +65,7 @@ ansible-playbook -i inventory site.yml --syntax-check
 ansible-playbook -i inventory site.yml --list-tasks
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-9-Adrian-Alcantara/blob/main/Practica%205%20-%20Playbooks)
+[Video 9.5](https://youtu.be/0zCXljvg0AY) · [Apuntes en español](notes/09-05.es.txt)
 
 ### Qué registrar
 

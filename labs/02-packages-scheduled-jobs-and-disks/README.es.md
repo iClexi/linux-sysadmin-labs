@@ -4,7 +4,9 @@
 
 Una tarea manual funciona, pero de madrugada no encuentra el volumen montado. Revisa por separado el programa, el horario y el destino.
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Repositorio original](https://github.com/iClexi/Laboratorio-2-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+
+Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
 
 Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
 
@@ -17,7 +19,7 @@ apt-cache policy cron at
 dpkg-query -W cron at
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-2-Adrian-Alcantara/blob/main/Practica%201%20Laboratorio%202)
+[Video 2.1](https://youtu.be/EKsQEwFZpT0) · [Apuntes en español](notes/02-01.es.txt)
 
 ### 2. Cron y at
 
@@ -30,7 +32,7 @@ crontab -l
 atq
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-2-Adrian-Alcantara/blob/main/Practica%202%20Laboratorio%202)
+[Video 2.2](https://youtu.be/sO5N1mu0BIA) · [Apuntes en español](notes/02-02.es.txt)
 
 ### 3. Verificación de montajes
 
@@ -42,7 +44,7 @@ findmnt -T /mnt
 df -hT /mnt
 ```
 
-[Apuntes de la práctica](https://github.com/iClexi/Laboratorio-2-Adrian-Alcantara/blob/main/Practica%203%20Laboratorio%202)
+[Video 2.3](https://youtu.be/UOFuyTB9POw) · [Apuntes en español](notes/02-03.es.txt)
 
 ### Qué registrar
 

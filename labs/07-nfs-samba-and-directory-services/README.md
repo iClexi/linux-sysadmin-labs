@@ -4,7 +4,9 @@
 
 The same share works on Linux but a Windows client cannot join the domain. Start with identity and name resolution before changing file permissions.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/Laboratorio-7-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
 
@@ -17,7 +19,7 @@ sudo exportfs -v
 findmnt -t nfs,nfs4
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-7-Adrian-Alcantara/blob/main/Practica%201%20-%20Compartir%20archivos%20entre%20linux%20utilizando%20NFS.txt)
+[Video 7.1](https://youtu.be/EsyWZVW4ZCY) · [Apuntes en español](notes/07-01.es.txt)
 
 ### 2. Windows file sharing
 
@@ -28,7 +30,7 @@ testparm -s
 systemctl is-active smbd
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-7-Adrian-Alcantara/blob/main/Practica%202%20-%20Creacion%20de%20fileserver%20compatible%20con%20Windows%20utilizando%20SAMBA.txt)
+[Video 7.2](https://youtu.be/TQyzKhZ2USY) · [Apuntes en español](notes/07-02.es.txt)
 
 ### 3. Samba domain controller
 
@@ -40,7 +42,7 @@ timedatectl status
 sudo samba-tool domain info 127.0.0.1
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-7-Adrian-Alcantara/blob/main/Practica%203%20-%20%20Creacion%20de%20controlador%20de%20Dominio%20con%20cliente%20Windows.txt)
+[Video 7.3](https://youtu.be/YQltBDej7a0) · [Apuntes en español](notes/07-03.es.txt)
 
 ### What to record
 

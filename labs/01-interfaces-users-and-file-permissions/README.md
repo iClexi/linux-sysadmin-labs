@@ -4,7 +4,9 @@
 
 A new account can sign in but cannot read a shared file. Is the fault in the network, the account or a parent directory?
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
 
@@ -18,7 +20,9 @@ ip -br addr
 ip route show
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara/blob/main/Laboratorio%201%20Modulo%201.txt)
+**1.1 · Ubuntu Server installation**. The first file combines notes for 1.2 through 1.4. The video covers installation.
+
+[Video 1.1](https://youtu.be/eeVui2rOAEc) · [Apuntes en español](notes/01-01.es.txt)
 
 ### 2. Persistent addressing
 
@@ -29,7 +33,7 @@ netplan status --all
 ip route get 192.0.2.1
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara/blob/main/Practica%202%20-%20Configuraci%C3%B3n%20de%20parametros%20de%20red.txt)
+[Video 1.2](https://youtu.be/d91AZTRsiFU) · [Apuntes en español](notes/01-02.es.txt)
 
 ### 3. Local identities
 
@@ -41,7 +45,7 @@ id
 getent group sudo
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara/blob/main/Practica%203%20-%20Gestion%20de%20usuarios)
+[Video 1.3](https://youtu.be/iDIosMptXyA) · [Apuntes en español](notes/01-03.es.txt)
 
 ### 4. Directory traversal
 
@@ -52,7 +56,7 @@ namei -l /etc/hosts
 stat -c '%A %U:%G %n' /etc/hosts
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-1-Adrian-Alcantara/blob/main/Practica%204%20-%20Gestion%20de%20Permisos%20de%20archivos)
+[Video 1.4](https://youtu.be/j5EJpazgL2g) · [Apuntes en español](notes/01-04.es.txt)
 
 ### What to record
 

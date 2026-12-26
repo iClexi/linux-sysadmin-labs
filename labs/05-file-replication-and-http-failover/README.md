@@ -4,7 +4,9 @@
 
 Two web nodes serve one address. Find out whether both respond with the same content and whether only one node holds the virtual address.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Original repository](https://github.com/iClexi/Laboratorio-5-Adrian-Alcantara)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+
+The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
 Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
 
@@ -16,7 +18,7 @@ Use two disposable directories with a single test file. Read the proposed change
 rsync -ani ./source/ ./replica/
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-5-Adrian-Alcantara/blob/main/Practica%201%20-%20Syncronizacion%20de%20carpetas%20con%20Rsync.txt)
+[Video 5.1](https://youtu.be/Kh-dhhee4X4) · [Apuntes en español](notes/05-01.es.txt)
 
 ### 2. Heartbeat membership
 
@@ -27,7 +29,7 @@ systemctl status heartbeat --no-pager
 journalctl -u heartbeat -n 12 --no-pager
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-5-Adrian-Alcantara/blob/main/Practica%202%20-%20Instalacion%20y%20configuracion%20del%20Cluster.txt)
+[Video 5.2](https://youtu.be/NeWZ7Mn8Fic) · [Apuntes en español](notes/05-02.es.txt)
 
 ### 3. Keepalived and Apache
 
@@ -39,7 +41,7 @@ ip -br addr
 curl -fsS http://127.0.0.1/ | sha256sum
 ```
 
-[Source notes · Spanish](https://github.com/iClexi/Laboratorio-5-Adrian-Alcantara/blob/main/Practica%203%20-%20Cluster%20de%20Alta%20Disponibilidad%20HTTP.txt)
+[Video 5.3](https://youtu.be/yE9frwjjyFg) · [Apuntes en español](notes/05-03.es.txt)
 
 ### What to record
 
