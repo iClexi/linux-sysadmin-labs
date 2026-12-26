@@ -171,7 +171,7 @@ const labs = [
       },
       {
         title: ["Shell syntax", "Sintaxis de Bash"],
-        code: "printf '%s\\\\n' 'echo \"Lab ready\"' | bash -n\necho \"$?\"",
+        code: "printf '%s\\n' 'echo \"Lab ready\"' | bash -n\necho \"$?\"",
         ex: [
           "A zero result here means Bash parsed the input. It says nothing about runtime permissions, environment variables or missing programs.",
           "Un cero indica que Bash entendió la sintaxis. Todavía quedan por comprobar los permisos, las variables de entorno y los programas necesarios.",

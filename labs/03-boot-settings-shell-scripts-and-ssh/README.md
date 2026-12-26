@@ -24,7 +24,7 @@ cat /proc/cmdline
 A zero result here means Bash parsed the input. It says nothing about runtime permissions, environment variables or missing programs.
 
 ```sh
-printf '%s\\n' 'echo "Lab ready"' | bash -n
+printf '%s\n' 'echo "Lab ready"' | bash -n
 echo "$?"
 ```
 

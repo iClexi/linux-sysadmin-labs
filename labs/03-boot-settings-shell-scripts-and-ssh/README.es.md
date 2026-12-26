@@ -24,7 +24,7 @@ cat /proc/cmdline
 Un cero indica que Bash entendió la sintaxis. Todavía quedan por comprobar los permisos, las variables de entorno y los programas necesarios.
 
 ```sh
-printf '%s\\n' 'echo "Lab ready"' | bash -n
+printf '%s\n' 'echo "Lab ready"' | bash -n
 echo "$?"
 ```
 
