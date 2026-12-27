@@ -2,6 +2,22 @@
 
 # Reglas de cortafuegos con iptables y UFW
 
-Las reglas distinguen el tráfico web, la transferencia de archivos y la administración remota. La sesión incluye iptables y UFW.
+**Numeración de las reglas después de una eliminación**
+
+`sudo iptables -L INPUT -v -n --line-numbers` muestra las posiciones de las reglas. Tras `sudo iptables -D INPUT 6`, el intento de borrar la posición 7 devuelve `Index of deletion too big`. La siguiente consulta muestra la cadena actualizada.
+
+![Numeración de las reglas después de una eliminación](images/rule-numbers-after-deletion.png)
+
+**Reglas de UFW para SSH y FTP**
+
+`sudo ufw enable` activa el cortafuegos y configura su inicio con el sistema. La terminal muestra cómo `sudo ufw deny 22/tcp` actualiza las reglas para IPv4 e IPv6. A continuación aparece `sudo ufw deny 21/tcp`.
+
+![Reglas de UFW para SSH y FTP](images/ufw-rules-for-ssh-and-ftp.png)
+
+**Conexiones FTP desde Windows**
+
+El cliente Windows ejecuta `ftp 10.0.0.200` varias veces. La primera conexión recibe un saludo `220`, la siguiente agota el tiempo de espera y la última vuelve a llegar a vsFTPd.
+
+![Conexiones FTP desde Windows](images/ftp-connections-from-windows.png)
 
 [Video](https://youtu.be/rWNp0gQYzog) · [Comandos](commands.es.txt)

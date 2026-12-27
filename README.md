@@ -392,19 +392,85 @@ CUPS lists two queues, `PDF` and `PDFlol`, both in the `Idle` state.
 
 ### Directory replication with rsync
 
-The two Ubuntu hosts use `rsync` over SSH. The source directory contains 100 test files. The `--delete` option also propagates deletions to the destination.
+**A set of 100 files**
+
+Inside `sync_folder`, `touch file{001..100}.txt` creates 100 files with consistent three-digit names.
+
+![A set of 100 files](labs/05-file-replication-and-http-failover/rsync/images/a-set-of-100-files.png)
+
+**The rsync source and destination**
+
+In `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` mirrors the contents of the source directory to `holi@10.0.0.201:/home/holi/sync_folder`. Files missing from the source are also removed at the destination.
+
+![The rsync source and destination](labs/05-file-replication-and-http-failover/rsync/images/the-rsync-source-and-destination.png)
+
+**One synchronization per minute**
+
+The entry `* * * * * /home/michael20250845/sync.sh` runs the script every minute.
+
+![One synchronization per minute](labs/05-file-replication-and-http-failover/rsync/images/one-synchronization-per-minute.png)
+
+**New file on the replica**
+
+A second `ls` on the destination shows `adrianmambru.txt` alongside the numbered files. The file had just been created on the source server.
+
+![New file on the replica](labs/05-file-replication-and-http-failover/rsync/images/new-file-on-the-replica.png)
 
 [Video](https://youtu.be/Kh-dhhee4X4) · [Commands](labs/05-file-replication-and-http-failover/rsync/commands.en.txt)
 
 ### A two-node Heartbeat cluster
 
-Heartbeat tracks the availability of two nodes. The node names in the cluster configuration determine which system can take over the shared address.
+**Node names and heartbeat intervals**
+
+In `/etc/ha.d/ha.cf`, `keepalive 2` sets a two-second heartbeat interval. The cluster declares a node unavailable after `deadtime 15`. Both nodes use `enp0s3` and automatic failback is off.
+
+![Node names and heartbeat intervals](labs/05-file-replication-and-http-failover/heartbeat/images/node-names-and-heartbeat-intervals.png)
+
+**Shared IP address**
+
+The `haresources` entry assigns `IPaddr2::10.0.0.101/24/enp0s3` to the preferred node.
+
+![Shared IP address](labs/05-file-replication-and-http-failover/heartbeat/images/shared-ip-address.png)
+
+**Replies resume after an interruption**
+
+On Windows, `ping -t 10.0.0.101` shows a run of timeouts followed by replies from the same address. The interruption is visible from the client.
+
+![Replies resume after an interruption](labs/05-file-replication-and-http-failover/heartbeat/images/replies-resume-after-an-interruption.png)
+
+**An unreachable destination in a second test**
+
+In a later test, `10.0.0.92` returns `Destination host unreachable`. That address belongs to the system reporting the error. The shared IP remains `10.0.0.101`.
+
+![An unreachable destination in a second test](labs/05-file-replication-and-http-failover/heartbeat/images/an-unreachable-destination-in-a-second-test.png)
 
 [Video](https://youtu.be/NeWZ7Mn8Fic) · [Commands](labs/05-file-replication-and-http-failover/heartbeat/commands.en.txt)
 
 ### HTTP failover with Keepalived
 
-Keepalived gives clients one address for the HTTP service. The two hosts have separate addresses and different VRRP priorities.
+**Apache cannot bind its listening socket**
+
+`sudo systemctl start apache2` fails. The service log contains `Address already in use` and `no listening sockets available`. The listener conflict must be resolved before HTTP can be tested.
+
+![Apache cannot bind its listening socket](labs/05-file-replication-and-http-failover/keepalived/images/apache-cannot-bind-its-listening-socket.png)
+
+**Address on the first host**
+
+On the first node, `ip a` lists `10.0.0.200/24` and the secondary address `10.0.0.101/24` on `enp0s3`.
+
+![Address on the first host](labs/05-file-replication-and-http-failover/keepalived/images/address-on-the-first-host.png)
+
+**A failed startup condition**
+
+The journal records earlier starts skipped because `ConditionFileNotEmpty=/etc/keepalived/keepalived.conf` was not met. That message concerns the configuration file.
+
+![A failed startup condition](labs/05-file-replication-and-http-failover/keepalived/images/a-failed-startup-condition.png)
+
+**Virtual IP on the second host**
+
+The second node at `10.0.0.201` now lists `10.0.0.101/24`. The two interface listings document the change in address ownership. An HTTP response would be needed to measure the application’s recovery time.
+
+![Virtual IP on the second host](labs/05-file-replication-and-http-failover/keepalived/images/virtual-ip-on-the-second-host.png)
 
 [Video](https://youtu.be/yE9frwjjyFg) · [Commands](labs/05-file-replication-and-http-failover/keepalived/commands.en.txt)
 
@@ -414,25 +480,95 @@ Keepalived gives clients one address for the HTTP service. The two hosts have se
 
 ### File encryption with GnuPG
 
-The GnuPG session follows a file from its original contents to its encrypted form and back.
+**Recipient missing from the keyring**
+
+The initial `gpg -e -r michael20250845 secreto.txt` attempt ends with `No public key`. GnuPG cannot select a recipient from that identifier in the local keyring.
+
+![Recipient missing from the keyring](labs/06-file-protection-and-access-controls/gnupg/images/recipient-missing-from-the-keyring.png)
+
+**The output option in GnuPG**
+
+The terminal first rejects `pgp`. Then `gpg` rejects `-0`, the digit zero. The command that specifies an output file uses a lowercase letter o, `gpg -o secretodes.txt -d secreto.txt.gpg`.
+
+![The output option in GnuPG](labs/06-file-protection-and-access-controls/gnupg/images/the-output-option-in-gnupg.png)
+
+**The recovered test file**
+
+`ls` shows the input, its encrypted copy and `secretodes.txt`. Running `cat secretodes.txt` displays the recovered test message.
+
+![The recovered test file](labs/06-file-protection-and-access-controls/gnupg/images/the-recovered-test-file.png)
 
 [Video](https://youtu.be/L_KQGVYKEIA) · [Commands](labs/06-file-protection-and-access-controls/gnupg/commands.en.txt)
 
 ### Linux firewall rules with iptables and UFW
 
-The rules distinguish traffic to the web server, file transfers and remote administration. The session covers both iptables and UFW.
+**Rule numbers after deletion**
+
+`sudo iptables -L INPUT -v -n --line-numbers` displays the rule positions. After `sudo iptables -D INPUT 6`, a deletion at position 7 returns `Index of deletion too big`. The next listing shows the updated chain.
+
+![Rule numbers after deletion](labs/06-file-protection-and-access-controls/iptables-ufw/images/rule-numbers-after-deletion.png)
+
+**UFW rules for SSH and FTP**
+
+`sudo ufw enable` activates the firewall and enables it at boot. The terminal shows `sudo ufw deny 22/tcp` updating the IPv4 and IPv6 rules, followed by `sudo ufw deny 21/tcp`.
+
+![UFW rules for SSH and FTP](labs/06-file-protection-and-access-controls/iptables-ufw/images/ufw-rules-for-ssh-and-ftp.png)
+
+**FTP connections from Windows**
+
+The Windows client runs `ftp 10.0.0.200` several times. The first connection receives a `220` banner, the next attempt times out and the last reaches vsFTPd again.
+
+![FTP connections from Windows](labs/06-file-protection-and-access-controls/iptables-ufw/images/ftp-connections-from-windows.png)
 
 [Video](https://youtu.be/rWNp0gQYzog) · [Commands](labs/06-file-protection-and-access-controls/iptables-ufw/commands.en.txt)
 
 ### Network alerts with Snort
 
-Snort inspects traffic on a selected interface. Local rules identify which packets should generate an alert.
+**Local protocol rules**
+
+The local rules distinguish ICMP from TCP traffic on ports 21, 22 and 80. Each rule has its own identifier so the console output can be matched to a protocol.
+
+![Local protocol rules](labs/06-file-protection-and-access-controls/snort/images/local-protocol-rules.png)
+
+**Live ICMP alerts**
+
+`sudo snort -A console -q -i enp0s3 -c /etc/snort/snort.conf` sends alerts to the terminal. The first ICMP entries carry rule ID `1000001`, revision 2.
+
+![Live ICMP alerts](labs/06-file-protection-and-access-controls/snort/images/live-icmp-alerts.png)
+
+**HTTP and FTP alerts**
+
+The HTTP and FTP tests trigger `1000004` for port 80 and `1000002` for port 21. The messages show which traffic Snort detected.
+
+![HTTP and FTP alerts](labs/06-file-protection-and-access-controls/snort/images/http-and-ftp-alerts.png)
 
 [Video](https://youtu.be/IR3yOwuf90I) · [Commands](labs/06-file-protection-and-access-controls/snort/commands.en.txt)
 
 ### Two-factor authentication for SSH
 
-SSH delegates a second authentication step to PAM and Google Authenticator. The time-based codes are specific to the enrolled account.
+**PAM module for SSH**
+
+The PAM stack for SSH includes `pam_google_authenticator.so` above `@include common-auth`. The recorded line still has `nullok`, so behavior can differ for accounts without a configured factor.
+
+![PAM module for SSH](labs/06-file-protection-and-access-controls/ssh-mfa/images/pam-module-for-ssh.png)
+
+**Authentication methods in sshd_config**
+
+The SSH daemon configuration shows `UsePAM yes` and `AuthenticationMethods password,keyboard-interactive`.
+
+![Authentication methods in sshd_config](labs/06-file-protection-and-access-controls/ssh-mfa/images/authentication-methods-in-sshd-config.png)
+
+**Rejected sign-in**
+
+An early sign-in attempt returns `Permission denied, please try again`. The message alone does not identify which check failed.
+
+![Rejected sign-in](labs/06-file-protection-and-access-controls/ssh-mfa/images/rejected-sign-in.png)
+
+**Repeated verification prompt**
+
+The Windows SSH client now prompts for a verification code, a password and a code again. The repeated prompt is visible here. This attempt does not show a completed session.
+
+![Repeated verification prompt](labs/06-file-protection-and-access-controls/ssh-mfa/images/repeated-verification-prompt.png)
 
 [Video](https://youtu.be/b1b7la-8czM) · [Commands](labs/06-file-protection-and-access-controls/ssh-mfa/commands.en.txt)
 

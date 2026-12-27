@@ -392,19 +392,85 @@ CUPS muestra las colas `PDF` y `PDFlol`, ambas en estado `Idle`.
 
 ### Replicación de directorios con rsync
 
-Los dos servidores Ubuntu se comunican por SSH. El directorio de origen contiene 100 archivos de prueba. La opción `--delete` de `rsync` también propaga las eliminaciones al destino.
+**Conjunto de 100 archivos**
+
+Dentro de `sync_folder`, `touch file{001..100}.txt` crea 100 archivos con nombres de tres dígitos.
+
+![Conjunto de 100 archivos](labs/05-file-replication-and-http-failover/rsync/images/a-set-of-100-files.png)
+
+**Origen y destino de rsync**
+
+En `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` replica el contenido de la carpeta de origen en `holi@10.0.0.201:/home/holi/sync_folder`. También elimina del destino los archivos que faltan en el origen.
+
+![Origen y destino de rsync](labs/05-file-replication-and-http-failover/rsync/images/the-rsync-source-and-destination.png)
+
+**Una sincronización por minuto**
+
+La entrada `* * * * * /home/michael20250845/sync.sh` ejecuta el script cada minuto.
+
+![Una sincronización por minuto](labs/05-file-replication-and-http-failover/rsync/images/one-synchronization-per-minute.png)
+
+**Archivo nuevo en la réplica**
+
+El segundo `ls` en el destino muestra `adrianmambru.txt` junto a los archivos numerados. El archivo se acababa de crear en el servidor de origen.
+
+![Archivo nuevo en la réplica](labs/05-file-replication-and-http-failover/rsync/images/new-file-on-the-replica.png)
 
 [Video](https://youtu.be/Kh-dhhee4X4) · [Comandos](labs/05-file-replication-and-http-failover/rsync/commands.es.txt)
 
 ### Clúster de dos nodos con Heartbeat
 
-Heartbeat supervisa la disponibilidad de dos nodos. Los nombres registrados en la configuración del clúster determinan qué equipo puede asumir la dirección compartida.
+**Nodos e intervalos de supervisión**
+
+En `/etc/ha.d/ha.cf`, `keepalive 2` establece un intervalo de dos segundos. El clúster considera que un nodo dejó de responder tras los 15 segundos de `deadtime 15`. Ambos usan `enp0s3` y el retorno automático está desactivado.
+
+![Nodos e intervalos de supervisión](labs/05-file-replication-and-http-failover/heartbeat/images/node-names-and-heartbeat-intervals.png)
+
+**Dirección IP compartida**
+
+La entrada de `haresources` asigna el recurso `IPaddr2::10.0.0.101/24/enp0s3` al nodo preferido.
+
+![Dirección IP compartida](labs/05-file-replication-and-http-failover/heartbeat/images/shared-ip-address.png)
+
+**Recuperación de la conectividad**
+
+En Windows, `ping -t 10.0.0.101` registra varios tiempos de espera agotados antes de volver a recibir respuestas de la misma IP. La interrupción se aprecia desde el cliente.
+
+![Recuperación de la conectividad](labs/05-file-replication-and-http-failover/heartbeat/images/replies-resume-after-an-interruption.png)
+
+**Destino inalcanzable en una segunda prueba**
+
+En otra prueba, `10.0.0.92` devuelve `Destination host unreachable`. Esa dirección pertenece al equipo que informa del error. La IP compartida sigue siendo `10.0.0.101`.
+
+![Destino inalcanzable en una segunda prueba](labs/05-file-replication-and-http-failover/heartbeat/images/an-unreachable-destination-in-a-second-test.png)
 
 [Video](https://youtu.be/NeWZ7Mn8Fic) · [Comandos](labs/05-file-replication-and-http-failover/heartbeat/commands.es.txt)
 
 ### Conmutación de HTTP con Keepalived
 
-Keepalived ofrece a los clientes una sola dirección para el servicio HTTP. Los dos equipos tienen direcciones propias y prioridades VRRP distintas.
+**Apache no consigue abrir el puerto**
+
+`sudo systemctl start apache2` falla. El registro muestra `Address already in use` y `no listening sockets available`. El conflicto de puertos impide probar HTTP en ese momento.
+
+![Apache no consigue abrir el puerto](labs/05-file-replication-and-http-failover/keepalived/images/apache-cannot-bind-its-listening-socket.png)
+
+**Dirección del primer equipo**
+
+En el primer nodo, `ip a` muestra `10.0.0.200/24` y la dirección secundaria `10.0.0.101/24` en `enp0s3`.
+
+![Dirección del primer equipo](labs/05-file-replication-and-http-failover/keepalived/images/address-on-the-first-host.png)
+
+**Condición de arranque incumplida**
+
+El diario registra arranques anteriores omitidos al no cumplirse `ConditionFileNotEmpty=/etc/keepalived/keepalived.conf`. El mensaje identifica el archivo de configuración.
+
+![Condición de arranque incumplida](labs/05-file-replication-and-http-failover/keepalived/images/a-failed-startup-condition.png)
+
+**IP virtual en el segundo equipo**
+
+En el segundo nodo, `10.0.0.201`, ya aparece `10.0.0.101/24`. Los dos listados muestran que la dirección cambió de nodo. Medir la recuperación de la aplicación requeriría además la respuesta HTTP.
+
+![IP virtual en el segundo equipo](labs/05-file-replication-and-http-failover/keepalived/images/virtual-ip-on-the-second-host.png)
 
 [Video](https://youtu.be/yE9frwjjyFg) · [Comandos](labs/05-file-replication-and-http-failover/keepalived/commands.es.txt)
 
@@ -414,25 +480,95 @@ Keepalived ofrece a los clientes una sola dirección para el servicio HTTP. Los 
 
 ### Cifrado de archivos con GnuPG
 
-La sesión de GnuPG recorre el proceso desde el archivo original hasta el archivo cifrado y la recuperación de su contenido.
+**Destinatario ausente del llavero**
+
+El primer intento con `gpg -e -r michael20250845 secreto.txt` termina con `No public key`. GnuPG no encuentra una clave pública para ese identificador en el llavero local.
+
+![Destinatario ausente del llavero](labs/06-file-protection-and-access-controls/gnupg/images/recipient-missing-from-the-keyring.png)
+
+**Opción de salida en GnuPG**
+
+La terminal primero rechaza `pgp`. Luego `gpg` rechaza `-0`, escrito con el número cero. La opción que indica el archivo de salida lleva una o minúscula, `gpg -o secretodes.txt -d secreto.txt.gpg`.
+
+![Opción de salida en GnuPG](labs/06-file-protection-and-access-controls/gnupg/images/the-output-option-in-gnupg.png)
+
+**Archivo de prueba recuperado**
+
+`ls` muestra el archivo de entrada, la copia cifrada y `secretodes.txt`. Al ejecutar `cat secretodes.txt` se lee el mensaje de prueba recuperado.
+
+![Archivo de prueba recuperado](labs/06-file-protection-and-access-controls/gnupg/images/the-recovered-test-file.png)
 
 [Video](https://youtu.be/L_KQGVYKEIA) · [Comandos](labs/06-file-protection-and-access-controls/gnupg/commands.es.txt)
 
 ### Reglas de cortafuegos con iptables y UFW
 
-Las reglas distinguen el tráfico web, la transferencia de archivos y la administración remota. La sesión incluye iptables y UFW.
+**Numeración de las reglas después de una eliminación**
+
+`sudo iptables -L INPUT -v -n --line-numbers` muestra las posiciones de las reglas. Tras `sudo iptables -D INPUT 6`, el intento de borrar la posición 7 devuelve `Index of deletion too big`. La siguiente consulta muestra la cadena actualizada.
+
+![Numeración de las reglas después de una eliminación](labs/06-file-protection-and-access-controls/iptables-ufw/images/rule-numbers-after-deletion.png)
+
+**Reglas de UFW para SSH y FTP**
+
+`sudo ufw enable` activa el cortafuegos y configura su inicio con el sistema. La terminal muestra cómo `sudo ufw deny 22/tcp` actualiza las reglas para IPv4 e IPv6. A continuación aparece `sudo ufw deny 21/tcp`.
+
+![Reglas de UFW para SSH y FTP](labs/06-file-protection-and-access-controls/iptables-ufw/images/ufw-rules-for-ssh-and-ftp.png)
+
+**Conexiones FTP desde Windows**
+
+El cliente Windows ejecuta `ftp 10.0.0.200` varias veces. La primera conexión recibe un saludo `220`, la siguiente agota el tiempo de espera y la última vuelve a llegar a vsFTPd.
+
+![Conexiones FTP desde Windows](labs/06-file-protection-and-access-controls/iptables-ufw/images/ftp-connections-from-windows.png)
 
 [Video](https://youtu.be/rWNp0gQYzog) · [Comandos](labs/06-file-protection-and-access-controls/iptables-ufw/commands.es.txt)
 
 ### Alertas de red con Snort
 
-Snort inspecciona el tráfico de una interfaz concreta. Las reglas locales definen qué paquetes deben producir una alerta.
+**Reglas locales por protocolo**
+
+Las reglas locales distinguen ICMP del tráfico TCP de los puertos 21, 22 y 80. Cada regla tiene su propio identificador para relacionar las alertas con el protocolo.
+
+![Reglas locales por protocolo](labs/06-file-protection-and-access-controls/snort/images/local-protocol-rules.png)
+
+**Alertas ICMP en tiempo real**
+
+`sudo snort -A console -q -i enp0s3 -c /etc/snort/snort.conf` envía las alertas a la consola. Las primeras entradas ICMP corresponden a la regla `1000001`, revisión 2.
+
+![Alertas ICMP en tiempo real](labs/06-file-protection-and-access-controls/snort/images/live-icmp-alerts.png)
+
+**Alertas de HTTP y FTP**
+
+Las pruebas de HTTP y FTP activan la regla `1000004` para el puerto 80 y la `1000002` para el 21. Los mensajes identifican el tráfico que detectó Snort.
+
+![Alertas de HTTP y FTP](labs/06-file-protection-and-access-controls/snort/images/http-and-ftp-alerts.png)
 
 [Video](https://youtu.be/IR3yOwuf90I) · [Comandos](labs/06-file-protection-and-access-controls/snort/commands.es.txt)
 
 ### Autenticación de dos factores para SSH
 
-SSH delega un segundo paso de autenticación en PAM y Google Authenticator. Los códigos temporales corresponden a la cuenta registrada.
+**Módulo PAM de SSH**
+
+La configuración PAM de SSH incluye `pam_google_authenticator.so` encima de `@include common-auth`. La línea conserva `nullok`, por lo que el comportamiento puede variar en cuentas que no han configurado el segundo factor.
+
+![Módulo PAM de SSH](labs/06-file-protection-and-access-controls/ssh-mfa/images/pam-module-for-ssh.png)
+
+**Métodos de autenticación en sshd_config**
+
+La configuración del servicio SSH muestra `UsePAM yes` y `AuthenticationMethods password,keyboard-interactive`.
+
+![Métodos de autenticación en sshd_config](labs/06-file-protection-and-access-controls/ssh-mfa/images/authentication-methods-in-sshd-config.png)
+
+**Intento de acceso rechazado**
+
+Un primer intento devuelve `Permission denied, please try again`. El mensaje por sí solo no identifica qué comprobación falló.
+
+![Intento de acceso rechazado](labs/06-file-protection-and-access-controls/ssh-mfa/images/rejected-sign-in.png)
+
+**Solicitud repetida de verificación**
+
+El cliente SSH de Windows ya solicita un código de verificación, una contraseña y otro código. En este intento se repite la solicitud y no se llega a mostrar una sesión iniciada.
+
+![Solicitud repetida de verificación](labs/06-file-protection-and-access-controls/ssh-mfa/images/repeated-verification-prompt.png)
 
 [Video](https://youtu.be/b1b7la-8czM) · [Comandos](labs/06-file-protection-and-access-controls/ssh-mfa/commands.es.txt)
 
