@@ -1,74 +1,33 @@
-[English](README.md) &nbsp; / &nbsp; **Español**
+<p align="right"><a href="README.md">English</a></p>
 
-## 09 &nbsp; / &nbsp; Infraestructura como código y equipos mixtos
+# Aprovisionamiento y automatización
 
-Compara administrar un equipo de forma interactiva con repetir un cambio en Windows y Linux. Revisa el alcance antes de escribir.
+## Administración de servidores con Webmin
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+Webmin ofrece acceso a la consola de administración del servidor Ubuntu desde un navegador.
 
-Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
+[Video](https://youtu.be/iwKF5mHQSPQ) · [Comandos](webmin/commands.es.txt)
 
-Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
+## Creación de una VM en DigitalOcean con Terraform
 
-El despliegue de Terraform puede generar cargos. Revisa el plan antes de aplicar cambios. Los apuntes de Windows muestran cómo estaba configurado el laboratorio, incluido un instalador por red. Revisa la procedencia de cualquier instalador antes de ejecutarlo.
+La configuración de Terraform describe una máquina virtual de DigitalOcean y separa los datos de acceso de la definición del recurso.
 
-### 1. Servicio Webmin
+[Video](https://youtu.be/xD0Umh3cSxg) · [Comandos](terraform/commands.es.txt)
 
-Consulta primero el estado desde el servidor. Compara la interfaz de escucha con la red de administración del laboratorio.
+## Nodo de control e inventario de Ansible
 
-```sh
-systemctl is-active webmin
-systemctl status webmin --no-pager
-```
+Ansible reúne los equipos administrados en un inventario. Los grupos de Linux y Windows usan parámetros de conexión diferentes.
 
-[Video 9.1](https://youtu.be/iwKF5mHQSPQ) · [English notes](notes/09-01.en.txt) · [Apuntes en español](notes/09-01.es.txt)
+[Video](https://youtu.be/V73lVDKVRG8) · [Comandos](ansible/commands.es.txt)
 
-### 2. Terraform en DigitalOcean
+## Comandos ad hoc de Ansible
 
-Usa una copia inicializada de la práctica. Compara la región, la imagen y el tamaño con la instancia prevista. La validación estática no crea una máquina.
+Un comando ad hoc copia un archivo entre directorios del equipo Windows. Otro solicita el reinicio del cliente Linux.
 
-```sh
-terraform fmt -check
-terraform validate
-```
+[Video](https://youtu.be/0vhrG8fQkJ0) · [Comandos](ansible-ad-hoc/commands.es.txt)
 
-[Video 9.2](https://youtu.be/xD0Umh3cSxg) · [English notes](notes/09-02.en.txt) · [Apuntes en español](notes/09-02.es.txt)
+## Playbooks de Ansible para Windows y Linux
 
-### 3. Inventario de Ansible
+Los playbooks agrupan los pasos de instalación y configuración según el sistema operativo de destino.
 
-Comprueba los grupos sin imprimir variables de los equipos. Separa los destinos Windows y Linux antes de elegir el módulo.
-
-```sh
-ansible --version
-ansible-inventory -i inventory --graph
-```
-
-[Video 9.3](https://youtu.be/V73lVDKVRG8) · [English notes](notes/09-03.en.txt) · [Apuntes en español](notes/09-03.es.txt)
-
-### 4. Comprobaciones puntuales
-
-Adapta los grupos al inventario de la práctica. Confirma los equipos y elige el complemento de conexión correspondiente a cada grupo.
-
-```sh
-ansible linux -i inventory --list-hosts
-ansible windows -i inventory --list-hosts
-```
-
-[Video 9.4](https://youtu.be/0vhrG8fQkJ0) · [English notes](notes/09-04.en.txt) · [Apuntes en español](notes/09-04.es.txt)
-
-### 5. Playbooks repetibles
-
-Sustituye site.yml por el playbook del laboratorio. Comprueba el orden y la compatibilidad con el modo de verificación. Compara los cambios de una segunda ejecución controlada.
-
-```sh
-ansible-playbook -i inventory site.yml --syntax-check
-ansible-playbook -i inventory site.yml --list-tasks
-```
-
-[Video 9.5](https://youtu.be/0zCXljvg0AY) · [English notes](notes/09-05.en.txt) · [Apuntes en español](notes/09-05.es.txt)
-
-### Qué registrar
-
-Mantén fuera de Git el estado de Terraform, los planes y las credenciales. Revisa los costos antes de crear una máquina virtual en la nube.
-
-[Plantilla del informe](../../REPORT.es.md) &nbsp; · &nbsp; [Siguiente · Issabel en Rocky Linux](../10-issabel-on-rocky-linux/README.es.md)
+[Video](https://youtu.be/0zCXljvg0AY) · [Comandos](ansible-playbooks/commands.es.txt)

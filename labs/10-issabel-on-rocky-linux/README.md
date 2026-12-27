@@ -1,29 +1,7 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-## 10 &nbsp; / &nbsp; Issabel on Rocky Linux
+# IP telephony with Issabel
 
-Both extensions ring, but one side is silent. Separate SIP registration and signaling from the RTP audio path.
+The Issabel 5 configuration on Rocky Linux pairs SIP extensions `2221` and `2220`. SIP signaling uses UDP port `5060`. RTP carries the call audio over UDP ports `10000–20000`. The Asterisk console opens with `asterisk -rvvvvv`. The peer list is available through `sip show peers` for chan_sip or `pjsip show endpoints` for PJSIP. A call between the extensions tests routing. The echo service at `*43` checks audio in both directions.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
-
-This module is based on the lab notes. No matching recording has been identified. Use your own values for placeholders.
-
-Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
-
-### 1. PBX and softphones
-
-Register two softphones on the private PBX. Call in both directions and note ringing, answer, audio on each side and clean hangup. Compare active channels during and after the call.
-
-```sh
-cat /etc/os-release
-systemctl is-active asterisk
-sudo asterisk -rx 'core show channels'
-```
-
-[English notes](notes/10-01.en.txt) · [Apuntes en español](notes/10-01.es.txt)
-
-### What to record
-
-Use two lab extensions without external dialing. Keep recordings and real phone numbers out of the report.
-
-[Lab report template](../../REPORT.md)
+[Configuration and commands](issabel/commands.en.txt)

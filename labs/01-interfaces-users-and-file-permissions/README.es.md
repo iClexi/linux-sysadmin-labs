@@ -1,89 +1,115 @@
-[English](README.md) &nbsp; / &nbsp; **Español**
+<p align="right"><a href="README.md">English</a></p>
 
-## 01 &nbsp; / &nbsp; Interfaces, usuarios y permisos
+# Ubuntu Server, redes y cuentas locales
 
-Una cuenta nueva puede iniciar sesión, pero no leer un archivo compartido. ¿Falla la red, la cuenta o algún directorio superior?
+## Ubuntu Server en VirtualBox
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+**Menú de inicio del instalador**
 
-Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
+En GRUB aparece `Try or Install Ubuntu Server`.
 
-Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
+![Menú de inicio del instalador](ubuntu-server/images/ubuntu-installer-boot-menu.png)
 
-### 1.1 · Instalar Ubuntu Server en VirtualBox
+**Instalación en el disco virtual**
 
-[![Instalar Ubuntu Server en VirtualBox](evidence/01-01-0177.png)](evidence/01-01.es.md)
+El instalador muestra `Installation complete!` tras escribir el sistema en disco.
 
-[Ver 5 capturas y marcas de tiempo](evidence/01-01.es.md)
+![Instalación en el disco virtual](ubuntu-server/images/installation-on-the-virtual-disk.png)
 
-**Comprobación adicional · Estado inicial de la red**
+**Aviso al desmontar el CD-ROM**
 
-Localiza el adaptador activo por su nombre y estado. Compara el prefijo asignado con la subred de la puerta de enlace.
+Durante el reinicio aparece `Failed unmounting cdrom.mount - /cdrom`. La máquina virtual arranca desde el disco y permite iniciar sesión.
 
-```sh
-ip -br link
-ip -br addr
-ip route show
-```
+![Aviso al desmontar el CD-ROM](ubuntu-server/images/the-cd-rom-unmount-warning.png)
 
-**1.1 · Instalación de Ubuntu Server**. El primer archivo reúne apuntes de las prácticas 1.2 a 1.4. La instalación está en el video.
+**Primer inicio de sesión en Ubuntu 24.04.2 LTS**
 
-[Video 1.1](https://youtu.be/eeVui2rOAEc) · [English notes](notes/01-01.en.txt) · [Apuntes en español](notes/01-01.es.txt)
+La sesión identifica Ubuntu 24.04.2 LTS y la versión del kernel en uso.
 
-### 1.2 · Diagnosticar una configuración de Netplan
+![Primer inicio de sesión en Ubuntu 24.04.2 LTS](ubuntu-server/images/first-login-on-ubuntu-24-04-2-lts.png)
 
-[![Diagnosticar una configuración de Netplan](evidence/01-02-0301.png)](evidence/01-02.es.md)
+**Dirección dinámica en enp0s3**
 
-[Ver 5 capturas y marcas de tiempo](evidence/01-02.es.md)
+`ip a` muestra `enp0s3` activa con la dirección dinámica `10.0.0.154/24`. Después, Netplan sustituye esta dirección obtenida por DHCP por una fija.
 
-**Comprobación adicional · Dirección persistente**
+![Dirección dinámica en enp0s3](ubuntu-server/images/dynamic-address-on-enp0s3.png)
 
-Revisa la interfaz y la dirección de origen que elegiría el núcleo. En una máquina de prueba, compara el resultado antes y después de reiniciar desde consola.
+[Video](https://youtu.be/eeVui2rOAEc)
 
-```sh
-netplan status --all
-ip route get 192.0.2.1
-```
+## Dirección IP estática con Netplan
 
-[Video 1.2](https://youtu.be/d91AZTRsiFU) · [English notes](notes/01-02.en.txt) · [Apuntes en español](notes/01-02.es.txt)
+**Error de sangría en YAML**
 
-### 1.3 · Verificar grupos y retirar usuarios de prueba
+`netplan apply` se detiene en `50-cloud-init.yaml:5:12` con `expected mapping (check indentation)`. Los avisos de permisos y de `gateway4` son independientes del error de sintaxis.
 
-[![Verificar grupos y retirar usuarios de prueba](evidence/01-03-0201.png)](evidence/01-03.es.md)
+![Error de sangría en YAML](netplan/images/yaml-indentation-error.png)
 
-[Ver 3 capturas y marcas de tiempo](evidence/01-03.es.md)
+**Error al escribir la clave de DNS**
 
-**Comprobación adicional · Identidades locales**
+Tras ajustar la sangría, el siguiente intento muestra `unknown key 'namerservers'` en la línea 7.
 
-Compara el usuario y los grupos efectivos con el rol esperado. Revisa tanto los accesos innecesarios como los que faltan.
+![Error al escribir la clave de DNS](netplan/images/a-misspelled-dns-key.png)
 
-```sh
-whoami
-id
-getent group sudo
-```
+**Lista de servidores DNS corregida**
 
-[Video 1.3](https://youtu.be/iDIosMptXyA) · [English notes](notes/01-03.en.txt) · [Apuntes en español](notes/01-03.es.txt)
+La clave corregida es `nameservers`. La lista `addresses` contiene `8.8.8.8` y `8.8.4.4`.
 
-### 1.4 · Permisos y rutas relativas al directorio personal
+![Lista de servidores DNS corregida](netplan/images/corrected-nameserver-list.png)
 
-[![Permisos y rutas relativas al directorio personal](evidence/01-04-0253.png)](evidence/01-04.es.md)
+**IP estática y puerta de enlace**
 
-[Ver 3 capturas y marcas de tiempo](evidence/01-04.es.md)
+En un archivo distinto, `01-netcfg.yaml`, se configura `dhcp4: false` y se asigna `192.168.1.100/24` con la puerta de enlace `192.168.1.1`.
 
-**Comprobación adicional · Acceso a directorios**
+![IP estática y puerta de enlace](netplan/images/static-ip-and-gateway.png)
 
-Revisa los directorios en orden. El usuario necesita permiso de búsqueda en cada directorio de la ruta para llegar al archivo.
+**Dirección confirmada en enp0s3**
 
-```sh
-namei -l /etc/hosts
-stat -c '%A %U:%G %n' /etc/hosts
-```
+`ip a` muestra la dirección estática en `enp0s3`. Sigue visible el aviso de que `gateway4` está obsoleto. La dirección por sí sola no confirma el funcionamiento de DNS ni el acceso a Internet.
 
-[Video 1.4](https://youtu.be/j5EJpazgL2g) · [English notes](notes/01-04.en.txt) · [Apuntes en español](notes/01-04.es.txt)
+![Dirección confirmada en enp0s3](netplan/images/address-confirmed-on-enp0s3.png)
 
-### Qué registrar
+[Video](https://youtu.be/d91AZTRsiFU) · [Comandos](netplan/commands.es.txt)
 
-Una sesión iniciada antes de cambiar un grupo puede conservar los permisos anteriores. Compara un inicio de sesión nuevo con la base de usuarios.
+## Usuarios locales y pertenencia a grupos
 
-[Plantilla del informe](../../REPORT.es.md) &nbsp; · &nbsp; [Siguiente · Paquetes, tareas programadas y discos](../02-packages-scheduled-jobs-and-disks/README.es.md)
+**Dos cuentas con grupos distintos**
+
+Tras cancelar un comando incompleto, `usermod -aG sudo michael` e `id michael` muestran la nueva pertenencia al grupo. Siguen `groupadd guest` y `adduser --ingroup guest adrian`.
+
+![Dos cuentas con grupos distintos](local-accounts/images/two-accounts-with-different-groups.png)
+
+**Nombre mal escrito y opción no válida**
+
+`id adrian` muestra `guest` como grupo principal. En el primer intento de limpieza se escribe `adrina`. Al corregir el nombre, se elimina la cuenta. Después, `--remove-hombre` produce `Unknown option`.
+
+![Nombre mal escrito y opción no válida](local-accounts/images/a-transposed-username-and-an-invalid-option.png)
+
+**Eliminación de la cuenta temporal**
+
+El último comando es `deluser --remove-home michael`. La consola confirma la eliminación de la cuenta de prueba, sus archivos y su crontab.
+
+![Eliminación de la cuenta temporal](local-accounts/images/removing-the-temporary-account.png)
+
+[Video](https://youtu.be/iDIosMptXyA) · [Comandos](local-accounts/commands.es.txt)
+
+## Permisos de archivos y directorios personales
+
+**Permisos del propietario y del grupo**
+
+En la sesión se cambia `~/materia/estudiante.txt` primero con `chmod 700` y luego con `chmod 070`. El primer modo asigna todos los permisos al propietario y el segundo al grupo.
+
+![Permisos del propietario y del grupo](file-permissions/images/owner-and-group-permission-bits.png)
+
+**Falta la virgulilla en la ruta de destino**
+
+La copia a `/materia2/` devuelve `Not a directory`. Se repite con `cp ~/materia/estudiante.txt ~/materia2/`. La virgulilla inicial cambia el destino.
+
+![Falta la virgulilla en la ruta de destino](file-permissions/images/a-missing-tilde-in-the-copy-destination.png)
+
+**La ruta completa del directorio personal**
+
+`ls -ld ~materia2` falla. Al reponer la barra, `ls -ld ~/materia2` resuelve a `/root/materia2`. El listado final comprueba el directorio, sin mostrar su contenido.
+
+![La ruta completa del directorio personal](file-permissions/images/the-resolved-home-directory.png)
+
+[Video](https://youtu.be/j5EJpazgL2g) · [Comandos](file-permissions/commands.es.txt)

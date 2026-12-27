@@ -1,50 +1,21 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-## 05 &nbsp; / &nbsp; File replication and HTTP failover
+# Replication and service availability
 
-Two web nodes serve one address. Find out whether both respond with the same content and whether only one node holds the virtual address.
+## Directory replication with rsync
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
+The two Ubuntu hosts use `rsync` over SSH. The source directory contains 100 test files. The `--delete` option also propagates deletions to the destination.
 
-The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
+[Video](https://youtu.be/Kh-dhhee4X4) · [Commands](rsync/commands.en.txt)
 
-Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
+## A two-node Heartbeat cluster
 
-### 1. Rsync preview
+Heartbeat tracks the availability of two nodes. The node names in the cluster configuration determine which system can take over the shared address.
 
-Use two disposable directories with a single test file. Read the proposed changes, paying attention to the trailing slash. The dry run leaves the destination untouched.
+[Video](https://youtu.be/NeWZ7Mn8Fic) · [Commands](heartbeat/commands.en.txt)
 
-```sh
-rsync -ani ./source/ ./replica/
-```
+## HTTP failover with Keepalived
 
-[Video 5.1](https://youtu.be/Kh-dhhee4X4) · [English notes](notes/05-01.en.txt) · [Apuntes en español](notes/05-01.es.txt)
+Keepalived gives clients one address for the HTTP service. The two hosts have separate addresses and different VRRP priorities.
 
-### 2. Heartbeat membership
-
-Compare the peer names on both hosts. Record any disagreement in membership before testing failover.
-
-```sh
-systemctl status heartbeat --no-pager
-journalctl -u heartbeat -n 12 --no-pager
-```
-
-[Video 5.2](https://youtu.be/NeWZ7Mn8Fic) · [English notes](notes/05-02.en.txt) · [Apuntes en español](notes/05-02.es.txt)
-
-### 3. Keepalived and Apache
-
-Inspect both servers. Check for one virtual address owner and compare the two static page digests after confirming successful HTTP responses.
-
-```sh
-systemctl is-active keepalived apache2
-ip -br addr
-curl -fsS http://127.0.0.1/ | sha256sum
-```
-
-[Video 5.3](https://youtu.be/yE9frwjjyFg) · [English notes](notes/05-03.en.txt) · [Apuntes en español](notes/05-03.es.txt)
-
-### What to record
-
-A virtual address can move while the content stays stale. Capture both the address owner and the page returned to the client.
-
-[Lab report template](../../REPORT.md) &nbsp; · &nbsp; [Next · File protection and access controls](../06-file-protection-and-access-controls/README.md)
+[Video](https://youtu.be/yE9frwjjyFg) · [Commands](keepalived/commands.en.txt)

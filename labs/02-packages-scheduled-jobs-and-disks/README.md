@@ -1,53 +1,75 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-## 02 &nbsp; / &nbsp; Packages, scheduled jobs and disks
+# Package management, scheduling and storage
 
-A maintenance job works interactively but misses the mounted volume overnight. Check its program, schedule and destination independently.
+## APT repositories and package upgrades
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
+**Noble repository returns HTTP 404**
 
-The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
+`apt update` reaches the Ubuntu mirrors, but the Bashtop PPA returns `404 Not Found` for Noble. The failure is tied to one source.
 
-Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
+![Noble repository returns HTTP 404](apt-repositories/images/noble-repository-returns-http-404.png)
 
-### 1. Package state
+**Package search after removal**
 
-Compare the installed and candidate versions. If at is absent, distinguish a missing package from a stopped service.
+`apt-cache search bashtop` still lists the package even though invoking `bashtop` now gives `command not found`. A search result is not proof of installation.
 
-```sh
-apt-cache policy cron at
-dpkg-query -W cron at
-```
+![Package search after removal](apt-repositories/images/package-search-after-removal.png)
 
-[Video 2.1](https://youtu.be/EKsQEwFZpT0) · [English notes](notes/02-01.en.txt) · [Apuntes en español](notes/02-01.es.txt)
+**Removal of the Bashtop PPA**
 
-### 2. Cron and at
+The recording shows `add-apt-repository --remove ppa:bashtop-monitor/bashtop -y`. APT identifies the Noble source and removes its entry.
 
-Check system time, user and absolute program paths. An empty at queue can be normal after the one-time job runs.
+![Removal of the Bashtop PPA](apt-repositories/images/removal-of-the-bashtop-ppa.png)
 
-```sh
-timedatectl status
-systemctl is-active cron
-crontab -l
-atq
-```
+**Eight updates deferred by phasing**
 
-[Video 2.2](https://youtu.be/sO5N1mu0BIA) · [English notes](notes/02-02.en.txt) · [Apuntes en español](notes/02-02.es.txt)
+`apt list --upgradable` lists eight packages. `apt upgrade` then says they were deferred due to phasing. This is a separate result from the PPA error.
 
-### 3. Mount verification
+![Eight updates deferred by phasing](apt-repositories/images/eight-updates-deferred-by-phasing.png)
 
-Match the UUID of a spare virtual disk to the mounted device. A result pointing at the root volume means /mnt may be just a directory.
+[Video](https://youtu.be/EKsQEwFZpT0) · [Commands](apt-repositories/commands.en.txt)
 
-```sh
-lsblk -o NAME,SIZE,FSTYPE,UUID,MOUNTPOINTS
-findmnt -T /mnt
-df -hT /mnt
-```
+## Scheduled jobs with cron and at
 
-[Video 2.3](https://youtu.be/UOFuyTB9POw) · [English notes](notes/02-03.en.txt) · [Apuntes en español](notes/02-03.es.txt)
+**Daily maintenance at 23:00**
 
-### What to record
+The crontab entry `0 23 * * * apt update && apt upgrade -y` schedules the update for 23:00 every day. The second command depends on the first succeeding.
 
-A scheduled job may write to the directory underneath a missing mount. Verify the source device before trusting a successful exit status.
+![Daily maintenance at 23:00](cron-and-at/images/daily-maintenance-at-23-00.png)
 
-[Lab report template](../../REPORT.md) &nbsp; · &nbsp; [Next · Boot settings, shell scripts and SSH](../03-boot-settings-shell-scripts-and-ssh/README.md)
+**Crontab saved and at installed**
+
+The terminal confirms that the new crontab was installed. `apt install at -y` reports that the latest available version of `at` was already present.
+
+![Crontab saved and at installed](cron-and-at/images/crontab-saved-and-at-installed.png)
+
+**One-time job and execution time**
+
+`at now + 1 minute` accepts job 3 and warns that it will use `/bin/sh`. The recording then compares `date` with the scheduled time and runs `ls /tmp`. The cleanup in this VM removes temporary files. Do not replay it on a shared machine.
+
+![One-time job and execution time](cron-and-at/images/one-time-job-and-execution-time.png)
+
+[Video](https://youtu.be/sO5N1mu0BIA) · [Commands](cron-and-at/commands.en.txt)
+
+## Partitioning and mounting an ext4 volume
+
+**Partition table and ext4 filesystem**
+
+The VM reports a new 20 GiB partition. After `fdisk` writes the table, `mkfs.ext4 /dev/sdb1` creates a fresh filesystem. Formatting replaces the contents of the selected partition.
+
+![Partition table and ext4 filesystem](ext4-storage/images/partition-table-and-ext4-filesystem.png)
+
+**A file written to the mounted volume**
+
+`mount /dev/sdb1 ~/DiscoAdrian` attaches the disk. After `touch AdrianAlcantara.txt`, the listing shows the new file next to `lost+found`.
+
+![A file written to the mounted volume](ext4-storage/images/a-file-written-to-the-mounted-volume.png)
+
+**The correct unmount command**
+
+The history preserves a useful typo. `unmount` failed and `umount ~/DiscoAdrian` was used instead. The last two checks were `mount /dev/sdb1 /mnt` and `ls /mnt`.
+
+![The correct unmount command](ext4-storage/images/the-correct-unmount-command.png)
+
+[Video](https://youtu.be/UOFuyTB9POw) · [Commands](ext4-storage/commands.en.txt)

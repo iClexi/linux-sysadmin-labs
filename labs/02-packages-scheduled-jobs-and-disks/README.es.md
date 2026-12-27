@@ -1,53 +1,75 @@
-[English](README.md) &nbsp; / &nbsp; **Español**
+<p align="right"><a href="README.md">English</a></p>
 
-## 02 &nbsp; / &nbsp; Paquetes, tareas programadas y discos
+# Paquetes, programación de procesos y almacenamiento
 
-Una tarea manual funciona, pero de madrugada no encuentra el volumen montado. Revisa por separado el programa, el horario y el destino.
+## Repositorios de APT y actualización de paquetes
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+**El repositorio de Noble devuelve HTTP 404**
 
-Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
+`apt update` alcanza los repositorios de Ubuntu, pero el PPA de Bashtop devuelve `404 Not Found` para Noble. El fallo corresponde a una fuente concreta.
 
-Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
+![El repositorio de Noble devuelve HTTP 404](apt-repositories/images/noble-repository-returns-http-404.png)
 
-### 1. Estado de paquetes
+**Búsqueda del paquete después de desinstalarlo**
 
-Compara la versión instalada y la candidata. Si falta at, distingue entre un paquete ausente y un servicio detenido.
+`apt-cache search bashtop` todavía muestra el paquete aunque ejecutar `bashtop` devuelve `command not found`. Que el paquete aparezca en la búsqueda no demuestra que esté instalado.
 
-```sh
-apt-cache policy cron at
-dpkg-query -W cron at
-```
+![Búsqueda del paquete después de desinstalarlo](apt-repositories/images/package-search-after-removal.png)
 
-[Video 2.1](https://youtu.be/EKsQEwFZpT0) · [English notes](notes/02-01.en.txt) · [Apuntes en español](notes/02-01.es.txt)
+**Retirada del PPA de Bashtop**
 
-### 2. Cron y at
+Se ejecuta `add-apt-repository --remove ppa:bashtop-monitor/bashtop -y`. APT identifica la fuente de Noble y elimina la entrada correspondiente.
 
-Comprueba la hora, el usuario y las rutas absolutas. Es normal que la cola de at quede vacía al terminar una tarea puntual.
+![Retirada del PPA de Bashtop](apt-repositories/images/removal-of-the-bashtop-ppa.png)
 
-```sh
-timedatectl status
-systemctl is-active cron
-crontab -l
-atq
-```
+**Ocho actualizaciones aplazadas por la distribución gradual**
 
-[Video 2.2](https://youtu.be/sO5N1mu0BIA) · [English notes](notes/02-02.en.txt) · [Apuntes en español](notes/02-02.es.txt)
+`apt list --upgradable` enumera ocho paquetes. Después, `apt upgrade` informa que se aplazaron por la distribución gradual. Es un resultado distinto del error del PPA.
 
-### 3. Verificación de montajes
+![Ocho actualizaciones aplazadas por la distribución gradual](apt-repositories/images/eight-updates-deferred-by-phasing.png)
 
-Compara el UUID de un disco virtual de prueba con el dispositivo montado. Si aparece la raíz, es posible que /mnt sea solo un directorio.
+[Video](https://youtu.be/EKsQEwFZpT0) · [Comandos](apt-repositories/commands.es.txt)
 
-```sh
-lsblk -o NAME,SIZE,FSTYPE,UUID,MOUNTPOINTS
-findmnt -T /mnt
-df -hT /mnt
-```
+## Programación de procesos con cron y at
 
-[Video 2.3](https://youtu.be/UOFuyTB9POw) · [English notes](notes/02-03.en.txt) · [Apuntes en español](notes/02-03.es.txt)
+**Mantenimiento diario a las 23:00**
 
-### Qué registrar
+La entrada `0 23 * * * apt update && apt upgrade -y` programa la actualización diaria a las 23:00. El segundo comando depende de que el primero termine correctamente.
 
-Una tarea puede escribir en el directorio local si falta el montaje. Verifica el dispositivo de origen antes de confiar en un código de salida correcto.
+![Mantenimiento diario a las 23:00](cron-and-at/images/daily-maintenance-at-23-00.png)
 
-[Plantilla del informe](../../REPORT.es.md) &nbsp; · &nbsp; [Siguiente · Arranque, scripts de Bash y SSH](../03-boot-settings-shell-scripts-and-ssh/README.es.md)
+**Crontab guardado y disponibilidad de at**
+
+La terminal confirma que se instaló el nuevo crontab. `apt install at -y` informa que ya estaba instalada la versión disponible más reciente de `at`.
+
+![Crontab guardado y disponibilidad de at](cron-and-at/images/crontab-saved-and-at-installed.png)
+
+**Proceso de una sola ejecución y hora programada**
+
+`at now + 1 minute` acepta la tarea 3 y avisa que usará `/bin/sh`. Después se compara `date` con la hora programada y se ejecuta `ls /tmp`. La limpieza de esta VM borra archivos temporales. Evita repetirla en un equipo compartido.
+
+![Proceso de una sola ejecución y hora programada](cron-and-at/images/one-time-job-and-execution-time.png)
+
+[Video](https://youtu.be/sO5N1mu0BIA) · [Comandos](cron-and-at/commands.es.txt)
+
+## Particiones y montaje de un volumen ext4
+
+**Tabla de particiones y sistema de archivos ext4**
+
+La VM informa de una partición nueva de 20 GiB. Tras escribir la tabla con `fdisk`, `mkfs.ext4 /dev/sdb1` crea el sistema de archivos. El formateo sustituye el contenido de la partición elegida.
+
+![Tabla de particiones y sistema de archivos ext4](ext4-storage/images/partition-table-and-ext4-filesystem.png)
+
+**Escritura de un archivo en el volumen montado**
+
+`mount /dev/sdb1 ~/DiscoAdrian` monta el disco. Tras `touch AdrianAlcantara.txt`, el listado muestra el archivo nuevo junto a `lost+found`.
+
+![Escritura de un archivo en el volumen montado](ext4-storage/images/a-file-written-to-the-mounted-volume.png)
+
+**Corrección del comando de desmontaje**
+
+El historial conserva un error útil. Falló `unmount` y se usó `umount ~/DiscoAdrian`. Las dos últimas comprobaciones fueron `mount /dev/sdb1 /mnt` y `ls /mnt`.
+
+![Corrección del comando de desmontaje](ext4-storage/images/the-correct-unmount-command.png)
+
+[Video](https://youtu.be/UOFuyTB9POw) · [Comandos](ext4-storage/commands.es.txt)

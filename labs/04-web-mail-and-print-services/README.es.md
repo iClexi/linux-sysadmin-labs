@@ -1,53 +1,87 @@
-[English](README.md) &nbsp; / &nbsp; **Español**
+<p align="right"><a href="README.md">English</a></p>
 
-## 04 &nbsp; / &nbsp; Servicios web, correo e impresión
+# Servicios web, correo e impresión
 
-Un servicio activo puede mostrar otro sitio, dejar el correo en cola o rechazar un trabajo de impresión. Comprueba el resultado que recibe el cliente.
+## Apache y NGINX en el mismo servidor
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+**Sitio virtual de Apache**
 
-Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
+`a2ensite michaelrobles.conf` habilita el sitio virtual en Apache. El cambio se aplica con `systemctl reload apache2`.
 
-Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
+![Sitio virtual de Apache](apache-nginx/images/apache-virtual-host.png)
 
-### 1. Sitios virtuales de Apache
+**Falta un punto y coma en el bloque de NGINX**
 
-Compara el sitio predeterminado con el nombre configurado. Si responde la página equivocada, repite la solicitud con el encabezado Host correspondiente.
+`nginx -t` señala la línea 9 de `/etc/nginx/sites-enabled/misitio`. A la directiva `root` le falta el punto y coma final.
 
-```sh
-apache2ctl configtest
-apache2ctl -S
-curl -I http://127.0.0.1/
-```
+![Falta un punto y coma en el bloque de NGINX](apache-nginx/images/missing-semicolon-in-the-nginx-server-block.png)
 
-[Video 4.1](https://youtu.be/WX8tEPQS_rg) · [English notes](notes/04-01.en.txt) · [Apuntes en español](notes/04-01.es.txt)
+**El puerto 80 está ocupado**
 
-### 2. Relay de Postfix
+La sintaxis ya es válida. La recarga falla porque NGINX está inactivo. `systemctl status nginx` identifica el siguiente problema con `bind() to 0.0.0.0:80 failed (98: Address already in use)`.
 
-Revisa el relay elegido y distingue un mensaje en cola de una entrega confirmada. Evita mostrar destinatarios en capturas.
+![El puerto 80 está ocupado](apache-nginx/images/port-80-already-in-use.png)
 
-```sh
-postconf -h relayhost
-systemctl is-active postfix
-postqueue -p
-```
+**Respuesta HTTP en la consola de Windows**
 
-[Video 4.2](https://youtu.be/3D6ZiT-LnDs) · [English notes](notes/04-02.en.txt) · [Apuntes en español](notes/04-02.es.txt)
+Windows no reconoce `telnet`. Desde la misma consola, `curl http://10.0.0.200:8080` devuelve el HTML del sitio de NGINX.
 
-### 3. Impresora PDF de CUPS
+![Respuesta HTTP en la consola de Windows](apache-nginx/images/http-response-in-the-windows-terminal.png)
 
-Identifica la impresora predeterminada, envía una página de prueba desde el cliente y compara el identificador del trabajo con el PDF resultante.
+**El sitio de NGINX en el navegador**
 
-```sh
-systemctl is-active cups
-lpstat -t
-lpstat -W completed -o
-```
+El navegador presenta la página servida por el puerto 8080.
 
-[Video 4.3](https://youtu.be/5o1l3VROgRs) · [English notes](notes/04-03.en.txt) · [Apuntes en español](notes/04-03.es.txt)
+![El sitio de NGINX en el navegador](apache-nginx/images/the-nginx-site-in-the-browser.png)
 
-### Qué registrar
+[Video](https://youtu.be/WX8tEPQS_rg) · [Comandos](apache-nginx/commands.es.txt)
 
-Protege las credenciales del relay. Limita la administración de impresión al laboratorio y revisa las colas de forma local.
+## Correo saliente con Postfix y Gmail
 
-[Plantilla del informe](../../REPORT.es.md) &nbsp; · &nbsp; [Siguiente · Réplica de archivos y continuidad HTTP](../05-file-replication-and-http-failover/README.es.md)
+**Error de la tabla de contraseñas SASL**
+
+Postfix se detiene al no encontrar la tabla de contraseñas de SASL. El registro indica el nombre del parámetro que espera, `smtp_sasl_password_maps`.
+
+![Error de la tabla de contraseñas SASL](postfix/images/sasl-password-table-error.png)
+
+**Una letra de más en el nombre del parámetro**
+
+En `main.cf`, `smtp_sasl_passwords_maps` tiene una `s` de más al final de `password`. Postfix no reconoce esa opción.
+
+![Una letra de más en el nombre del parámetro](postfix/images/an-extra-letter-in-the-parameter-name.png)
+
+**Ruta corregida de la tabla en Postfix**
+
+El parámetro queda como `smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd`.
+
+![Ruta corregida de la tabla en Postfix](postfix/images/corrected-postfix-map.png)
+
+**Aceptación del mensaje**
+
+El servidor de retransmisión acepta el mensaje. Postfix registra `dsn=2.0.0`, `status=sent` y una respuesta SMTP `250`.
+
+![Aceptación del mensaje](postfix/images/relay-acceptance.png)
+
+[Video](https://youtu.be/3D6ZiT-LnDs) · [Comandos](postfix/commands.es.txt)
+
+## Impresión en PDF desde Windows con CUPS
+
+**Conexión de la impresora virtual**
+
+La cola `PDFlol` usa `cups-pdf:/` como destino de impresión virtual en Ubuntu.
+
+![Conexión de la impresora virtual](cups/images/virtual-printer-connection.png)
+
+**Dos colas disponibles para imprimir**
+
+CUPS muestra las colas `PDF` y `PDFlol`, ambas en estado `Idle`.
+
+![Dos colas disponibles para imprimir](cups/images/two-queues-ready-to-print.png)
+
+**Archivo PDF en el servidor**
+
+`ls -l /var/spool/cups-pdf/ANONYMOUS` muestra `Microsoft_Word_-_HOLA.docx.pdf`, el archivo generado por la impresión desde Windows.
+
+![Archivo PDF en el servidor](cups/images/pdf-output-on-the-server.png)
+
+[Video](https://youtu.be/5o1l3VROgRs) · [Comandos](cups/commands.es.txt)

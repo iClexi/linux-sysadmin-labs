@@ -1,62 +1,27 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-## 06 &nbsp; / &nbsp; File protection and access controls
+# File protection and access controls
 
-Which control protects a file, which controls a connection and which records what happened? Verify one layer at a time.
+## File encryption with GnuPG
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
+The GnuPG session follows a file from its original contents to its encrypted form and back.
 
-The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
+[Video](https://youtu.be/L_KQGVYKEIA) · [Commands](gnupg/commands.en.txt)
 
-Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
+## Linux firewall rules with iptables and UFW
 
-### 1. GnuPG round trip
+The rules distinguish traffic to the web server, file transfers and remote administration. The session covers both iptables and UFW.
 
-In the exercise, protect a synthetic text file with GnuPG and restore it using your own passphrase. Compare the two files byte for byte. A successful cmp is silent.
+[Video](https://youtu.be/rWNp0gQYzog) · [Commands](iptables-ufw/commands.en.txt)
 
-```sh
-gpg --version
-cmp original.txt restored.txt
-```
+## Network alerts with Snort
 
-[Video 6.1](https://youtu.be/L_KQGVYKEIA) · [English notes](notes/06-01.en.txt) · [Apuntes en español](notes/06-01.es.txt)
+Snort inspects traffic on a selected interface. Local rules identify which packets should generate an alert.
 
-### 2. Local filtering
+[Video](https://youtu.be/IR3yOwuf90I) · [Commands](snort/commands.en.txt)
 
-Compare allowed services with actual listeners. Account for the firewall backend before interpreting two listings as independent rulesets.
+## Two-factor authentication for SSH
 
-```sh
-sudo ufw status verbose
-sudo iptables -S
-ss -ltn
-```
+SSH delegates a second authentication step to PAM and Google Authenticator. The time-based codes are specific to the enrolled account.
 
-[Video 6.2](https://youtu.be/rWNp0gQYzog) · [English notes](notes/06-02.en.txt) · [Apuntes en español](notes/06-02.es.txt)
-
-### 3. Snort visibility
-
-Match the sensor version to the configuration in your lab. Use an approved sample capture and compare the event time with the sensor log.
-
-```sh
-snort -V
-systemctl status snort --no-pager
-```
-
-[Video 6.3](https://youtu.be/IR3yOwuf90I) · [English notes](notes/06-03.en.txt) · [Apuntes en español](notes/06-03.es.txt)
-
-### 4. SSH and PAM
-
-Check the effective settings for the test user, including any Match blocks. Verify a fresh login and a rejected second factor with that account.
-
-```sh
-sudo sshd -t
-sudo sshd -T | grep -E '^(usepam|kbdinteractiveauthentication|authenticationmethods) '
-```
-
-[Video 6.4](https://youtu.be/b1b7la-8czM) · [English notes](notes/06-04.en.txt) · [Apuntes en español](notes/06-04.es.txt)
-
-### What to record
-
-Keep a recovery console and test account available before changing authentication. Do not put recovery codes in the evidence folder.
-
-[Lab report template](../../REPORT.md) &nbsp; · &nbsp; [Next · NFS, Samba and directory services](../07-nfs-samba-and-directory-services/README.md)
+[Video](https://youtu.be/b1b7la-8czM) · [Commands](ssh-mfa/commands.en.txt)

@@ -1,89 +1,115 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-## 01 &nbsp; / &nbsp; Interfaces, users and file permissions
+# Ubuntu Server, networking and local accounts
 
-A new account can sign in but cannot read a shared file. Is the fault in the network, the account or a parent directory?
+## Ubuntu Server in VirtualBox
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
+**Ubuntu installer boot menu**
 
-The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
+GRUB offers `Try or Install Ubuntu Server`.
 
-Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
+![Ubuntu installer boot menu](ubuntu-server/images/ubuntu-installer-boot-menu.png)
 
-### 1.1 · Install Ubuntu Server in VirtualBox
+**Installation on the virtual disk**
 
-[![Install Ubuntu Server in VirtualBox](evidence/01-01-0177.png)](evidence/01-01.md)
+The installer reports `Installation complete!` after writing the system to disk.
 
-[View 5 screenshots and timestamps](evidence/01-01.md)
+![Installation on the virtual disk](ubuntu-server/images/installation-on-the-virtual-disk.png)
 
-**Additional check · Network baseline**
+**The CD-ROM unmount warning**
 
-Identify the active adapter by name and state. Compare the assigned prefix with the subnet used by the default gateway.
+The message `Failed unmounting cdrom.mount - /cdrom` appears during the restart. The VM then boots from disk and accepts a login.
 
-```sh
-ip -br link
-ip -br addr
-ip route show
-```
+![The CD-ROM unmount warning](ubuntu-server/images/the-cd-rom-unmount-warning.png)
 
-**1.1 · Ubuntu Server installation**. The first file combines notes for 1.2 through 1.4. The video covers installation.
+**First login on Ubuntu 24.04.2 LTS**
 
-[Video 1.1](https://youtu.be/eeVui2rOAEc) · [English notes](notes/01-01.en.txt) · [Apuntes en español](notes/01-01.es.txt)
+The session banner identifies Ubuntu 24.04.2 LTS and the running kernel.
 
-### 1.2 · Diagnose a Netplan configuration
+![First login on Ubuntu 24.04.2 LTS](ubuntu-server/images/first-login-on-ubuntu-24-04-2-lts.png)
 
-[![Diagnose a Netplan configuration](evidence/01-02-0301.png)](evidence/01-02.md)
+**Dynamic address on enp0s3**
 
-[View 5 screenshots and timestamps](evidence/01-02.md)
+`ip a` shows `enp0s3` up with the dynamic address `10.0.0.154/24`. Netplan later replaces this DHCP lease with a static address.
 
-**Additional check · Persistent addressing**
+![Dynamic address on enp0s3](ubuntu-server/images/dynamic-address-on-enp0s3.png)
 
-Check which interface and source address the kernel would use. In a disposable VM, compare the result before and after a reboot from its console.
+[Video](https://youtu.be/eeVui2rOAEc)
 
-```sh
-netplan status --all
-ip route get 192.0.2.1
-```
+## Static addressing with Netplan
 
-[Video 1.2](https://youtu.be/d91AZTRsiFU) · [English notes](notes/01-02.en.txt) · [Apuntes en español](notes/01-02.es.txt)
+**YAML indentation error**
 
-### 1.3 · Check group membership and remove test users
+`netplan apply` stops at `50-cloud-init.yaml:5:12` with `expected mapping (check indentation)`. The warnings about file permissions and `gateway4` are separate from this parsing error.
 
-[![Check group membership and remove test users](evidence/01-03-0201.png)](evidence/01-03.md)
+![YAML indentation error](netplan/images/yaml-indentation-error.png)
 
-[View 3 screenshots and timestamps](evidence/01-03.md)
+**A misspelled DNS key**
 
-**Additional check · Local identities**
+After fixing the indentation, a second attempt reports `unknown key 'namerservers'` on line 7.
 
-Compare the current user and effective groups against the expected role. Look for unnecessary membership as well as omissions.
+![A misspelled DNS key](netplan/images/a-misspelled-dns-key.png)
 
-```sh
-whoami
-id
-getent group sudo
-```
+**Corrected nameserver list**
 
-[Video 1.3](https://youtu.be/iDIosMptXyA) · [English notes](notes/01-03.en.txt) · [Apuntes en español](notes/01-03.es.txt)
+The corrected key is `nameservers`. Its `addresses` list now contains `8.8.8.8` and `8.8.4.4`.
 
-### 1.4 · File modes and home-relative paths
+![Corrected nameserver list](netplan/images/corrected-nameserver-list.png)
 
-[![File modes and home-relative paths](evidence/01-04-0253.png)](evidence/01-04.md)
+**Static IP and gateway**
 
-[View 3 screenshots and timestamps](evidence/01-04.md)
+A separate file, `01-netcfg.yaml`, sets `dhcp4: false` and assigns `192.168.1.100/24` with gateway `192.168.1.1`.
 
-**Additional check · Directory traversal**
+![Static IP and gateway](netplan/images/static-ip-and-gateway.png)
 
-Read each directory in order. A user needs search permission on every directory in the path to reach the file.
+**Address confirmed on enp0s3**
 
-```sh
-namei -l /etc/hosts
-stat -c '%A %U:%G %n' /etc/hosts
-```
+`ip a` shows the static address on `enp0s3`. The `gateway4` deprecation warning is still visible. The address alone does not confirm DNS or Internet access.
 
-[Video 1.4](https://youtu.be/j5EJpazgL2g) · [English notes](notes/01-04.en.txt) · [Apuntes en español](notes/01-04.es.txt)
+![Address confirmed on enp0s3](netplan/images/address-confirmed-on-enp0s3.png)
 
-### What to record
+[Video](https://youtu.be/d91AZTRsiFU) · [Commands](netplan/commands.en.txt)
 
-A shell opened before a group change can retain the old membership. Compare a fresh login with the account database.
+## Local users and group membership
 
-[Lab report template](../../REPORT.md) &nbsp; · &nbsp; [Next · Packages, scheduled jobs and disks](../02-packages-scheduled-jobs-and-disks/README.md)
+**Two accounts with different groups**
+
+After canceling an unfinished command, `usermod -aG sudo michael` and `id michael` show the new group membership. The next commands are `groupadd guest` and `adduser --ingroup guest adrian`.
+
+![Two accounts with different groups](local-accounts/images/two-accounts-with-different-groups.png)
+
+**A transposed username and an invalid option**
+
+`id adrian` shows `guest` as the primary group. The first cleanup attempt spells the account `adrina`. The corrected name works. Then `--remove-hombre` produces `Unknown option`.
+
+![A transposed username and an invalid option](local-accounts/images/a-transposed-username-and-an-invalid-option.png)
+
+**Removing the temporary account**
+
+The last command is `deluser --remove-home michael`. The terminal confirms removal of the test account, its files and its crontab.
+
+![Removing the temporary account](local-accounts/images/removing-the-temporary-account.png)
+
+[Video](https://youtu.be/iDIosMptXyA) · [Commands](local-accounts/commands.en.txt)
+
+## File permissions and home directories
+
+**Owner and group permission bits**
+
+The session changes `~/materia/estudiante.txt` first with `chmod 700` and then with `chmod 070`. The first mode grants all permissions to the owner, the second to the group.
+
+![Owner and group permission bits](file-permissions/images/owner-and-group-permission-bits.png)
+
+**A missing tilde in the copy destination**
+
+Copying to `/materia2/` returns `Not a directory`. The repeat uses `cp ~/materia/estudiante.txt ~/materia2/`. The leading tilde changes the destination.
+
+![A missing tilde in the copy destination](file-permissions/images/a-missing-tilde-in-the-copy-destination.png)
+
+**The resolved home directory**
+
+`ls -ld ~materia2` fails. With the slash restored, `ls -ld ~/materia2` resolves to `/root/materia2`. The final listing verifies the directory itself, not its contents.
+
+![The resolved home directory](file-permissions/images/the-resolved-home-directory.png)
+
+[Video](https://youtu.be/j5EJpazgL2g) · [Commands](file-permissions/commands.en.txt)

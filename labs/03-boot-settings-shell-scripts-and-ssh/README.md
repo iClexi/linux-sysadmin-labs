@@ -1,51 +1,81 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-## 03 &nbsp; / &nbsp; Boot settings, shell scripts and SSH
+# Boot configuration, Bash and SSH
 
-Recover access to a test VM without confusing a boot problem with a shell or SSH problem.
+## GRUB boot menu and timeout
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
+**Initial boot settings**
 
-The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
+The starting file `/etc/default/grub` shows `GRUB_DEFAULT=0`, `GRUB_TIMEOUT_STYLE=hidden` and `GRUB_TIMEOUT=0`.
 
-Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
+![Initial boot settings](grub/images/initial-boot-settings.png)
 
-### 1. GRUB defaults
+**Kernel detection and the os-prober warning**
 
-Compare the requested kernel options with the current boot. Keep a copy of the previous configuration before testing a menu change.
+`update-grub` locates the kernel and initrd. It warns that `os-prober` will not search for other operating systems. Configuration generation still reaches `done`.
 
-```sh
-grep '^GRUB_' /etc/default/grub
-cat /proc/cmdline
-```
+![Kernel detection and the os-prober warning](grub/images/kernel-detection-and-the-os-prober-warning.png)
 
-[Video 3.1](https://youtu.be/GGjDnubMXc8) · [English notes](notes/03-01.en.txt) · [Apuntes en español](notes/03-01.es.txt)
+**A twenty-second timeout**
 
-### 2. Shell syntax
+The file now shows a timeout of 20 seconds. The timeout value and the menu visibility setting are different fields.
 
-A zero result here means Bash parsed the input. It says nothing about runtime permissions, environment variables or missing programs.
+![A twenty-second timeout](grub/images/a-twenty-second-timeout.png)
 
-```sh
-printf '%s\n' 'echo "Lab ready"' | bash -n
-echo "$?"
-```
+**Boot menu after restart**
 
-[Video 3.2](https://youtu.be/fGu3YiPTCR0) · [English notes](notes/03-02.en.txt) · [Apuntes en español](notes/03-02.es.txt)
+The GRUB menu on the next boot lists the standard kernel entry and the recovery entry for comparison.
 
-### 3. SSH service
+![Boot menu after restart](grub/images/boot-menu-after-restart.png)
 
-Check the syntax before any reload. Compare the configured listening port with the actual socket, then test a separate session from an approved client.
+[Video](https://youtu.be/GGjDnubMXc8) · [Commands](grub/commands.en.txt)
 
-```sh
-systemctl is-active ssh
-sudo sshd -t
-ss -ltn
-```
+## Bash backups and network reports
 
-[Video 3.3](https://youtu.be/AWlR5x99_SU) · [English notes](notes/03-03.en.txt) · [Apuntes en español](notes/03-03.es.txt)
+**Script permissions**
 
-### What to record
+The shell rejects `LS`, while `ls` works. `./back.sh` returns `Permission denied` before `chmod +x back.sh` changes the executable bit.
 
-Keep the VM console available. An SSH session that stayed open does not prove that a new session will succeed.
+![Script permissions](shell-scripts/images/script-permissions.png)
 
-[Lab report template](../../REPORT.md) &nbsp; · &nbsp; [Next · Web, mail and print services](../04-web-mail-and-print-services/README.md)
+**The archive listing fails**
+
+The backup script reports a file, but `tar -tzvf bak_11-06-2025:19:09.tar.gz` fails with `Cannot connect` and status 128. The colon in the name coincides with the point where tar splits the string. This attempt does not verify the archive.
+
+![The archive listing fails](shell-scripts/images/the-archive-listing-fails.png)
+
+**A network report on the desktop**
+
+The second script also starts with a permissions error. After `chmod +x ifconfig1.sh`, `./ifconfig1.sh` accepts the name `AdrianSo3` and reports a text file on the desktop.
+
+![A network report on the desktop](shell-scripts/images/a-network-report-on-the-desktop.png)
+
+[Video](https://youtu.be/fGu3YiPTCR0) · [Commands](shell-scripts/commands.en.txt)
+
+## Remote administration with OpenSSH
+
+**OpenSSH listening on port 22**
+
+`systemctl enable ssh`, `systemctl start ssh` and `systemctl status ssh` show the difference between enabling a service and starting it. The status reports `active (running)` and port 22.
+
+![OpenSSH listening on port 22](openssh/images/openssh-listening-on-port-22.png)
+
+**The hidden .ssh directory**
+
+`chmod` cannot find `~/ssh/authorized_keys`. The missing dot matters. The next attempt targets `~/.ssh/authorized_keys` and sets modes 700 for the directory and 600 for the file.
+
+![The hidden .ssh directory](openssh/images/the-hidden-ssh-directory.png)
+
+**Identity file in PowerShell**
+
+The Windows client selects the lab identity explicitly with `ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" michael20250845@10.0.0.154`.
+
+![Identity file in PowerShell](openssh/images/identity-file-in-powershell.png)
+
+**Firewall rule and administrator privileges**
+
+In the remote session, `ufw allow ssh` first reports `You need to be root to run this script`. After `sudo su`, the same command returns `Rules updated` for IPv4 and IPv6.
+
+![Firewall rule and administrator privileges](openssh/images/firewall-rule-and-administrator-privileges.png)
+
+[Video](https://youtu.be/AWlR5x99_SU) · [Commands](openssh/commands.en.txt)

@@ -1,51 +1,21 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-## 07 &nbsp; / &nbsp; NFS, Samba and directory services
+# File sharing and directory services
 
-The same share works on Linux but a Windows client cannot join the domain. Start with identity and name resolution before changing file permissions.
+## NFS file sharing between Linux systems
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
+An Ubuntu server exports a directory over NFS. A second Linux host mounts the share in its local directory tree.
 
-The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
+[Video](https://youtu.be/EsyWZVW4ZCY) · [Commands](nfs/commands.en.txt)
 
-Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
+## Samba file server for Windows clients
 
-### 1. NFS exports
+Samba exposes a Linux directory to Windows clients over SMB. Access depends on the share definition and the permissions of the underlying directory.
 
-Compare the server export with the mount on the client. Use a lab file to check its numeric owner on both sides.
+[Video](https://youtu.be/TQyzKhZ2USY) · [Commands](samba/commands.en.txt)
 
-```sh
-sudo exportfs -v
-findmnt -t nfs,nfs4
-```
+## A Samba domain controller for Windows
 
-[Video 7.1](https://youtu.be/EsyWZVW4ZCY) · [English notes](notes/07-01.en.txt) · [Apuntes en español](notes/07-01.es.txt)
+The domain controller combines Samba, DNS and Kerberos. Windows clients use DNS to locate the domain services.
 
-### 2. Windows file sharing
-
-Check the share path and authorized group against the underlying directory. Verify read and write separately from a Windows test profile.
-
-```sh
-testparm -s
-systemctl is-active smbd
-```
-
-[Video 7.2](https://youtu.be/TQyzKhZ2USY) · [English notes](notes/07-02.en.txt) · [Apuntes en español](notes/07-02.es.txt)
-
-### 3. Samba domain controller
-
-Run this on the domain controller. Check that Windows uses the lab DNS server, then compare the reported domain and site with the planned join target.
-
-```sh
-hostname -f
-timedatectl status
-sudo samba-tool domain info 127.0.0.1
-```
-
-[Video 7.3](https://youtu.be/YQltBDej7a0) · [English notes](notes/07-03.en.txt) · [Apuntes en español](notes/07-03.es.txt)
-
-### What to record
-
-Collect the client and server clocks. DNS and time drift can break sign-in even when a shared folder is reachable.
-
-[Lab report template](../../REPORT.md) &nbsp; · &nbsp; [Next · Containers and persistent WordPress](../08-containers-and-persistent-wordpress/README.md)
+[Video](https://youtu.be/YQltBDej7a0) · [Commands](domain-controller/commands.en.txt)

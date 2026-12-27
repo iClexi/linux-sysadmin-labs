@@ -1,0 +1,156 @@
+ISSABEL 5 ON ROCKY LINUX (DIGITALOCEAN) – STEP BY STEP
+====================================================
+
+This file contains all the steps to install and test Issabel 5 on Rocky Linux,
+create SIP extensions and register a softphone. Replace the example values before testing it in your lab.
+
+
+0) DATA YOU WILL USE
+-----------------------
+- Public IP of the server (Droplet): YOUR_PUBLIC_IP
+- Initial SSH user: root (or a user with sudo)
+- Extensions to create: 2221 and 2220
+- Secret (password for both extensions): <SIP_SECRET>
+- Default SIP port: 5060/UDP
+- Default RTP range: 10000–20000/UDP
+
+
+1) SSH CONNECTION AND SYSTEM PREPARATION
+-----------------------------------------
+# Connect via SSH
+ssh root@YOUR_PUBLIC_IP
+
+# Update packages
+yum update -y
+
+# Install basic utilities
+yum install -y wget curl
+
+# (Optional) If you use firewalld and it is not installed or running
+# yum install -y firewalld
+# systemctl enable --now firewalld
+
+
+2) DOWNLOAD AND RUN ISSABEL 5 NETINSTALL
+-----------------------------------------------
+# Download the netinstall script
+wget http://repo.issabel.org/issabel5-netinstall.sh
+
+# Give it permissions and run it
+chmod +x issabel5-netinstall.sh
+./issabel5-netinstall.sh
+
+During the installer:
+- Choose Asterisk 16 or 18 (both are valid).
+- Define a password for MariaDB (save it).
+- Create the username and password for the web portal (GUI of Issabel).
+At the end, the installer may reboot or ask you to reboot the server.
+
+
+3) STOP FAIL2BAN (TO AVOID BANS DURING TESTING)
+--------------------------------------------------------
+# Re-enter via SSH if the system was rebooted
+ssh root@YOUR_PUBLIC_IP
+
+# Stop Fail2ban
+systemctl stop fail2ban
+
+# (Optional) Disable it at boot ONLY while testing
+systemctl disable fail2ban
+
+* Important: for security, remember to re-enable it once you finish testing:
+# systemctl enable --now fail2ban
+
+
+4) (RECOMMENDED) OPEN PORTS IN FIREWALLD FOR TESTING
+--------------------------------------------------------
+# HTTP/HTTPS for the GUI
+firewall-cmd --add-service=http --permanent
+firewall-cmd --add-service=https --permanent
+
+# SIP and RTP (chan_sip by default)
+firewall-cmd --add-port=5060/udp --permanent
+firewall-cmd --add-port=10000-20000/udp --permanent
+
+# Apply changes
+firewall-cmd --reload
+
+* Note: Avoid leaving 5060/UDP and RTP exposed to the entire internet.
+  Ideally use a VPN or limit by IP while you are testing.
+
+
+5) ACCESS TO ISSABEL WEB GUI
+---------------------------------
+From the browser on your PC/Host, open:
+http://YOUR_PUBLIC_IP
+or
+https://YOUR_PUBLIC_IP
+
+Log in with the username and password you defined in the installer.
+
+
+6) CREATE EXTENSIONS 2221 AND 2220 (GENERIC SIP DEVICE)
+-----------------------------------------------------
+Path in Issabel:
+PBX -> PBX Configuration -> Extensions
+
+- In “Add Extension”, choose: Generic SIP Device
+- Create the extension 2221 with:
+  User Extension: 2221
+  Display Name: Ext 2221
+  secret (password): <SIP_SECRET>
+  nat: yes (if the phone is behind NAT)
+  Submit and then Apply Config (above)
+
+- Repeat the process for the extension 2220:
+  User Extension: 2220
+  Display Name: Ext 2220
+  secret (password): <SIP_SECRET>
+  nat: yes
+  Submit and then Apply Config
+
+
+7) CONFIGURE SOFTPHONE (ZOIPER / MICROSIP / OTHER) ON MOBILE
+--------------------------------------------------------------
+In the softphone app:
+- Protocol: SIP
+- User: 2221
+- Password: <SIP_SECRET>
+- Server/Domain/Host: YOUR_PUBLIC_IP
+- Port: 5060 (UDP)
+
+Save and register. You should see the registration in “green”.
+
+
+8) QUICK TESTS
+------------------
+- Call from 2221 to 2220 to verify registration and audio.
+- Press *43 (Echo Test) to test audio in both directions.
+
+If there are one-way audio issues,
+check the firewall and NAT.
+
+
+9) USEFUL COMMANDS (SSH)
+------------------------
+# Show IP
+ip addr show
+
+# Enter Asterisk console
+asterisk -rvvvvv
+
+# If you used “Generic SIP Device” (chan_sip)
+sip show peers
+
+# If you created PJSIP endpoints (does not apply to “Generic SIP Device”)
+pjsip show endpoints
+
+
+10) SECURITY NOTES
+----------------------
+- Do not leave Fail2ban disabled in production. Reactivate it when you're done:
+  systemctl enable --now fail2ban
+
+- Limit access to SIP/RTP by IP or use VPN to prevent brute force attacks.
+- Change the secret to a strong one if you're going to leave the system exposed.
+- Keep the system and packages updated.

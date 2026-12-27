@@ -1,53 +1,87 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-## 04 &nbsp; / &nbsp; Web, mail and print services
+# Web, mail and print services
 
-An active service can still answer the wrong website, queue a message forever or reject a print job. Check the result a client sees.
+## Apache and NGINX on the same server
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
+**Apache virtual host**
 
-The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
+`a2ensite michaelrobles.conf` enables the Apache virtual host. The change takes effect after `systemctl reload apache2`.
 
-Use a disposable VM with the tools from the source notes already installed. Run each check separately. Substitute your own device and file names.
+![Apache virtual host](apache-nginx/images/apache-virtual-host.png)
 
-### 1. Apache virtual hosts
+**Missing semicolon in the NGINX server block**
 
-Compare the default host with the name configured for the lab. Repeat the request with the intended Host header if the wrong site responds.
+`nginx -t` points to line 9 in `/etc/nginx/sites-enabled/misitio`. The `root` directive is missing its final semicolon.
 
-```sh
-apache2ctl configtest
-apache2ctl -S
-curl -I http://127.0.0.1/
-```
+![Missing semicolon in the NGINX server block](apache-nginx/images/missing-semicolon-in-the-nginx-server-block.png)
 
-[Video 4.1](https://youtu.be/WX8tEPQS_rg) · [English notes](notes/04-01.en.txt) · [Apuntes en español](notes/04-01.es.txt)
+**Port 80 already in use**
 
-### 2. Postfix relay
+The syntax check now passes. A reload still fails because NGINX is inactive. `systemctl status nginx` identifies the next problem with `bind() to 0.0.0.0:80 failed (98: Address already in use)`.
 
-Check the chosen relay, then distinguish a queued test message from confirmed delivery. Keep recipient addresses out of screenshots.
+![Port 80 already in use](apache-nginx/images/port-80-already-in-use.png)
 
-```sh
-postconf -h relayhost
-systemctl is-active postfix
-postqueue -p
-```
+**HTTP response in the Windows terminal**
 
-[Video 4.2](https://youtu.be/3D6ZiT-LnDs) · [English notes](notes/04-02.en.txt) · [Apuntes en español](notes/04-02.es.txt)
+Windows does not recognize `telnet`. From the same terminal, `curl http://10.0.0.200:8080` returns the HTML from the NGINX site.
 
-### 3. CUPS PDF printer
+![HTTP response in the Windows terminal](apache-nginx/images/http-response-in-the-windows-terminal.png)
 
-Find the default printer, submit a synthetic page from the lab client and compare the job identifier with the resulting PDF.
+**The NGINX site in the browser**
 
-```sh
-systemctl is-active cups
-lpstat -t
-lpstat -W completed -o
-```
+The browser renders the page served on port 8080.
 
-[Video 4.3](https://youtu.be/5o1l3VROgRs) · [English notes](notes/04-03.en.txt) · [Apuntes en español](notes/04-03.es.txt)
+![The NGINX site in the browser](apache-nginx/images/the-nginx-site-in-the-browser.png)
 
-### What to record
+[Video](https://youtu.be/WX8tEPQS_rg) · [Commands](apache-nginx/commands.en.txt)
 
-Treat relay credentials as secrets. Keep print administration inside the lab and inspect queue metadata locally.
+## Outgoing mail with Postfix and Gmail
 
-[Lab report template](../../REPORT.md) &nbsp; · &nbsp; [Next · File replication and HTTP failover](../05-file-replication-and-http-failover/README.md)
+**SASL password table error**
+
+Postfix stops because it cannot find the SASL password table. The log names the parameter it expects, `smtp_sasl_password_maps`.
+
+![SASL password table error](postfix/images/sasl-password-table-error.png)
+
+**An extra letter in the parameter name**
+
+In `main.cf`, `smtp_sasl_passwords_maps` has an extra `s` after `password`. Postfix ignores that setting.
+
+![An extra letter in the parameter name](postfix/images/an-extra-letter-in-the-parameter-name.png)
+
+**Corrected Postfix map**
+
+The corrected setting is `smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd`.
+
+![Corrected Postfix map](postfix/images/corrected-postfix-map.png)
+
+**Relay acceptance**
+
+The relay accepts the message. Postfix records `dsn=2.0.0`, `status=sent` and an SMTP `250` response.
+
+![Relay acceptance](postfix/images/relay-acceptance.png)
+
+[Video](https://youtu.be/3D6ZiT-LnDs) · [Commands](postfix/commands.en.txt)
+
+## Printing to PDF from Windows with CUPS
+
+**Virtual printer connection**
+
+The `PDFlol` queue points to `cups-pdf:/`, a virtual PDF printer on Ubuntu.
+
+![Virtual printer connection](cups/images/virtual-printer-connection.png)
+
+**Two queues ready to print**
+
+CUPS lists two queues, `PDF` and `PDFlol`, both in the `Idle` state.
+
+![Two queues ready to print](cups/images/two-queues-ready-to-print.png)
+
+**PDF output on the server**
+
+`ls -l /var/spool/cups-pdf/ANONYMOUS` shows `Microsoft_Word_-_HOLA.docx.pdf`, the output from the Windows print job.
+
+![PDF output on the server](cups/images/pdf-output-on-the-server.png)
+
+[Video](https://youtu.be/5o1l3VROgRs) · [Commands](cups/commands.en.txt)

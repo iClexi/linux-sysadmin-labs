@@ -1,62 +1,27 @@
-[English](README.md) &nbsp; / &nbsp; **Español**
+<p align="right"><a href="README.md">English</a></p>
 
-## 06 &nbsp; / &nbsp; Protección de archivos y controles de acceso
+# Protección de archivos y control de acceso
 
-¿Qué control protege un archivo, cuál controla una conexión y cuál registra lo ocurrido? Comprueba cada capa por separado.
+## Cifrado de archivos con GnuPG
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+La sesión de GnuPG recorre el proceso desde el archivo original hasta el archivo cifrado y la recuperación de su contenido.
 
-Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
+[Video](https://youtu.be/L_KQGVYKEIA) · [Comandos](gnupg/commands.es.txt)
 
-Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
+## Reglas de cortafuegos con iptables y UFW
 
-### 1. Comprobación con GnuPG
+Las reglas distinguen el tráfico web, la transferencia de archivos y la administración remota. La sesión incluye iptables y UFW.
 
-En la práctica, protege un texto de prueba con GnuPG y recupéralo con tu propia frase de paso. Compara los archivos byte por byte. Si son idénticos, cmp no imprime nada.
+[Video](https://youtu.be/rWNp0gQYzog) · [Comandos](iptables-ufw/commands.es.txt)
 
-```sh
-gpg --version
-cmp original.txt restored.txt
-```
+## Alertas de red con Snort
 
-[Video 6.1](https://youtu.be/L_KQGVYKEIA) · [English notes](notes/06-01.en.txt) · [Apuntes en español](notes/06-01.es.txt)
+Snort inspecciona el tráfico de una interfaz concreta. Las reglas locales definen qué paquetes deben producir una alerta.
 
-### 2. Filtrado local
+[Video](https://youtu.be/IR3yOwuf90I) · [Comandos](snort/commands.es.txt)
 
-Compara los servicios permitidos con los puertos en escucha. Identifica el motor del cortafuegos antes de interpretar los dos listados como reglas independientes.
+## Autenticación de dos factores para SSH
 
-```sh
-sudo ufw status verbose
-sudo iptables -S
-ss -ltn
-```
+SSH delega un segundo paso de autenticación en PAM y Google Authenticator. Los códigos temporales corresponden a la cuenta registrada.
 
-[Video 6.2](https://youtu.be/rWNp0gQYzog) · [English notes](notes/06-02.en.txt) · [Apuntes en español](notes/06-02.es.txt)
-
-### 3. Visibilidad con Snort
-
-Comprueba que la versión corresponda con la configuración. Usa una captura de muestra autorizada y compara la hora del evento con el registro del sensor.
-
-```sh
-snort -V
-systemctl status snort --no-pager
-```
-
-[Video 6.3](https://youtu.be/IR3yOwuf90I) · [English notes](notes/06-03.en.txt) · [Apuntes en español](notes/06-03.es.txt)
-
-### 4. SSH y PAM
-
-Revisa la configuración efectiva de la cuenta de prueba, incluidos los bloques Match. Verifica un acceso nuevo y el rechazo de un segundo factor incorrecto.
-
-```sh
-sudo sshd -t
-sudo sshd -T | grep -E '^(usepam|kbdinteractiveauthentication|authenticationmethods) '
-```
-
-[Video 6.4](https://youtu.be/b1b7la-8czM) · [English notes](notes/06-04.en.txt) · [Apuntes en español](notes/06-04.es.txt)
-
-### Qué registrar
-
-Ten una consola de recuperación y una cuenta de prueba antes de cambiar la autenticación. Nunca incluyas códigos de recuperación entre las evidencias.
-
-[Plantilla del informe](../../REPORT.es.md) &nbsp; · &nbsp; [Siguiente · NFS, Samba y servicios de directorio](../07-nfs-samba-and-directory-services/README.es.md)
+[Video](https://youtu.be/b1b7la-8czM) · [Comandos](ssh-mfa/commands.es.txt)

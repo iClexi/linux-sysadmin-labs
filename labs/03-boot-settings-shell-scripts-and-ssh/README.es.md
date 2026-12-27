@@ -1,51 +1,81 @@
-[English](README.md) &nbsp; / &nbsp; **Español**
+<p align="right"><a href="README.md">English</a></p>
 
-## 03 &nbsp; / &nbsp; Arranque, scripts de Bash y SSH
+# Arranque, Bash y SSH
 
-Recupera el acceso a una máquina de prueba diferenciando el arranque, la ejecución de Bash y el servicio SSH.
+## Menú de arranque y tiempo de espera de GRUB
 
-[Linux Sysadmin Labs](../../README.es.md) &nbsp; · &nbsp; [Resumen de la práctica](notes/overview.es.md)
+**Configuración inicial de arranque**
 
-Los apuntes conservan la secuencia original de la práctica. Las comprobaciones adicionales de esta guía están separadas del video. Sustituye los marcadores de credenciales por valores propios en una máquina de prueba.
+El archivo inicial `/etc/default/grub` muestra `GRUB_DEFAULT=0`, `GRUB_TIMEOUT_STYLE=hidden` y `GRUB_TIMEOUT=0`.
 
-Usa una máquina virtual de prueba con las herramientas de los apuntes instaladas. Ejecuta cada comprobación por separado. Ajusta los dispositivos y las rutas a tu entorno.
+![Configuración inicial de arranque](grub/images/initial-boot-settings.png)
 
-### 1. Valores de GRUB
+**Detección del kernel y aviso de os-prober**
 
-Compara las opciones solicitadas con las del arranque actual. Conserva una copia de la configuración anterior antes de probar el menú.
+`update-grub` encuentra el kernel y el initrd. Avisa que `os-prober` no buscará otros sistemas operativos. La generación de la configuración llega a `done`.
 
-```sh
-grep '^GRUB_' /etc/default/grub
-cat /proc/cmdline
-```
+![Detección del kernel y aviso de os-prober](grub/images/kernel-detection-and-the-os-prober-warning.png)
 
-[Video 3.1](https://youtu.be/GGjDnubMXc8) · [English notes](notes/03-01.en.txt) · [Apuntes en español](notes/03-01.es.txt)
+**Espera de veinte segundos**
 
-### 2. Sintaxis de Bash
+El archivo muestra ahora un tiempo de espera de 20 segundos. El tiempo y la visibilidad del menú son campos distintos.
 
-Un cero indica que Bash entendió la sintaxis. Todavía quedan por comprobar los permisos, las variables de entorno y los programas necesarios.
+![Espera de veinte segundos](grub/images/a-twenty-second-timeout.png)
 
-```sh
-printf '%s\n' 'echo "Lab ready"' | bash -n
-echo "$?"
-```
+**Menú tras el reinicio**
 
-[Video 3.2](https://youtu.be/fGu3YiPTCR0) · [English notes](notes/03-02.en.txt) · [Apuntes en español](notes/03-02.es.txt)
+El menú de GRUB en el siguiente arranque permite comparar la entrada normal del kernel con la de recuperación.
 
-### 3. Servicio SSH
+![Menú tras el reinicio](grub/images/boot-menu-after-restart.png)
 
-Revisa la sintaxis antes de recargar. Compara el puerto configurado con el socket y prueba una segunda sesión desde un cliente autorizado.
+[Video](https://youtu.be/GGjDnubMXc8) · [Comandos](grub/commands.es.txt)
 
-```sh
-systemctl is-active ssh
-sudo sshd -t
-ss -ltn
-```
+## Respaldos e informes de red con Bash
 
-[Video 3.3](https://youtu.be/AWlR5x99_SU) · [English notes](notes/03-03.en.txt) · [Apuntes en español](notes/03-03.es.txt)
+**Permisos del script**
 
-### Qué registrar
+La terminal rechaza `LS`, mientras que `ls` funciona. `./back.sh` devuelve `Permission denied` antes de aplicar el permiso de ejecución con `chmod +x back.sh`.
 
-Mantén disponible la consola de la máquina. Una sesión de SSH abierta no demuestra que puedas iniciar otra.
+![Permisos del script](shell-scripts/images/script-permissions.png)
 
-[Plantilla del informe](../../REPORT.es.md) &nbsp; · &nbsp; [Siguiente · Servicios web, correo e impresión](../04-web-mail-and-print-services/README.es.md)
+**Fallo al listar el respaldo**
+
+El script informa que creó un archivo, pero `tar -tzvf bak_11-06-2025:19:09.tar.gz` falla con `Cannot connect` y estado 128. Los dos puntos del nombre coinciden con el lugar donde tar divide la cadena. Este intento no permite validar el respaldo.
+
+![Fallo al listar el respaldo](shell-scripts/images/the-archive-listing-fails.png)
+
+**Informe de red guardado en el escritorio**
+
+El segundo script también empieza con un error de permisos. Tras `chmod +x ifconfig1.sh`, `./ifconfig1.sh` acepta el nombre `AdrianSo3` e indica que creó un archivo de texto en el escritorio.
+
+![Informe de red guardado en el escritorio](shell-scripts/images/a-network-report-on-the-desktop.png)
+
+[Video](https://youtu.be/fGu3YiPTCR0) · [Comandos](shell-scripts/commands.es.txt)
+
+## Administración remota con OpenSSH
+
+**OpenSSH escucha en el puerto 22**
+
+`systemctl enable ssh`, `systemctl start ssh` y `systemctl status ssh` distinguen la activación al arrancar del inicio inmediato. El estado muestra `active (running)` y el puerto 22.
+
+![OpenSSH escucha en el puerto 22](openssh/images/openssh-listening-on-port-22.png)
+
+**El directorio oculto .ssh**
+
+`chmod` no encuentra `~/ssh/authorized_keys`. Falta el punto del directorio oculto. El siguiente intento usa `~/.ssh/authorized_keys`, con permisos 700 para el directorio y 600 para el archivo.
+
+![El directorio oculto .ssh](openssh/images/the-hidden-ssh-directory.png)
+
+**Archivo de identidad en PowerShell**
+
+El cliente de Windows selecciona la identidad del laboratorio con `ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" michael20250845@10.0.0.154`.
+
+![Archivo de identidad en PowerShell](openssh/images/identity-file-in-powershell.png)
+
+**Regla del cortafuegos y permisos de administración**
+
+En la sesión remota, `ufw allow ssh` devuelve primero `You need to be root to run this script`. Después de `sudo su`, el mismo comando responde `Rules updated` para IPv4 e IPv6.
+
+![Regla del cortafuegos y permisos de administración](openssh/images/firewall-rule-and-administrator-privileges.png)
+
+[Video](https://youtu.be/AWlR5x99_SU) · [Comandos](openssh/commands.es.txt)
