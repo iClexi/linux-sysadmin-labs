@@ -1,76 +1,47 @@
-# ===============================================
-# INSTALLATION AND CONFIGURATION OF ANSIBLE
-# ===============================================
+# Ubuntu controller
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y ansible python3-pip
+sudo apt install -y python3-winrm
+ansible --version
 
-# --- 1. Install Ansible on the VM Server (Ubuntu) ---
-sudo apt update && sudo apt install -y ansible sshpass
-ansible --version   # Verify that Ansible is installed correctly
+# Managed Linux account. These commands from the original notes apply only if the account is missing.
+# Grant sudo privileges only when a play requires them.
+sudo adduser ansible
+sudo usermod -aG sudo ansible
 
-# --- 2. Create user ansible in Linux (server and client) ---
-sudo adduser ansible                # Create the user
-sudo usermod -aG sudo ansible       # Add it to the sudo group (admin permissions)
+# The demonstration keeps the existing key. Copy only its public half.
+ssh-copy-id -i ~/.ssh/id_rsa.pub ansible@<LINUX_CLIENT_IP>
+ssh ansible@<LINUX_CLIENT_IP>
 
-# --- 3. Generate SSH keys without a password (on the server) ---
-su - ansible
-ssh-keygen -t rsa -b 4096           # Press Enter on all options to accept the defaults
+# Windows PowerShell as administrator
+# The example uses a Spanish Windows installation, including its localized group name.
+# The asterisk prompts for a password without recording its value.
+net user ansible * /add
+net localgroup Administradores ansible /add
+winrm quickconfig -q
+Get-Service WinRM
+Test-WSMan localhost
+winrm enumerate winrm/config/listener
+ipconfig
 
-# --- 4. Copy the public key to the Linux client ---
-ssh-copy-id ansible@<IP_CLIENTE_LINUX>
-
-
-# --- 6. Create an inventory file for Ansible ---
+# Controller inventory
+# Ubuntu control node = 10.0.0.201. Windows client = 10.0.0.124.
+# In the recording the lab WinRM listener used HTTP/5985. Use HTTPS with certificate validation for real credentials.
+# The following example omits the password. Replace the placeholder with the actual Linux host.
+sudo mkdir -p /etc/ansible
 sudo nano /etc/ansible/hosts
-# Content:
+
+# /etc/ansible/hosts on the isolated lab network
 [linux]
-linuxclient ansible_host=10.0.0.151 ansible_user=ansible
+client01 ansible_host=<LINUX_CLIENT_IP> ansible_user=ansible ansible_ssh_private_key_file=/home/holi/.ssh/id_rsa
 
 [win]
-clientwin ansible_host=10.0.0.162
+clientwin ansible_host=10.0.0.124 ansible_user=ansible ansible_connection=winrm ansible_winrm_transport=basic ansible_winrm_scheme=http ansible_port=5985
 
-[win:vars]
-ansible_connection=winrm
-ansible_user=ansible
-ansible_password=<WINDOWS_PASSWORD>
-ansible_port=5985
-ansible_winrm_scheme=http
-ansible_winrm_transport=basic
-ansible_winrm_server_cert_validation=ignore
+# Recorded checks after configuring credentials locally. A TCP check alone cannot confirm authentication.
+nc -vz 10.0.0.124 5985
+ansible win -m ansible.windows.win_ping
+ansible linux -m ping
 
-
-
-# --- 7. Test connection with ping module ---
-ansible all -m ping     # Test all hosts
-ansible linux -m ping   # Only Linux group
-ansible win -m win_ping # Only Windows group
-
-
-
-
-Windows Configuration:
-# Create user 'ansible' (if it already exists, change the password)
-$Password = ConvertTo-SecureString "<WINDOWS_PASSWORD>" -AsPlainText -Force
-if (-not (Get-LocalUser -Name "ansible" -ErrorAction SilentlyContinue)) {
-    New-LocalUser -Name "ansible" -Password $Password -FullName "Usuario Ansible" -Description "Cuenta para automatización"
-} else {
-    Set-LocalUser -Name "ansible" -Password $Password
-}
-
-# Add to 'Administrators'
-Add-LocalGroupMember -Group "Administradores" -Member "ansible"
-
-# Add the user to the Remote Management Users group (use the localized group name on the target system)
-Add-LocalGroupMember -Group "Usuarios de administración remota" -Member "ansible"
-
-# Change the network called "Red" to type Private (before configuring WinRM)
-Set-NetConnectionProfile -Name "Red" -NetworkCategory Private
-
-# Configure WinRM on HTTP (port 5985) and allow Basic + without encryption
-winrm quickconfig -q
-Set-Item -Path WSMan:\localhost\Service\AllowUnencrypted -Value $true
-Set-Item -Path WSMan:\localhost\Service\Auth\Basic -Value $true
-
-# Open the firewall for WinRM
-netsh advfirewall firewall add rule name="WinRM HTTP" dir=in action=allow protocol=TCP localport=5985
-
-# Restart WinRM
-Restart-Service WinRM
+# Ansible WinRM reference
+https://docs.ansible.com/ansible/latest/os_guide/windows_winrm.html

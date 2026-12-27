@@ -20,7 +20,649 @@ Usé Ubuntu Server y Rocky Linux para alojar servicios web, compartir almacenami
 
 ## Referencia de comandos de Ubuntu
 
-En Ubuntu, `uname -a` identifica el kernel en ejecución. `free -h` y `df -h` permiten distinguir la falta de memoria del agotamiento de espacio en disco. Con `du -sh *` se ve cuánto ocupa cada elemento del directorio actual.
+Estas capturas de consola proceden de una prueba nueva en máquinas virtuales aisladas con Ubuntu 24.04.5. El directorio de trabajo es `~/demo`. El volumen `demo` es un disco independiente de 128 MiB reservado para las pruebas.
+
+### Identificar el sistema y su carga
+
+#### 1. Consultar la versión de Ubuntu
+
+Consulta `PRETTY_NAME` y `VERSION_CODENAME`. La máquina virtual usa Ubuntu 24.04.5 LTS, con nombre en clave `noble`.
+
+```bash
+cat /etc/os-release | head -n 6
+```
+
+![Consultar la versión de Ubuntu](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-the-ubuntu-release.png)
+
+#### 2. Identificar el kernel en uso
+
+`uname` muestra el nombre del equipo, el kernel en uso y la arquitectura del procesador. Aquí se ve `6.8.0-155-generic` en `x86_64`.
+
+```bash
+uname -a
+```
+
+![Identificar el kernel en uso](labs/00-ubuntu-command-reference/ubuntu-terminal/images/identify-the-running-kernel.png)
+
+#### 3. Comprobar el directorio de trabajo
+
+Empieza en `/home/ubuntu/demo`. Esta carpeta contiene dos directorios pequeños y un archivo de prueba. El listado largo incluye entradas ocultas, propietario, grupo y permisos.
+
+```bash
+pwd && ls -la
+```
+
+![Comprobar el directorio de trabajo](labs/00-ubuntu-command-reference/ubuntu-terminal/images/check-the-working-directory.png)
+
+#### 4. Estimar la memoria disponible
+
+Compara `free` con `available`. Hay 860 MiB libres. Linux estima que las aplicaciones podrían usar 927 MiB tras recuperar parte de la caché. El espacio de intercambio es cero.
+
+```bash
+free -h
+```
+
+![Estimar la memoria disponible](labs/00-ubuntu-command-reference/ubuntu-terminal/images/estimate-usable-memory.png)
+
+#### 5. Leer una muestra de top
+
+Ejecuta `top` en modo por lotes para tomar una muestra. Consulta la cantidad de tareas, el porcentaje de CPU inactiva y la tabla de procesos. Para seguirlos en directo, usa `top` y sal con `q`.
+
+```bash
+top -b -n 1 | head -n 15
+```
+
+![Leer una muestra de top](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-one-sample-from-top.png)
+
+#### 6. Leer la lista interactiva de procesos
+
+Los dos indicadores de CPU aparecen encima de los procesos. Ordena con F6, busca con F3 y vuelve a la terminal con F10.
+
+```bash
+htop
+```
+
+![Leer la lista interactiva de procesos](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-the-interactive-process-list.png)
+
+### Medir el uso del disco y comprobar un volumen de prueba
+
+#### 7. Consultar el espacio en el sistema de archivos raíz
+
+Busca la fila montada en `/`. Esta máquina usa el 24 % de `/dev/vda1` y dispone de 5,2 GiB libres. Las particiones de arranque tienen filas propias.
+
+```bash
+df -h
+```
+
+![Consultar el espacio en el sistema de archivos raíz](labs/00-ubuntu-command-reference/ubuntu-terminal/images/find-space-on-the-root-filesystem.png)
+
+#### 8. Comparar archivos y directorios
+
+Desde `~/demo`, revisa el tamaño de cada entrada visible. Las carpetas `config` y `logs` ocupan 8 KiB cada una. El pequeño archivo `readme.txt` ocupa un bloque de 4 KiB.
+
+```bash
+du -sh *
+```
+
+![Comparar archivos y directorios](labs/00-ubuntu-command-reference/ubuntu-terminal/images/compare-files-and-directories.png)
+
+#### 9. Identificar el disco de prueba desmontado
+
+Compara tipo, tamaño, sistema de archivos y punto de montaje. `vda1` está montada en `/`. El disco de prueba `vdb` tiene un sistema ext4 y la columna de montaje vacía.
+
+```bash
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+```
+
+![Identificar el disco de prueba desmontado](labs/00-ubuntu-command-reference/ubuntu-terminal/images/identify-the-unmounted-test-disk.png)
+
+#### 10. Comprobar ext4 sin modificarlo
+
+Confirma la etiqueta `demo` y comprueba únicamente el dispositivo de prueba desmontado. `fsck -n` lo abre en modo de solo lectura. El resultado es `clean`. Los nombres de dispositivo varían según el equipo.
+
+```bash
+sudo blkid /dev/vdb && sudo fsck -n /dev/vdb
+```
+
+![Comprobar ext4 sin modificarlo](labs/00-ubuntu-command-reference/ubuntu-terminal/images/check-ext4-without-making-changes.png)
+
+### Seguir una conexión SSH local
+
+#### 11. Localizar la interfaz activa
+
+La interfaz de bucle local `lo` tiene la dirección `127.0.0.1`. La interfaz virtual `enp0s2` está activa con la dirección `10.0.2.15/24`.
+
+```bash
+ip a
+```
+
+![Localizar la interfaz activa](labs/00-ubuntu-command-reference/ubuntu-terminal/images/find-the-active-interface.png)
+
+#### 12. Interpretar la tabla de rutas
+
+El tráfico hacia `10.0.2.0/24` sale por `enp0s2` con origen `10.0.2.15`. En esta prueba aislada no hay ruta predeterminada.
+
+```bash
+ip route
+```
+
+![Interpretar la tabla de rutas](labs/00-ubuntu-command-reference/ubuntu-terminal/images/interpret-the-routing-table.png)
+
+#### 13. Probar la interfaz de bucle local
+
+Envía tres solicitudes ICMP a la propia máquina. Las tres respuestas y el 0 % de pérdida confirman que responde la pila IP local. El acceso a Internet requiere otra prueba.
+
+```bash
+ping -c 3 127.0.0.1
+```
+
+![Probar la interfaz de bucle local](labs/00-ubuntu-command-reference/ubuntu-terminal/images/test-the-loopback-interface.png)
+
+#### 14. Localizar el puerto de escucha de SSH
+
+Busca el estado `LISTEN` en el puerto TCP 22. Se ven los sockets de IPv4 e IPv6. Para leer la tabla completa, ejecuta `sudo ss -lntup` sin los filtros de presentación.
+
+```bash
+sudo ss -lntup | cut -c1-95 | head -n 13
+```
+
+![Localizar el puerto de escucha de SSH](labs/00-ubuntu-command-reference/ubuntu-terminal/images/locate-the-ssh-listener.png)
+
+#### 15. Relacionar el puerto con su proceso
+
+Consulta las columnas `COMMAND` y `PID` junto a `*:22 (LISTEN)`. En esta instalación, systemd mantiene el socket y activa SSH cuando llega una conexión.
+
+```bash
+sudo lsof -i -P -n | head -n 12
+```
+
+![Relacionar el puerto con su proceso](labs/00-ubuntu-command-reference/ubuntu-terminal/images/match-the-port-to-its-process.png)
+
+#### 16. Conectar al puerto TCP 22
+
+Netcat muestra `succeeded` cuando el servicio local acepta la conexión TCP. En esta prueba no se envían credenciales SSH.
+
+```bash
+nc -zv 127.0.0.1 22
+```
+
+![Conectar al puerto TCP 22](labs/00-ubuntu-command-reference/ubuntu-terminal/images/connect-to-tcp-port-22.png)
+
+#### 17. Localizar la misma conexión en el registro
+
+El servicio arranca, escucha en el puerto 22 y registra `Connection closed by 127.0.0.1`. La prueba local cerró la conexión antes de iniciar sesión.
+
+```bash
+sudo journalctl -u ssh -n 6 --no-pager
+```
+
+![Localizar la misma conexión en el registro](labs/00-ubuntu-command-reference/ubuntu-terminal/images/find-the-same-connection-in-the-journal.png)
+
+#### 18. Comparar una conexión TCP rechazada
+
+Repite la prueba local en el puerto 8098. Esta vez aparece `Connection refused`. El paso siguiente busca un servicio en escucha en la misma máquina.
+
+```bash
+nc -zv 127.0.0.1 8098
+```
+
+![Comparar una conexión TCP rechazada](labs/00-ubuntu-command-reference/ubuntu-terminal/images/compare-a-refused-tcp-connection.png)
+
+#### 19. Buscar un servicio en el puerto rechazado
+
+El filtro para el puerto de origen 8098 solo devuelve la cabecera. En el momento de la prueba ningún socket TCP local escuchaba en ese puerto.
+
+```bash
+ss -ltn 'sport = :8098'
+```
+
+![Buscar un servicio en el puerto rechazado](labs/00-ubuntu-command-reference/ubuntu-terminal/images/look-for-a-listener-on-the-refused-port.png)
+
+### Administrar una cuenta de prueba y permisos de archivo
+
+#### 20. Consultar la identidad actual
+
+La sesión pertenece a `ubuntu`, con UID 1000. La lista incluye el grupo `sudo`, que permite realizar los cambios administrativos siguientes.
+
+```bash
+id
+```
+
+![Consultar la identidad actual](labs/00-ubuntu-command-reference/ubuntu-terminal/images/check-the-current-identity.png)
+
+#### 21. Crear la cuenta local
+
+Crea `demo-user` con el acceso por contraseña desactivado. Ubuntu genera el grupo principal, crea el directorio personal y copia los archivos de `/etc/skel`.
+
+```bash
+sudo adduser --disabled-password --gecos "" demo-user
+```
+
+![Crear la cuenta local](labs/00-ubuntu-command-reference/ubuntu-terminal/images/create-the-local-account.png)
+
+#### 22. Consultar el UID y el GID asignados
+
+La cuenta recibe el UID 1001 y el GID 1001. Entre los grupos suplementarios aparece `users`. Revisa esta lista antes de modificarla.
+
+```bash
+id demo-user
+```
+
+![Consultar el UID y el GID asignados](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-the-assigned-uid-and-gid.png)
+
+#### 23. Añadir un grupo suplementario
+
+En la máquina aislada, añade `sudo` con `-aG`. El segundo comando confirma que se conserva `users`. Las sesiones abiertas deben renovarse para recibir los grupos nuevos.
+
+```bash
+sudo usermod -aG sudo demo-user && groups demo-user
+```
+
+![Añadir un grupo suplementario](labs/00-ubuntu-command-reference/ubuntu-terminal/images/add-one-supplementary-group.png)
+
+#### 24. Consultar los permisos iniciales
+
+El archivo pertenece a `ubuntu:ubuntu`. Con `-rw-r--r--` el propietario puede escribir, y el grupo y los demás usuarios pueden leer.
+
+```bash
+ls -l readme.txt
+```
+
+![Consultar los permisos iniciales](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-the-initial-mode.png)
+
+#### 25. Cambiar el propietario y el grupo
+
+Aplica `chown` al archivo de prueba. El listado siguiente muestra `demo-user` en ambas columnas de propiedad y conserva los permisos anteriores.
+
+```bash
+sudo chown demo-user:demo-user readme.txt && ls -l readme.txt
+```
+
+![Cambiar el propietario y el grupo](labs/00-ubuntu-command-reference/ubuntu-terminal/images/change-the-owner-and-group.png)
+
+#### 26. Comprobar el efecto del modo 750
+
+El nuevo modo es `-rwxr-x---`. El propietario recibe los tres permisos, el grupo puede leer y ejecutar, y los demás usuarios quedan sin acceso. El ejemplo ilustra los bits con un archivo de prueba.
+
+```bash
+sudo chmod 750 readme.txt && ls -l readme.txt
+```
+
+![Comprobar el efecto del modo 750](labs/00-ubuntu-command-reference/ubuntu-terminal/images/check-the-effect-of-mode-750.png)
+
+#### 27. Examinar un script antes de ejecutarlo
+
+El archivo de prueba empieza con `#!/bin/sh` e imprime un mensaje. Su modo inicial `-rw-r--r--` carece del permiso de ejecución.
+
+```bash
+ls -l example.sh && cat example.sh
+```
+
+![Examinar un script antes de ejecutarlo](labs/00-ubuntu-command-reference/ubuntu-terminal/images/inspect-a-script-before-running-it.png)
+
+#### 28. Asignar el modo 755 al script
+
+El propietario ya puede leer, escribir y ejecutar. El grupo y los demás usuarios pueden leer y ejecutar. El listado muestra `-rwxr-xr-x`.
+
+```bash
+chmod 755 example.sh && ls -l example.sh
+```
+
+![Asignar el modo 755 al script](labs/00-ubuntu-command-reference/ubuntu-terminal/images/give-the-script-mode-755.png)
+
+#### 29. Ejecutar el script local
+
+El prefijo `./` selecciona el archivo de la carpeta actual. El mensaje `Ubuntu demo` confirma que el intérprete ejecutó el archivo.
+
+```bash
+./example.sh
+```
+
+![Ejecutar el script local](labs/00-ubuntu-command-reference/ubuntu-terminal/images/run-the-local-script.png)
+
+#### 30. Retirar el acceso administrativo temporal
+
+Retira únicamente la pertenencia a `sudo` y ejecuta de nuevo `id`. Se conservan el grupo principal y `users`.
+
+```bash
+sudo deluser demo-user sudo && id demo-user
+```
+
+![Retirar el acceso administrativo temporal](labs/00-ubuntu-command-reference/ubuntu-terminal/images/remove-temporary-administrative-access.png)
+
+### Comprobar los paquetes y el registro de arranque
+
+#### 31. Revisar el estado de los paquetes
+
+`dpkg --audit` vuelve al indicador sin incidencias en este equipo. Si aparecen nombres de paquetes, examina el estado indicado antes de modificar el sistema.
+
+```bash
+sudo dpkg --audit
+```
+
+![Revisar el estado de los paquetes](labs/00-ubuntu-command-reference/ubuntu-terminal/images/audit-package-state.png)
+
+#### 32. Completar la configuración pendiente
+
+`dpkg --configure -a` procesa los paquetes desempaquetados que aún requieren configuración. En esta instalación limpia terminó correctamente sin mostrar mensajes.
+
+```bash
+sudo dpkg --configure -a
+```
+
+![Completar la configuración pendiente](labs/00-ubuntu-command-reference/ubuntu-terminal/images/finish-pending-package-configuration.png)
+
+#### 33. Identificar los repositorios configurados
+
+Ubuntu 24.04 guarda estas entradas en `ubuntu.sources`. Identifica la distribución base y los canales de actualizaciones, versiones adaptadas y seguridad.
+
+```bash
+grep -E '^(Types|URIs|Suites):' /etc/apt/sources.list.d/ubuntu.sources
+```
+
+![Identificar los repositorios configurados](labs/00-ubuntu-command-reference/ubuntu-terminal/images/identify-the-configured-repositories.png)
+
+#### 34. Consultar los datos de un paquete
+
+Usa `apt-cache show` para consultar la versión de Bash, su arquitectura, el origen y las dependencias antes de planificar un cambio.
+
+```bash
+apt-cache show bash | head -n 14
+```
+
+![Consultar los datos de un paquete](labs/00-ubuntu-command-reference/ubuntu-terminal/images/inspect-package-metadata.png)
+
+#### 35. Comparar las versiones instaladas y candidatas
+
+Consulta `Installed` y `Candidate` para Bash y Coreutils. En ambos casos las versiones coinciden según el índice local de APT.
+
+```bash
+apt-cache policy bash coreutils
+```
+
+![Comparar las versiones instaladas y candidatas](labs/00-ubuntu-command-reference/ubuntu-terminal/images/compare-installed-and-candidate-versions.png)
+
+#### 36. Simular una instalación con APT
+
+Con `-s`, APT calcula los cambios sin aplicarlos. Bash ya tiene la versión candidata y el resumen indica cero instalaciones nuevas.
+
+```bash
+sudo apt-get -s install bash | tail -n 10
+```
+
+![Simular una instalación con APT](labs/00-ubuntu-command-reference/ubuntu-terminal/images/preview-an-apt-installation.png)
+
+#### 37. Consultar las actualizaciones pendientes
+
+APT calcula la actualización con los índices locales. Esta imagen aislada indica cero actualizaciones en la simulación.
+
+```bash
+apt-get -s upgrade | tail -n 8
+```
+
+![Consultar las actualizaciones pendientes](labs/00-ubuntu-command-reference/ubuntu-terminal/images/preview-pending-upgrades.png)
+
+#### 38. Comprobar si hay dependencias que reparar
+
+Prueba primero el cálculo de reparación con `-s`. Los contadores en cero indican que APT no propuso reparar dependencias en este equipo.
+
+```bash
+apt-get --fix-broken install -s
+```
+
+![Comprobar si hay dependencias que reparar](labs/00-ubuntu-command-reference/ubuntu-terminal/images/check-whether-dependencies-need-repair.png)
+
+#### 39. Simular la eliminación automática
+
+Revisa la lista de paquetes que se eliminarían antes de aplicar cambios. Esta simulación conserva todos los paquetes.
+
+```bash
+apt-get autoremove --purge -s
+```
+
+![Simular la eliminación automática](labs/00-ubuntu-command-reference/ubuntu-terminal/images/preview-automatic-removal.png)
+
+#### 40. Consultar los mensajes recientes del kernel
+
+El registro del kernel muestra la ampliación del sistema ext4 de `vda1` durante el inicio de la máquina. El nombre del dispositivo permite relacionarlo con la partición raíz anterior.
+
+```bash
+sudo dmesg | tail -n 9
+```
+
+![Consultar los mensajes recientes del kernel](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-recent-kernel-messages.png)
+
+#### 41. Consultar los últimos eventos del sistema
+
+`journalctl -xe` incluye mensajes explicativos. En el fragmento se ven los recursos usados por `snapd.service` y la apertura de una sesión local de sudo.
+
+```bash
+sudo journalctl -xe --no-pager | tail -n 9
+```
+
+![Consultar los últimos eventos del sistema](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-the-latest-system-events.png)
+
+#### 42. Identificar el arranque actual
+
+El índice de arranque `0` corresponde al inicio actual. Compara las entradas del registro con la hora de inicio que devuelve `uptime -s`.
+
+```bash
+sudo journalctl --list-boots --no-pager; uptime -s
+```
+
+![Identificar el arranque actual](labs/00-ubuntu-command-reference/ubuntu-terminal/images/identify-the-current-boot.png)
+
+#### 43. Localizar los ajustes de recuperación de GRUB
+
+El menú generado está en `/boot/grub/grub.cfg`. La opción que deshabilitaría las entradas de recuperación está comentada en `/etc/default/grub`. La guía de GRUB muestra el menú en la consola.
+
+```bash
+ls /boot/grub; grep -i recovery /etc/default/grub
+```
+
+![Localizar los ajustes de recuperación de GRUB](labs/00-ubuntu-command-reference/ubuntu-terminal/images/locate-grub-recovery-settings.png)
+
+#### 44. Buscar unidades de systemd con fallos
+
+La lista de esta máquina está vacía. Si aparece una unidad, revisa el fallo con `systemctl status` y `journalctl -u` seguidos de su nombre.
+
+```bash
+systemctl --failed --no-pager
+```
+
+![Buscar unidades de systemd con fallos](labs/00-ubuntu-command-reference/ubuntu-terminal/images/check-for-failed-systemd-units.png)
+
+### Recuperar las herramientas de red en una máquina sin Internet
+
+#### 45. Comprobar qué herramientas están disponibles
+
+La terminal encuentra `htop`, `ss`, `ip` y `lsof`. En la salida faltan las rutas solicitadas de `netstat` e `ifconfig`.
+
+```bash
+command -v htop netstat ifconfig ss ip lsof
+```
+
+![Comprobar qué herramientas están disponibles](labs/00-ubuntu-command-reference/ubuntu-terminal/images/check-which-tools-are-available.png)
+
+#### 46. Reproducir el error de ifconfig
+
+Al ejecutar `ifconfig` aparece `command not found`. El comando `ip a` de los pasos anteriores sigue disponible en esta instalación.
+
+```bash
+ifconfig
+```
+
+![Reproducir el error de ifconfig](labs/00-ubuntu-command-reference/ubuntu-terminal/images/reproduce-the-ifconfig-error.png)
+
+#### 47. Reproducir el error de netstat
+
+La segunda utilidad presenta el mismo error. Ambos comandos pertenecen al paquete `net-tools` de Ubuntu.
+
+```bash
+netstat -tulnp
+```
+
+![Reproducir el error de netstat](labs/00-ubuntu-command-reference/ubuntu-terminal/images/reproduce-the-netstat-error.png)
+
+#### 48. Localizar la versión candidata de net-tools
+
+El índice de `net-tools` muestra `Installed: (none)` y la versión candidata `2.10-0.1ubuntu4.4`. La máquina de prueba recibió el paquete oficial AMD64 en un medio de solo lectura.
+
+```bash
+apt-cache policy htop net-tools tree
+```
+
+![Localizar la versión candidata de net-tools](labs/00-ubuntu-command-reference/ubuntu-terminal/images/find-the-net-tools-candidate.png)
+
+#### 49. Comparar la suma de comprobación del paquete
+
+Compara el SHA-256 del paquete con el de la versión candidata en el índice de confianza de APT. Ambos valores coinciden para esta compilación.
+
+```bash
+sha256sum net-tools*.deb; apt-cache show net-tools | grep -m 1 SHA256
+```
+
+![Comparar la suma de comprobación del paquete](labs/00-ubuntu-command-reference/ubuntu-terminal/images/compare-the-package-checksum.png)
+
+#### 50. Simular la instalación del paquete local
+
+APT propone un paquete nuevo y ninguna eliminación. La simulación comprueba el plan de instalación antes de obtener el archivo.
+
+```bash
+sudo apt-get -s install ./net-tools*.deb | tail -n 9
+```
+
+![Simular la instalación del paquete local](labs/00-ubuntu-command-reference/ubuntu-terminal/images/simulate-the-local-package-installation.png)
+
+#### 51. Identificar el fallo de lectura del paquete local
+
+La instalación real indica `Permission denied` para el paquete ubicado en `/home/ubuntu/demo`. Las líneas de progreso por sí solas no confirman el éxito.
+
+```bash
+sudo apt-get install ./net-tools*.deb | tail -n 8
+```
+
+![Identificar el fallo de lectura del paquete local](labs/00-ubuntu-command-reference/ubuntu-terminal/images/trace-the-local-package-read-failure.png)
+
+#### 52. Verificar el fallo de instalación
+
+`dpkg-query` sigue sin encontrar `net-tools` instalado. Comprueba la ruta antes de repetir el intento.
+
+```bash
+dpkg-query -W net-tools; command -v ifconfig netstat
+```
+
+![Verificar el fallo de instalación](labs/00-ubuntu-command-reference/ubuntu-terminal/images/verify-the-failed-installation.png)
+
+#### 53. Examinar los permisos de toda la ruta
+
+En otra copia de la misma máquina, `namei` muestra el modo `drwxr-x---` de `/home/ubuntu`. Otros usuarios no pueden atravesar ese directorio aunque el archivo sea legible.
+
+```bash
+namei -l "$PWD"/net-tools*.deb
+```
+
+![Examinar los permisos de toda la ruta](labs/00-ubuntu-command-reference/ubuntu-terminal/images/inspect-permissions-along-the-path.png)
+
+#### 54. Comprobar el acceso como usuario de APT
+
+Prueba la lectura como `_apt`. El código `1` confirma que esa cuenta no puede acceder al archivo en su ubicación original.
+
+```bash
+sudo -u _apt test -r "$PWD"/net-tools*.deb; echo $?
+```
+
+![Comprobar el acceso como usuario de APT](labs/00-ubuntu-command-reference/ubuntu-terminal/images/test-access-as-the-apt-user.png)
+
+#### 55. Copiar el paquete verificado a la caché de APT
+
+Copia el archivo verificado con modo 644 a la caché de APT. Los permisos del directorio personal quedan intactos.
+
+```bash
+sudo install -m 644 net-tools*.deb /var/cache/apt/archives/
+```
+
+![Copiar el paquete verificado a la caché de APT](labs/00-ubuntu-command-reference/ubuntu-terminal/images/place-the-verified-package-in-the-apt-cache.png)
+
+#### 56. Comprobar el archivo en caché
+
+El listado de la caché muestra que el paquete pertenece a `root:root` y permite la lectura a las demás cuentas.
+
+```bash
+ls -l /var/cache/apt/archives/net-tools*.deb
+```
+
+![Comprobar el archivo en caché](labs/00-ubuntu-command-reference/ubuntu-terminal/images/confirm-the-cached-file.png)
+
+#### 57. Repetir la prueba de lectura
+
+La misma comprobación sobre la copia en caché devuelve `0`. La cuenta de APT ya puede leerla.
+
+```bash
+sudo -u _apt test -r /var/cache/apt/archives/net-tools*.deb; echo $?
+```
+
+![Repetir la prueba de lectura](labs/00-ubuntu-command-reference/ubuntu-terminal/images/repeat-the-read-test.png)
+
+#### 58. Instalar desde la caché local
+
+`--no-download` mantiene la instalación sin conexión. Aparece un aviso sobre la entrada no interactiva. El registro muestra después el desempaquetado, `Setting up net-tools` y el procesamiento final.
+
+```bash
+sudo apt-get --no-download install -y net-tools
+```
+
+![Instalar desde la caché local](labs/00-ubuntu-command-reference/ubuntu-terminal/images/install-from-the-local-cache.png)
+
+#### 59. Confirmar las dos rutas de los ejecutables
+
+La versión instalada coincide con la candidata. Los comandos ya se encuentran en `/usr/sbin/ifconfig` y `/usr/bin/netstat`.
+
+```bash
+dpkg-query -W net-tools; command -v ifconfig netstat
+```
+
+![Confirmar las dos rutas de los ejecutables](labs/00-ubuntu-command-reference/ubuntu-terminal/images/confirm-both-executable-paths.png)
+
+#### 60. Leer los contadores de la interfaz con ifconfig
+
+Ahora `enp0s2` aparece con la dirección IPv4 `10.0.2.15`, su máscara y los contadores de transmisión y recepción.
+
+```bash
+ifconfig enp0s2
+```
+
+![Leer los contadores de la interfaz con ifconfig](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-interface-counters-with-ifconfig.png)
+
+#### 61. Ver los puertos en escucha con netstat
+
+Compara las filas TCP y UDP con la salida anterior de `ss`. Ambas muestran el servicio SSH en el puerto 22.
+
+```bash
+sudo netstat -tulnp
+```
+
+![Ver los puertos en escucha con netstat](labs/00-ubuntu-command-reference/ubuntu-terminal/images/read-listening-ports-with-netstat.png)
+
+#### 62. Simular la retirada del paquete
+
+La simulación muestra `Remv net-tools`. La retirada normal puede conservar archivos de configuración administrados por el paquete.
+
+```bash
+apt-get -s remove net-tools | tail -n 8
+```
+
+![Simular la retirada del paquete](labs/00-ubuntu-command-reference/ubuntu-terminal/images/preview-removing-the-package.png)
+
+#### 63. Comparar la retirada con la purga
+
+La simulación de purga indica `Purg net-tools`. La purga también retiraría los archivos de configuración administrados por el paquete. Ambas pruebas usaron `-s` y las herramientas siguen instaladas.
+
+```bash
+apt-get -s purge net-tools | tail -n 8
+```
+
+![Comparar la retirada con la purga](labs/00-ubuntu-command-reference/ubuntu-terminal/images/compare-removal-with-purge.png)
 
 [Referencia de comandos](labs/00-ubuntu-command-reference/ubuntu-terminal/commands.es.txt)
 
@@ -1893,7 +2535,984 @@ El historial muestra `sudo nano jj` seguido del indicador `root@OS3vm`. La graba
 
 ### Nodo de control e inventario de Ansible
 
-Ansible reúne los equipos administrados en un inventario. Los grupos de Linux y Windows usan parámetros de conexión diferentes.
+#### Paquetes del controlador y Python
+
+##### 1. Actualizar los paquetes del controlador
+
+En la sesión de Ubuntu del controlador, actualiza el índice de paquetes. La terminal enumera los repositorios de Noble y sus canales de actualización.
+
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+
+![Actualizar los paquetes del controlador](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/refresh-the-controller-packages.png)
+
+##### 2. Leer el resultado de la actualización gradual
+
+Hay siete paquetes con actualizaciones disponibles. APT las aplaza por el despliegue gradual. Después comprueba Ansible y pip.
+
+![Leer el resultado de la actualización gradual](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-phased-upgrade-result.png)
+
+##### 3. Comprobar el paquete de Ansible y sus dependencias
+
+El paquete `ansible` de Ubuntu ya está actualizado. APT enumera nueve paquetes que se instalarán, entre ellos `python3-pip` y sus dependencias.
+
+```bash
+sudo apt install -y ansible python3-pip
+```
+
+![Comprobar el paquete de Ansible y sus dependencias](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-ansible-package-and-dependencies.png)
+
+##### 4. Confirmar la instalación de pip
+
+El registro indica `Setting up python3-pip`. La comprobación del kernel también confirma que la versión en uso está actualizada.
+
+![Confirmar la instalación de pip](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-pip-setup.png)
+
+##### 5. Reconocer el error de Python administrado
+
+El intento de instalar `pywinrm` con `pip3` se detiene con `externally-managed-environment`. El gestor de paquetes de Ubuntu administra el Python del sistema.
+
+![Reconocer el error de Python administrado](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recognize-the-managed-python-error.png)
+
+##### 6. Consultar la alternativa del entorno virtual
+
+El mensaje explica cómo aislar paquetes ajenos a la distribución en un entorno virtual. En este equipo Ubuntu ya ofrece un paquete de WinRM.
+
+![Consultar la alternativa del entorno virtual](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-virtual-environment-alternative.png)
+
+##### 7. Usar el paquete de WinRM de Ubuntu
+
+APT confirma que `python3-winrm` está instalado en la versión `0.4.3-2` y lo marca como instalado manualmente.
+
+```bash
+sudo apt install -y python3-winrm
+```
+
+![Usar el paquete de WinRM de Ubuntu](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/use-the-ubuntu-winrm-package.png)
+
+##### 8. Interpretar el atributo de versión ausente
+
+La importación funciona. Consultar `winrm.__version__` provoca `AttributeError` porque el módulo carece de ese atributo. La salida anterior de APT ya muestra la versión instalada.
+
+```bash
+python3 -c "import winrm; print(winrm.__version__)"
+```
+
+![Interpretar el atributo de versión ausente](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/interpret-the-missing-version-attribute.png)
+
+#### Identidad SSH y versión de Ansible
+
+##### 9. Identificar la ruta de la clave SSH
+
+La herramienta de claves SSH apunta a `~/.ssh/id_rsa`. El aviso siguiente es importante porque en este controlador ya existe una clave en esa ruta.
+
+![Identificar la ruta de la clave SSH](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-existing-key-path.png)
+
+##### 10. Conservar la clave SSH original
+
+Ante la pregunta `Overwrite (y/n)?`, se respondió `n`. Así se conserva la identidad existente.
+
+![Conservar la clave SSH original](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/keep-the-original-ssh-key.png)
+
+##### 11. Comprobar el entorno de Ansible
+
+La terminal muestra `ansible [core 2.16.3]` y Python 3.12.3. La versión del paquete de Ubuntu y la del motor de Ansible identifican componentes diferentes.
+
+```bash
+ansible --version
+```
+
+![Comprobar el entorno de Ansible](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-ansible-runtime.png)
+
+##### 12. Reconocer la errata en clear
+
+La terminal no encuentra `cleazr` y sugiere `clear`. Corrige la escritura para limpiar la pantalla.
+
+![Reconocer la errata en clear](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recognize-the-clear-typo.png)
+
+#### Acceso por SSH y actualización de Ubuntu
+
+##### 13. Detectar un destino SSH vacío
+
+Hay un espacio después de `root@`. SSH interpreta el primer argumento como un destino vacío y falla antes de autenticar. El usuario y el destino deben quedar unidos como `usuario@equipo`.
+
+![Detectar un destino SSH vacío](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/diagnose-an-empty-ssh-hostname.png)
+
+##### 14. Reintentar la conexión al controlador local
+
+La sesión de PowerShell apunta a `holi@10.0.0.201`. SSH responde `Permission denied, please try again` y vuelve a solicitar las credenciales.
+
+```powershell
+ssh holi@10.0.0.201
+```
+
+![Reintentar la conexión al controlador local](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/retry-the-local-controller-login.png)
+
+##### 15. Verificar la dirección al iniciar sesión
+
+Tras la autenticación, el mensaje de Ubuntu identifica la interfaz `enp0s3` y la dirección IPv4 local `10.0.0.201`.
+
+![Verificar la dirección al iniciar sesión](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-the-address-after-login.png)
+
+##### 16. Abrir la sesión remota de Ubuntu
+
+El destino corregido de SSH forma un solo argumento. El servidor remoto responde con Ubuntu 22.04.5 LTS y el kernel `5.15.0-113-generic`.
+
+```bash
+ssh root@<IP_DEL_SERVIDOR>
+```
+
+![Abrir la sesión remota de Ubuntu](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/open-the-remote-ubuntu-session.png)
+
+##### 17. Seguir el desempaquetado
+
+En la máquina remota ya se están desempaquetando paquetes. La barra de progreso permite distinguir este proceso de las actualizaciones aplazadas del controlador.
+
+![Seguir el desempaquetado](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/follow-package-unpacking.png)
+
+##### 18. Identificar los paquetes del nuevo kernel
+
+El gestor desempaqueta las cabeceras y los módulos de `5.15.0-151`. La versión en ejecución cambiará cuando el sistema arranque con ese kernel.
+
+![Identificar los paquetes del nuevo kernel](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-new-kernel-packages.png)
+
+##### 19. Interpretar el aviso de directorio de dpkg
+
+`dpkg` no puede eliminar un directorio de configuración del servicio porque contiene archivos. El proceso continúa con los paquetes siguientes.
+
+![Interpretar el aviso de directorio de dpkg](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-dpkg-directory-warning.png)
+
+#### Configuración de OpenSSH y actualización del kernel
+
+##### 20. Revisar la configuración local de sshd
+
+OpenSSH detecta cambios locales en `/etc/ssh/sshd_config`. Al principio, el cuadro resalta la opción de conservar el archivo instalado.
+
+![Revisar la configuración local de sshd](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/review-the-local-sshd-configuration.png)
+
+##### 21. Localizar las opciones de comparación
+
+Usa las flechas para revisar las opciones de comparación. Antes de sustituir los ajustes de SSH, comprueba las reglas locales necesarias para volver a entrar y conserva la sesión actual abierta.
+
+![Localizar las opciones de comparación](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/locate-the-comparison-options.png)
+
+##### 22. Identificar la versión de OpenSSH seleccionada
+
+La selección vuelve a la versión del mantenedor del paquete. El registro siguiente confirma lo que ocurrió con el archivo.
+
+![Identificar la versión de OpenSSH seleccionada](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-selected-openssh-version.png)
+
+##### 23. Distinguir el aviso EFI del cambio de SSH
+
+GRUB advierte que no puede guardar variables EFI. El instalador termina y OpenSSH informa que sustituyó `sshd_config`. Ante un aviso de arranque conviene verificar el acceso por consola antes de reiniciar a distancia.
+
+![Distinguir el aviso EFI del cambio de SSH](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/separate-the-efi-warning-from-the-ssh-change.png)
+
+##### 24. Confirmar la cuenta de Linux administrada
+
+La entrada de `ansible` muestra UID y GID 1000, directorio personal `/home/ansible` e intérprete `/bin/bash`.
+
+![Confirmar la cuenta de Linux administrada](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-the-managed-linux-user.png)
+
+##### 25. Comprobar los enlaces del kernel
+
+Durante la configuración, el instalador actualiza los enlaces `vmlinuz` e `initrd.img` a la versión `5.15.0-151-generic`.
+
+![Comprobar los enlaces del kernel](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-kernel-links.png)
+
+##### 26. Leer el resultado de la detección de GRUB
+
+GRUB detecta ambas imágenes de Linux. El aviso de `os-prober` se refiere a la detección de otros sistemas arrancables. La generación termina con `done`.
+
+![Leer el resultado de la detección de GRUB](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-grub-detection-results.png)
+
+##### 27. Comprobar el resumen de reinicios
+
+La actualización enumera los servicios reiniciados y devuelve el control al indicador `root@OS3vm`.
+
+![Comprobar el resumen de reinicios](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-restart-summary.png)
+
+#### Acceso de la cuenta administrada mediante clave pública
+
+##### 28. Reconocer texto descriptivo pegado en PowerShell
+
+PowerShell interpreta la primera palabra de una nota como una orden. `CommandNotFoundException` señala `Crea`. En la terminal se introducen únicamente las líneas de comandos.
+
+![Reconocer texto descriptivo pegado en PowerShell](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recognize-prose-pasted-into-powershell.png)
+
+##### 29. Seleccionar la clave pública para el cliente Linux
+
+Desde el controlador, `ssh-copy-id` apunta a la cuenta `ansible`. El archivo de origen termina en `.pub`. La clave privada permanece en el controlador.
+
+```bash
+ssh-copy-id -i ~/.ssh/id_rsa.pub ansible@<IP_CLIENTE_LINUX>
+```
+
+![Seleccionar la clave pública para el cliente Linux](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/select-the-public-key-for-the-linux-client.png)
+
+##### 30. Interpretar el aviso de clave duplicada
+
+La cuenta remota ya contiene esta clave pública. `ssh-copy-id` la omite y vuelve al indicador sin añadir una segunda copia.
+
+![Interpretar el aviso de clave duplicada](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-duplicate-key-warning.png)
+
+##### 31. Identificar el cambio en el cortafuegos
+
+La consola indica que UFW se detuvo y quedó deshabilitado al arrancar. El cambio afecta a todos los servicios. En una instalación permanente conviene limitar SSH al controlador y mantener activo el filtrado.
+
+![Identificar el cambio en el cortafuegos](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-firewall-change.png)
+
+##### 32. Comprobar la autenticación SSH por clave pública
+
+La sesión detallada indica `Authenticated` mediante `publickey` en el puerto 22. Así se comprueba la clave que ya estaba en el servidor.
+
+![Comprobar la autenticación SSH por clave pública](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-ssh-public-key-authentication.png)
+
+##### 33. Verificar el indicador de la cuenta remota
+
+El indicador remoto ahora muestra `ansible@OS3vm`. Los mensajes de depuración que lo rodean pertenecen al cliente SSH.
+
+![Verificar el indicador de la cuenta remota](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-the-remote-account-prompt.png)
+
+##### 34. Revisar el cierre de sesión
+
+Al salir de la sesión, SSH imprime los últimos mensajes del canal y devuelve el control a la terminal local.
+
+![Revisar el cierre de sesión](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/review-the-session-close.png)
+
+##### 35. Identificar el marcador del equipo
+
+El ejemplo pegado aún contiene `<IP_CLIENT_LINUX>`. Sustituye el marcador completo por la dirección real del inventario antes de conectar.
+
+![Identificar el marcador del equipo](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-host-placeholder.png)
+
+##### 36. Conectar con la cuenta de automatización
+
+La siguiente conexión usa directamente `ssh ansible@…`. La máquina remota acepta la clave existente.
+
+```bash
+ssh ansible@<IP_CLIENTE_LINUX>
+```
+
+![Conectar con la cuenta de automatización](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/connect-as-the-automation-account.png)
+
+##### 37. Confirmar el saludo de Ubuntu
+
+El mensaje de bienvenida de Ubuntu confirma que SSH abre otra sesión después del cambio de configuración.
+
+![Confirmar el saludo de Ubuntu](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-the-ubuntu-greeting.png)
+
+#### Ubicación de las características de Windows
+
+##### 38. Localizar la búsqueda de Configuración
+
+En la máquina Windows, abre Configuración y localiza el buscador que aparece encima de las categorías.
+
+![Localizar la búsqueda de Configuración](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/find-windows-settings-search.png)
+
+##### 39. Buscar la configuración de aplicaciones
+
+Escribe el inicio de «Aplicaciones». La pantalla siguiente muestra dónde aparece esa categoría en la lista.
+
+![Buscar la configuración de aplicaciones](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/search-for-the-app-settings.png)
+
+##### 40. Seleccionar Aplicaciones
+
+Entra en la categoría que agrupa las aplicaciones instaladas, las predeterminadas y las características opcionales.
+
+![Seleccionar Aplicaciones](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/select-apps.png)
+
+##### 41. Reconocer la pantalla de aplicaciones predeterminadas
+
+Windows muestra las aplicaciones predeterminadas. Pulsa **Aplicaciones y características** en el panel izquierdo para consultar el software instalado.
+
+![Reconocer la pantalla de aplicaciones predeterminadas](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-default-apps-page.png)
+
+##### 42. Localizar las características opcionales
+
+En esta versión de Windows, **Características opcionales** aparece por encima del filtro de aplicaciones instaladas. Un aviso indica que la organización administra algunos ajustes.
+
+![Localizar las características opcionales](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/locate-optional-features.png)
+
+##### 43. Abrir el enlace al Panel de control
+
+Desplázate hasta las opciones de configuración relacionadas y abre **Programas y características**.
+
+![Abrir el enlace al Panel de control](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/follow-the-control-panel-link.png)
+
+##### 44. Revisar los programas instalados
+
+El Panel de control enumera los programas instalados. Las características de Windows como OpenSSH también tienen una consulta de estado específica en PowerShell.
+
+![Revisar los programas instalados](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/review-installed-desktop-software.png)
+
+##### 45. Comprobar el resultado de la búsqueda de OpenSSH
+
+El filtro de aplicaciones no encuentra coincidencias para `openss`. Para determinar qué componente falta, consulta directamente las características de Windows.
+
+![Comprobar el resultado de la búsqueda de OpenSSH](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-openssh-search-result.png)
+
+#### Consola administrativa y ajustes de teclado
+
+##### 46. Abrir el menú administrativo de Windows
+
+Usa Win+X para localizar **Windows PowerShell (Administrador)**.
+
+![Abrir el menú administrativo de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/open-the-windows-administrative-menu.png)
+
+##### 47. Confirmar la consola elevada
+
+La barra de título identifica la sesión de administrador. PowerShell se abre en `C:\Windows\system32`.
+
+![Confirmar la consola elevada](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-the-elevated-shell.png)
+
+##### 48. Localizar las opciones de teclado
+
+La búsqueda de Windows muestra el teclado en pantalla y enlaces a los ajustes de idioma y teclado.
+
+![Localizar las opciones de teclado](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/locate-the-keyboard-options.png)
+
+##### 49. Abrir el selector de idioma
+
+En Idioma, elige la opción de agregar un idioma. Windows muestra una lista con buscador.
+
+![Abrir el selector de idioma](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/open-the-language-selector.png)
+
+##### 50. Seleccionar Inglés (Estados Unidos)
+
+Selecciona la entrada de inglés de Estados Unidos y pasa a sus componentes opcionales.
+
+![Seleccionar Inglés (Estados Unidos)](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/select-english-united-states.png)
+
+##### 51. Revisar las características de idioma
+
+La casilla del paquete de idioma está marcada. La opción para usarlo como idioma de visualización de Windows queda desmarcada.
+
+![Revisar las características de idioma](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/review-language-features.png)
+
+##### 52. Confirmar los idiomas preferidos
+
+En la lista de idiomas preferidos ya aparecen español e inglés de Estados Unidos. Vuelve a la consola de administrador.
+
+![Confirmar los idiomas preferidos](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-the-preferred-languages.png)
+
+#### Diagnóstico de la ausencia del servicio sshd
+
+##### 53. Comparar el estado del cliente y del servidor OpenSSH
+
+La consulta indica `Installed` para el cliente y `NotPresent` para el servidor. El cliente inicia conexiones SSH salientes. El servidor recibe las entrantes.
+
+```powershell
+Get-WindowsCapability -Online | Where-Object Name -Like 'OpenSSH*'
+```
+
+![Comparar el estado del cliente y del servidor OpenSSH](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/compare-openssh-client-and-server-state.png)
+
+##### 54. Solicitar la característica del servidor
+
+El comando de instalación devuelve `Online: True` y `RestartNeeded: False`. El siguiente paso comprueba el servicio por separado.
+
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+```
+
+![Solicitar la característica del servidor](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/request-the-server-capability.png)
+
+##### 55. Comprobar si existe sshd
+
+`Get-Service` no encuentra un servicio llamado `sshd`. La respuesta anterior de instalación no confirmaba que el servicio estuviera disponible.
+
+```powershell
+Get-Service sshd
+```
+
+![Comprobar si existe sshd](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-whether-sshd-exists.png)
+
+##### 56. Interpretar el fallo al iniciar sshd
+
+La solicitud de inicio falla con `NoServiceFoundForGivenName`. En ese momento no hay un servicio registrado con ese nombre.
+
+```powershell
+Start-Service sshd
+```
+
+![Interpretar el fallo al iniciar sshd](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-failed-sshd-startup.png)
+
+##### 57. Comparar los dos nombres de servicio
+
+Probar `ssh` y volver a intentar `sshd` produce el mismo error. El ejecutable para conexiones salientes y el servicio del servidor tienen funciones distintas.
+
+![Comparar los dos nombres de servicio](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/compare-both-service-names.png)
+
+##### 58. Buscar el script de instalación del servicio
+
+La búsqueda de PowerShell recorre System32 para localizar un archivo llamado `install-sshd.ps1`.
+
+```powershell
+Get-ChildItem -Path 'C:\Windows\System32' -Filter install-sshd.ps1 -Recurse
+```
+
+![Buscar el script de instalación del servicio](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/look-for-the-service-installation-script.png)
+
+##### 59. Identificar la ruta con acceso denegado
+
+La búsqueda recursiva encuentra el directorio protegido `LogFiles\WMI\RtBackup`. La denegación de acceso corresponde a esa carpeta y deja incompleta la búsqueda.
+
+![Identificar la ruta con acceso denegado](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-access-denied-path.png)
+
+#### Instalador histórico de OpenSSH que aparece en el video
+
+##### 60. Reconocer el instalador histórico
+
+La grabación pasa a un instalador independiente de OpenSSH para Windows 3.8.1p1-1. Esta versión obsoleta se muestra como contexto. Para un sistema actual, consulta la [instalación de OpenSSH compatible con Windows](https://learn.microsoft.com/es-es/windows-server/administration/openssh/openssh_install_firstuse).
+
+![Reconocer el instalador histórico](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recognize-the-historical-setup-wizard.png)
+
+##### 61. Identificar la licencia del instalador antiguo
+
+La pantalla de licencia corresponde al instalador independiente. Las características opcionales de Windows siguen otro proceso.
+
+![Identificar la licencia del instalador antiguo](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-legacy-license-page.png)
+
+##### 62. Comprobar los componentes seleccionados
+
+El asistente enumera herramientas compartidas, cliente, servidor y accesos directos del menú Inicio.
+
+![Comprobar los componentes seleccionados](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-which-installer-components-are-selected.png)
+
+##### 63. Identificar el directorio de destino antiguo
+
+El destino está en `Program Files (x86)`. Esa ubicación explica la ruta que se ve después en el Explorador.
+
+![Identificar el directorio de destino antiguo](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-legacy-destination.png)
+
+##### 64. Comprobar la carpeta de accesos directos
+
+La pantalla siguiente indica la carpeta de OpenSSH para Windows en el menú Inicio.
+
+![Comprobar la carpeta de accesos directos](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-shortcut-folder.png)
+
+##### 65. Seguir el progreso de la instalación
+
+El cuadro de progreso muestra la generación de claves de equipo. En la imagen se ve la operación y el nombre del archivo de destino.
+
+![Seguir el progreso de la instalación](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/follow-the-installer-progress.png)
+
+##### 66. Leer la advertencia sobre cuentas del instalador antiguo
+
+El instalador advierte que su propio archivo de cuentas requiere configuración. El aviso corresponde al paquete histórico.
+
+![Leer la advertencia sobre cuentas del instalador antiguo](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-legacy-account-warning.png)
+
+##### 67. Distinguir el fin de la instalación de la prueba del servicio
+
+El asistente llega a **Finish**. Para verificar el servidor de forma independiente aún haría falta una conexión SSH entrante.
+
+![Distinguir el fin de la instalación de la prueba del servicio](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/distinguish-setup-completion-from-a-service-test.png)
+
+##### 68. Abrir el disco del sistema Windows
+
+Desde **Este equipo**, localiza la unidad del sistema `C:`.
+
+![Abrir el disco del sistema Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/open-the-windows-system-drive.png)
+
+##### 69. Localizar el directorio de configuración de OpenSSH
+
+En la instalación antigua de OpenSSH, selecciona `etc` junto a `bin` y `docs`.
+
+![Localizar el directorio de configuración de OpenSSH](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/locate-the-openssh-configuration-directory.png)
+
+##### 70. Comparar ssh_config y sshd_config
+
+El directorio muestra `ssh_config` para el cliente y `sshd_config` para el servidor. Para distinguirlos basta con los nombres de archivo.
+
+![Comparar ssh_config y sshd_config](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/compare-ssh-config-and-sshd-config.png)
+
+#### Conexión SSH desde Windows hacia Ubuntu
+
+##### 71. Revisar la identidad del equipo Linux
+
+Desde Windows, SSH inicia una conexión hacia `10.0.0.201`. Verifica la huella del servidor por un canal de confianza antes de aceptarla. Después se solicitan las credenciales.
+
+![Revisar la identidad del equipo Linux](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/review-the-linux-host-identity.png)
+
+##### 72. Identificar el inicio de sesión interrumpido
+
+El primer intento vuelve al indicador de PowerShell. Las entradas `^C` indican interrupciones antes de la siguiente conexión.
+
+![Identificar el inicio de sesión interrumpido](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-interrupted-login.png)
+
+##### 73. Reintentar SSH desde PowerShell
+
+Ejecuta de nuevo el cliente con la cuenta `holi` del controlador y su dirección privada.
+
+```powershell
+ssh holi@10.0.0.201
+```
+
+![Reintentar SSH desde PowerShell](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/retry-ssh-from-powershell.png)
+
+##### 74. Comprobar la versión del controlador
+
+El mensaje remoto muestra Ubuntu 24.04.3 LTS. Esta sesión comprueba el cliente SSH de Windows y el servidor SSH de Linux.
+
+![Comprobar la versión del controlador](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-the-controller-release.png)
+
+##### 75. Localizar la clave pública del controlador
+
+La terminal Linux consulta el archivo con extensión `.pub`. La captura termina en el comando para preservar el contenido de la clave.
+
+```bash
+cat ~/.ssh/id_rsa.pub
+```
+
+![Localizar la clave pública del controlador](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/locate-the-controller-public-key.png)
+
+#### Cuenta local y directorio SSH de Windows
+
+##### 76. Crear la cuenta de automatización de Windows
+
+De nuevo en PowerShell, Windows confirma la creación de la cuenta local `ansible`. Usa la solicitud interactiva para evitar que la contraseña quede escrita en la línea de comandos.
+
+```powershell
+net user ansible * /add
+```
+
+![Crear la cuenta de automatización de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/create-the-windows-automation-account.png)
+
+##### 77. Verificar el cambio de grupo local
+
+El laboratorio incorpora la cuenta al grupo local Administradores y Windows confirma el cambio. En un entorno permanente concede únicamente los permisos que necesitan las tareas.
+
+```powershell
+net localgroup Administradores ansible /add
+```
+
+![Verificar el cambio de grupo local](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-local-group-change.png)
+
+##### 78. Detectar la ruta relativa en PowerShell
+
+El comando empieza con `C\Users` y omite los dos puntos después de `C`. PowerShell crea `.ssh` bajo `C:\Windows\system32\C\Users\ansible`. Revisa el directorio principal que muestra la salida.
+
+![Detectar la ruta relativa en PowerShell](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/spot-the-relative-path-in-powershell.png)
+
+##### 79. Comparar la ruta absoluta en el Bloc de notas
+
+El comando del Bloc de notas usa `C:\Users\ansible\.ssh\authorized_keys`. Esta ruta es distinta de la carpeta que se acaba de crear.
+
+```powershell
+notepad C:\Users\ansible\.ssh\authorized_keys
+```
+
+![Comparar la ruta absoluta en el Bloc de notas](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/compare-the-absolute-path-in-notepad.png)
+
+##### 80. Leer el error de ruta
+
+Windows indica que no encuentra la ruta especificada. Comprueba la carpeta superior antes de crear el archivo de claves autorizadas.
+
+![Leer el error de ruta](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-path-error.png)
+
+##### 81. Localizar la carpeta C inesperada
+
+El cuadro Guardar como se encuentra en `System32`. En la lista aparece una carpeta llamada `C`, coherente con la ruta relativa anterior.
+
+![Localizar la carpeta C inesperada](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/locate-the-unexpected-c-directory.png)
+
+##### 82. Examinar la carpeta de programas
+
+La instalación de OpenSSH está en Archivos de programa. La ubicación de las claves de usuario depende de la cuenta y de la configuración del servidor.
+
+![Examinar la carpeta de programas](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/inspect-the-program-folder.png)
+
+##### 83. Reconocer la ruta incorrecta repetida
+
+El siguiente comando todavía omite los dos puntos de la unidad. Para indicar una ruta absoluta en Windows, el prefijo debe ser `C:\`.
+
+![Reconocer la ruta incorrecta repetida](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/catch-the-repeated-directory-typo.png)
+
+##### 84. Comprobar los perfiles reales de Windows
+
+En Usuarios solo se ven el perfil público y el de la sesión de escritorio. La grabación pasa a WinRM para administrar Windows.
+
+![Comprobar los perfiles reales de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-actual-windows-profiles.png)
+
+#### WinRM, estado del cortafuegos y comprobaciones locales
+
+##### 85. Preparar la configuración de WinRM
+
+El controlador contiene los comandos en `cdf.txt`. El destino es la terminal de Windows. La grabación usa HTTP en un laboratorio aislado. En producción utiliza un transporte protegido como HTTPS con validación de certificado.
+
+![Preparar la configuración de WinRM](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/prepare-the-winrm-configuration.png)
+
+##### 86. Iniciar la configuración de WinRM en Windows
+
+Tras salir de SSH, vuelve a PowerShell con privilegios de administrador e inicializa el servicio WinRM.
+
+```powershell
+winrm quickconfig -q
+```
+
+![Iniciar la configuración de WinRM en Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/start-winrm-configuration-in-windows.png)
+
+##### 87. Comprobar el inicio del servicio
+
+La salida indica el inicio automático retrasado y confirma que se inició el servicio WinRM.
+
+![Comprobar el inicio del servicio](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-service-startup.png)
+
+##### 88. Distinguir el resultado del cortafuegos de los errores de sintaxis
+
+La excepción del cortafuegos quedó habilitada. Dos operaciones posteriores devuelven `Invalid use of command line`. El inicio correcto del servicio no verifica esos ajustes.
+
+![Distinguir el resultado del cortafuegos de los errores de sintaxis](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/separate-the-firewall-result-from-command-errors.png)
+
+##### 89. Comprobar la regla de entrada
+
+La regla `WinRM HTTP` está habilitada y acepta tráfico de entrada. Su perfil es `Any`. En una red administrada limita el acceso a los controladores autorizados.
+
+![Comprobar la regla de entrada](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-inbound-rule.png)
+
+##### 90. Identificar la cuenta y la pertenencia existentes
+
+Windows indica que la cuenta ya existe. El error de sistema 1378 confirma por separado que la cuenta ya pertenece al grupo indicado.
+
+![Identificar la cuenta y la pertenencia existentes](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-the-existing-account-and-membership.png)
+
+##### 91. Seguir el reinicio de WinRM
+
+Los avisos repetidos indican que PowerShell espera a que se detenga Administración remota de Windows. Espera a que termine antes de consultar el estado del servicio.
+
+![Seguir el reinicio de WinRM](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/follow-the-winrm-restart.png)
+
+##### 92. Leer el error de regla de cortafuegos duplicada
+
+El segundo intento de crear la regla devuelve el error 183 de Windows. La salida anterior ya mostraba esa regla en el almacén de directivas.
+
+![Leer el error de regla de cortafuegos duplicada](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-duplicate-firewall-rule-error.png)
+
+##### 93. Verificar que WinRM está en ejecución
+
+`Get-Service WinRM` devuelve `Running`. Esta comprobación consulta el servicio local de Windows.
+
+```powershell
+Get-Service WinRM
+```
+
+![Verificar que WinRM está en ejecución](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-that-winrm-is-running.png)
+
+##### 94. Consultar el servicio WS-Management local
+
+`Test-WSMan localhost` devuelve el proveedor Microsoft y la versión 3.0 de la pila. Falta comprobar desde Ubuntu la conexión de Ansible.
+
+```powershell
+Test-WSMan localhost
+```
+
+![Consultar el servicio WS-Management local](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/query-the-local-ws-management-endpoint.png)
+
+#### Creación del inventario en el directorio correcto
+
+##### 95. Volver a comprobar las dependencias del controlador
+
+De vuelta en Linux, APT informa que tanto `ansible` como `python3-winrm` ya están instalados.
+
+```bash
+sudo apt install -y ansible python3-winrm
+```
+
+![Volver a comprobar las dependencias del controlador](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recheck-the-controller-dependencies.png)
+
+##### 96. Leer el aviso de directorio inexistente en Nano
+
+Al abrir `/etc/ansible/hosts`, Nano indica que todavía no existe el directorio superior `/etc/ansible`.
+
+![Leer el aviso de directorio inexistente en Nano](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-missing-directory-message-in-nano.png)
+
+##### 97. Reconocer el error de permisos del directorio
+
+Crear un directorio bajo `/etc` sin permisos administrativos da `Permission denied`. El siguiente intento usa `sudo`, pero incluye el nombre del archivo en la ruta del directorio.
+
+![Reconocer el error de permisos del directorio](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recognize-the-directory-permission-error.png)
+
+##### 98. Distinguir el archivo de inventario de un directorio
+
+La respuesta `Is a directory` revela el segundo problema. Solo `/etc/ansible` debe ser un directorio. El último componente, `hosts`, debe ser un archivo.
+
+![Distinguir el archivo de inventario de un directorio](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/distinguish-the-inventory-file-from-a-directory.png)
+
+##### 99. Corregir la carpeta vacía y volver a abrir el archivo
+
+El primer `rmdir` tiene una errata. El siguiente carece de permisos. El último comando elevado quita el directorio vacío creado por error. En una instalación nueva, crea solo el directorio superior.
+
+```bash
+sudo mkdir -p /etc/ansible
+```
+
+![Corregir la carpeta vacía y volver a abrir el archivo](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/correct-the-empty-folder-and-reopen-the-file.png)
+
+##### 100. Comprobar el nombre del inventario en Nano
+
+Nano ya abre `/etc/ansible/hosts` como archivo nuevo. Verifica la ruta completa en el título.
+
+```bash
+sudo nano /etc/ansible/hosts
+```
+
+![Comprobar el nombre del inventario en Nano](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-inventory-filename-in-nano.png)
+
+##### 101. Confirmar el estado de archivo nuevo
+
+La línea de estado indica `New File`. Ya se puede escribir el inventario en la ruta correcta.
+
+![Confirmar el estado de archivo nuevo](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-the-new-file-state.png)
+
+#### Diagnóstico del primer error de lectura del inventario
+
+##### 102. Localizar la barra de continuación al final de línea
+
+La primera entrada de `[win]` usa una barra invertida al final de la línea del equipo. Esa continuación propia de la terminal impedirá que el analizador INI lea el inventario.
+
+![Localizar la barra de continuación al final de línea](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/spot-the-trailing-continuation-character.png)
+
+##### 103. Ejecutar el primer ping de Windows
+
+El controlador ejecuta el módulo de Windows. El análisis falla antes de intentar una conexión WinRM. El aviso señala la segunda línea del inventario.
+
+```bash
+ansible win -m ansible.windows.win_ping
+```
+
+![Ejecutar el primer ping de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/run-the-first-windows-ping.png)
+
+##### 104. Interpretar el error del analizador INI
+
+`No escaped character` identifica la barra invertida final. Ansible solo dispone del equipo local implícito y no encuentra equipos en `win`.
+
+![Interpretar el error del analizador INI](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-ini-parser-error.png)
+
+#### Conexiones rechazadas en 5986, 5985 y 22
+
+##### 105. Distinguir un fallo de lectura de una conexión rechazada
+
+Tras editar el inventario, Ansible encuentra `clientwin`. El primer intento por HTTPS apunta a `10.0.0.201:5986` y devuelve `Connection refused`. Antes se vio que esa dirección pertenece a Ubuntu.
+
+![Distinguir un fallo de lectura de una conexión rechazada](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/distinguish-parsing-from-a-refused-connection.png)
+
+##### 106. Comprobar el puerto de WinRM seleccionado
+
+Se edita el inventario para usar HTTP en el puerto 5985 del servicio Windows del laboratorio. La autenticación básica sobre HTTP puede exponer credenciales. Fuera de una red aislada usa una conexión protegida.
+
+![Comprobar el puerto de WinRM seleccionado](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-selected-winrm-port.png)
+
+##### 107. Comparar el segundo rechazo de conexión
+
+El error ahora menciona el puerto 5985. El destino sigue siendo `10.0.0.201` y vuelve a rechazar la conexión.
+
+![Comparar el segundo rechazo de conexión](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/compare-the-second-port-failure.png)
+
+##### 108. Detectar el cambio a SSH por el puerto 22
+
+El error siguiente ya indica la dirección de Windows `10.0.0.124`, pero el transporte volvió a SSH por el puerto 22. Elegir el módulo de Ansible por sí solo no selecciona WinRM.
+
+![Detectar el cambio a SSH por el puerto 22](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/identify-a-switch-to-ssh-on-port-22.png)
+
+##### 109. Revisar el cambio del perfil de dominio del cortafuegos
+
+La consola de Windows registra un cambio en todo el perfil de dominio del cortafuegos. El efecto va más allá de WinRM. En equipos permanentes conserva el filtrado y limita la regla de administración al controlador.
+
+![Revisar el cambio del perfil de dominio del cortafuegos](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/review-the-domain-firewall-change.png)
+
+##### 110. Confirmar por separado el rechazo de SSH
+
+Un intento directo de SSH desde PowerShell también recibe `Connection refused` en el puerto 22 de `10.0.0.124`.
+
+![Confirmar por separado el rechazo de SSH](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-the-refused-ssh-connection-separately.png)
+
+##### 111. Comprobar el transporte utilizado al reintentar
+
+El nuevo intento sigue mostrando SSH. A continuación se comprueba directamente el servicio de escucha WinRM en la máquina Windows.
+
+![Comprobar el transporte utilizado al reintentar](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-transport-used-on-retry.png)
+
+#### Servicio de escucha WinRM y reparación del inventario
+
+##### 112. Verificar la creación del servicio de escucha en Windows
+
+La respuesta de Windows contiene `ResourceCreated`. El selector identifica el transporte HTTP del nuevo servicio de escucha.
+
+![Verificar la creación del servicio de escucha en Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-that-windows-created-the-listener.png)
+
+##### 113. Inspeccionar el servicio de escucha de Windows
+
+La consulta muestra `Transport = HTTP`, `Port = 5985` y `Enabled = true`. Estos valores identifican el punto de conexión de la máquina virtual.
+
+```powershell
+winrm enumerate winrm/config/listener
+```
+
+![Inspeccionar el servicio de escucha de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/inspect-the-windows-listener.png)
+
+##### 114. Reconocer el nuevo conflicto de reglas
+
+El intento de crear la regla del cortafuegos vuelve a dar `ResourceExists`. Comprueba la regla existente antes de aplicar más cambios.
+
+![Reconocer el nuevo conflicto de reglas](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recognize-the-repeated-rule-conflict.png)
+
+##### 115. Reconocer la reaparición del fallo de inventario
+
+Una edición posterior vuelve a provocar el aviso de análisis. Comprueba que cada equipo ocupe una línea INI o coloca los ajustes comunes en una sección de variables del grupo.
+
+![Reconocer la reaparición del fallo de inventario](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recognize-the-inventory-regression.png)
+
+##### 116. Comprobar el efecto de una lista de equipos vacía
+
+Ansible indica que no pudo leer el inventario. Hasta corregirlo, el módulo carece de un destino Windows.
+
+![Comprobar el efecto de una lista de equipos vacía](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-effect-of-an-empty-host-list.png)
+
+#### Pruebas independientes de Linux y Windows
+
+##### 117. Separar el grupo de Linux en el inventario
+
+Define el alias de Linux `client01` con el usuario SSH `ansible` y el archivo de identidad del controlador. El equipo Windows pertenece a otro grupo.
+
+![Separar el grupo de Linux en el inventario](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/separate-the-linux-inventory-group.png)
+
+##### 118. Verificar el intérprete Python de Linux
+
+`client01` devuelve `SUCCESS`, `/usr/bin/python3`, `changed: false` y `pong`. El módulo ping de Ansible se ejecuta en la máquina administrada.
+
+```bash
+ansible linux -m ping
+```
+
+![Verificar el intérprete Python de Linux](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-the-linux-python-interpreter.png)
+
+##### 119. Comparar el resultado del grupo de Windows
+
+La prueba de Windows todavía apunta a la dirección del controlador por el puerto 5985. El rechazo de esa conexión es independiente del éxito en Linux.
+
+![Comparar el resultado del grupo de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/compare-the-windows-group-result.png)
+
+##### 120. Comprobar WinRM después de reiniciarlo
+
+Después de `Restart-Service WinRM`, el servicio vuelve a `Running`. Verifica la dirección de escucha antes de repetir la prueba de Ansible.
+
+```powershell
+Restart-Service WinRM
+Get-Service WinRM
+```
+
+![Comprobar WinRM después de reiniciarlo](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-winrm-after-its-restart.png)
+
+##### 121. Verificar el prefijo de URL de WS-Management
+
+El servicio sigue habilitado en el puerto 5985. El valor de `URLPrefix` es `wsman`, que coincide con la ruta de los errores de conexión de Ansible.
+
+![Verificar el prefijo de URL de WS-Management](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-the-ws-management-url-prefix.png)
+
+##### 122. Leer la dirección de escucha
+
+La lista de escucha incluye `10.0.0.124`. Compara este valor con la dirección terminada en `.201` que aparecía en las solicitudes fallidas.
+
+![Leer la dirección de escucha](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/read-the-listener-address.png)
+
+#### Corrección del destino y comprobación de la autenticación
+
+##### 123. Reconocer el nuevo error de autenticación
+
+El servidor devuelve `The specified credentials were rejected by the server`. La conexión ya llega a la fase de autenticación.
+
+![Reconocer el nuevo error de autenticación](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/recognize-the-new-authentication-failure.png)
+
+##### 124. Verificar la conectividad TCP hacia Windows
+
+Netcat muestra `succeeded` en `10.0.0.124:5985`. El puerto acepta conexiones independientemente de la cuenta que utiliza Ansible.
+
+```bash
+nc -vz 10.0.0.124 5985
+```
+
+![Verificar la conectividad TCP hacia Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-tcp-connectivity-to-windows.png)
+
+##### 125. Comparar ambos grupos del inventario
+
+Desde el mismo controlador, `client01` responde `pong` y `clientwin` rechaza las credenciales. La conexión de Linux sigue funcionando.
+
+![Comparar ambos grupos del inventario](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/compare-both-inventory-groups-together.png)
+
+##### 126. Verificar la dirección IPv4 en Windows
+
+El adaptador Ethernet indica `10.0.0.124` con máscara `255.255.255.0`. Así se confirma la dirección de la prueba TCP que respondió correctamente.
+
+```powershell
+ipconfig
+```
+
+![Verificar la dirección IPv4 en Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/verify-ipv4-directly-on-windows.png)
+
+##### 127. Confirmar el destino Windows corregido
+
+En Nano, el grupo `[win]` ya asocia `clientwin` con `10.0.0.124`. Los demás datos de la cuenta se mantienen privados.
+
+```ini
+[win]
+clientwin ansible_host=10.0.0.124 ansible_user=ansible ansible_connection=winrm ansible_winrm_transport=basic ansible_winrm_scheme=http ansible_port=5985
+```
+
+![Confirmar el destino Windows corregido](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-the-corrected-windows-destination.png)
+
+##### 128. Guardar y reintentar el módulo de Windows
+
+Después de editar el inventario, vuelve a ejecutar `ansible.windows.win_ping`. El módulo utiliza el equipo y el transporte definidos para `win`.
+
+```bash
+ansible win -m ansible.windows.win_ping
+```
+
+![Guardar y reintentar el módulo de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/save-and-retry-the-windows-module.png)
+
+##### 129. Confirmar el primer pong de Windows
+
+`clientwin` ya devuelve `SUCCESS`, `changed: false` y `ping: pong`. El resultado confirma que el módulo se puede ejecutar mediante la conexión de Windows configurada.
+
+![Confirmar el primer pong de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-the-first-windows-pong.png)
+
+#### Comprobación final de ambos sistemas
+
+##### 130. Verificar la ruta absoluta de la clave de Linux
+
+La última entrada de Linux muestra `/home/holi/.ssh/id_rsa` como ruta de la clave en el controlador. En el inventario basta con la ruta.
+
+```ini
+[linux]
+client01 ansible_host=<IP_CLIENTE_LINUX> ansible_user=ansible ansible_ssh_private_key_file=/home/holi/.ssh/id_rsa
+```
+
+![Verificar la ruta absoluta de la clave de Linux](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/check-the-absolute-linux-key-path.png)
+
+##### 131. Confirmar la lectura del inventario en Nano
+
+El editor indica `Read 5 lines` al leer el inventario compacto de dos grupos.
+
+![Confirmar la lectura del inventario en Nano](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-that-nano-read-the-inventory.png)
+
+##### 132. Repetir la comprobación de Windows
+
+La última ejecución de Windows vuelve a devolver `pong` sin cambios. Así se verifica la conexión después de la última edición del inventario.
+
+![Repetir la comprobación de Windows](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/repeat-the-windows-check.png)
+
+##### 133. Confirmar que Linux sigue respondiendo
+
+Termina comprobando de nuevo `linux`. El mismo controlador ya puede ejecutar módulos en ambos sistemas.
+
+```bash
+ansible linux -m ping
+```
+
+![Confirmar que Linux sigue respondiendo](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/images/confirm-linux-still-responds.png)
 
 [Video](https://youtu.be/V73lVDKVRG8) · [Comandos](labs/09-infrastructure-as-code-and-mixed-fleets/ansible/commands.es.txt)
 
