@@ -4,7 +4,7 @@
 
 An unfamiliar server is slow. Establish what is under pressure before restarting anything.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
 
 This module is based on the lab notes. No matching recording has been identified. Use your own values for placeholders.
 
@@ -20,7 +20,7 @@ free -h
 ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head
 ```
 
-[Apuntes en español](notes/00-01.es.txt)
+[English notes](notes/00-01.en.txt) · [Apuntes en español](notes/00-01.es.txt)
 
 ### 2. Storage
 
@@ -32,7 +32,7 @@ df -i
 lsblk -f
 ```
 
-[Apuntes en español](notes/00-01.es.txt)
+[English notes](notes/00-01.en.txt) · [Apuntes en español](notes/00-01.es.txt)
 
 ### 3. Connectivity
 
@@ -44,7 +44,7 @@ ip route
 getent hosts localhost
 ```
 
-[Apuntes en español](notes/00-01.es.txt)
+[English notes](notes/00-01.en.txt) · [Apuntes en español](notes/00-01.es.txt)
 
 ### 4. Services and logs
 
@@ -55,7 +55,7 @@ systemctl --failed
 journalctl -p err -b -n 20 --no-pager
 ```
 
-[Apuntes en español](notes/00-01.es.txt)
+[English notes](notes/00-01.en.txt) · [Apuntes en español](notes/00-01.es.txt)
 
 ### What to record
 

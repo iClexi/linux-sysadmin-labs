@@ -20,7 +20,7 @@ docker info --format '{{.ServerVersion}}'
 docker ps
 ```
 
-[Video 8.1](https://youtu.be/NU4SpaCJSgE) · [Apuntes en español](notes/08-01.es.txt)
+[Video 8.1](https://youtu.be/NU4SpaCJSgE) · [English notes](notes/08-01.en.txt) · [Apuntes en español](notes/08-01.es.txt)
 
 ### 2. Portainer y Nginx
 
@@ -31,7 +31,7 @@ docker ps --format 'table {{.Names}}\t{{.Ports}}'
 sudo nginx -t
 ```
 
-[Video 8.2](https://youtu.be/HE86PGQovWc) · [Apuntes en español](notes/08-02.es.txt)
+[Video 8.2](https://youtu.be/HE86PGQovWc) · [English notes](notes/08-02.en.txt) · [Apuntes en español](notes/08-02.es.txt)
 
 ### 3. WordPress con Compose
 
@@ -43,7 +43,7 @@ docker compose ps
 docker volume ls
 ```
 
-[Video 8.3](https://youtu.be/eQ6FjgvSb0M) · [Apuntes en español](notes/08-03.es.txt)
+[Video 8.3](https://youtu.be/eQ6FjgvSb0M) · [English notes](notes/08-03.en.txt) · [Apuntes en español](notes/08-03.es.txt)
 
 ### Qué registrar
 

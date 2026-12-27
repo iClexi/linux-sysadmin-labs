@@ -1,0 +1,44 @@
+# Install Apache, FTP and SSH
+sudo apt update
+sudo apt install -y apache2 vsftpd openssh-server
+
+# Enable and start services
+sudo systemctl enable --now apache2 vsftpd ssh
+
+# Verify that they are listening on ports 80, 21 and 22
+sudo ss -tlnp | grep -E ':80 |:21 |:22 '
+
+# --- Rules with iptables ---
+# Clean previous rules
+sudo iptables -F INPUT
+
+# Block HTTP (80), FTP (21) and SSH (22)
+sudo iptables -A INPUT -p tcp --dport 80 -j DROP
+sudo iptables -A INPUT -p tcp --dport 21 -j DROP
+sudo iptables -I INPUT 1 -p tcp --dport 22 -j DROP
+
+# View active rules with line number
+sudo iptables -L INPUT -v -n --line-numbers
+
+# Delete the 3 rules (one by one from line 1)
+sudo iptables -D INPUT 1
+sudo iptables -D INPUT 1
+sudo iptables -D INPUT 1
+
+# Clean all chains and rules
+sudo iptables -F INPUT
+sudo iptables -F FORWARD
+sudo iptables -F OUTPUT
+sudo iptables -X
+
+# --- Rules with UFW ---
+sudo ufw reset
+sudo ufw enable
+
+# Deny HTTP, FTP and SSH
+sudo ufw deny 80/tcp
+sudo ufw deny 21/tcp
+sudo ufw deny 22/tcp
+
+# Check status and rules with numbers
+sudo ufw status numbered

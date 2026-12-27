@@ -1,0 +1,120 @@
+STEP-BY-STEP GUIDE TO CONFIGURE POSTFIX WITH GMAIL AS SMTP RELAY
+
+OBJETIVO:
+Configure Postfix on Ubuntu to send outgoing emails through Gmail (port 587 with TLS) using SASL authentication, and perform a send test.
+
+IMPORTANT REQUIREMENTS:
+- Have 2FA enabled on your Google account.
+- Generate an "App Password" (application password) of 16 characters for Gmail (NOT your regular password).
+- Optional: Have a consistent FQDN (fully qualified domain name), for example: mail.tudominio.com.
+
+------------------------------------------------------------
+1) UPDATE REPOS AND INSTALL PACKAGES
+------------------------------------------------------------
+sudo apt update
+sudo apt install postfix mailutils libsasl2-modules ca-certificates -y
+
+Explanation:
+postfix = mail transfer agent (MTA).
+mailutils = provides the mail command for test messages.
+libsasl2-modules = SASL modules for authenticating with Gmail.
+ca-certificates = trusted root certificates for validating TLS with Gmail.
+
+During the installation of Postfix:
+- Select "Internet Site" and press ENTER.
+- The "System mail name" will be adjusted correctly later.
+
+------------------------------------------------------------
+2) DEFINE THE SYSTEM EMAIL DOMAIN (/etc/mailname)
+------------------------------------------------------------
+sudo sh -c 'hostname -f > /etc/mailname'
+
+Explanation:
+Save the FQDN (fully qualified domain name) of the server in /etc/mailname. Postfix uses it as the source domain.
+
+------------------------------------------------------------
+3) CONFIGURE POSTFIX TO USE GMAIL AS RELAY (EDIT main.cf)
+------------------------------------------------------------
+sudo nano /etc/postfix/main.cf
+
+Add or modify these lines at the end of the file:
+
+myhostname       = tu-hostname.fqdn.aqui
+myorigin         = /etc/mailname
+inet_interfaces  = all
+inet_protocols   = ipv4
+smtp_address_preference   = ipv4
+relayhost = [smtp.gmail.com]:587
+smtp_sasl_auth_enable        = yes
+smtp_sasl_password_maps      = hash:/etc/postfix/sasl_passwd
+smtp_sasl_security_options   = noanonymous
+smtp_sasl_tls_security_options = noanonymous
+smtp_use_tls                 = yes
+smtp_tls_security_level      = encrypt
+smtp_tls_CAfile              = /etc/ssl/certs/ca-certificates.crt
+
+Explanation:
+- myhostname: FQDN name of the server.
+- relayhost: Gmail SMTP on port 587.
+- smtp_sasl_auth_enable: enables SMTP authentication.
+- smtp_sasl_password_maps: path to the credentials file.
+- smtp_use_tls: uses TLS encryption for sending.
+
+------------------------------------------------------------
+4) CREATE SMTP CREDENTIALS FILE (sasl_passwd)
+------------------------------------------------------------
+sudo nano /etc/postfix/sasl_passwd
+
+Contenido:
+[smtp.gmail.com]:587    sender@example.com:<APP_PASSWORD>
+
+Explanation:
+- sender@example.com: your Gmail address.
+- <APP_PASSWORD>: your 16-character App Password.
+  (Generate at: https://myaccount.google.com/apppasswords)
+
+------------------------------------------------------------
+5) PROTECT AND PROCESS CREDENTIALS FILE
+------------------------------------------------------------
+sudo chmod 600 /etc/postfix/sasl_passwd
+sudo postmap /etc/postfix/sasl_passwd
+
+Explanation:
+- chmod 600: only root can read it.
+- postmap: generates /etc/postfix/sasl_passwd.db that uses Postfix.
+
+------------------------------------------------------------
+6) RESTART POSTFIX TO APPLY CHANGES
+------------------------------------------------------------
+sudo systemctl restart postfix
+
+------------------------------------------------------------
+7) SEND TEST EMAIL
+------------------------------------------------------------
+echo "Michael Robles – 20250845" | mail -s "MambruSeFueALaGuerra" recipient@example.com
+
+Explanation:
+- The text between quotes is the message body.
+- -s defines the subject.
+- Change the recipient as needed.
+
+------------------------------------------------------------
+8) CHECK LOGS IF THERE ARE PROBLEMS
+------------------------------------------------------------
+sudo tail -n 50 /var/log/mail.log
+
+Possible results:
+- status=sent: the email was sent successfully.
+- SASL authentication failed: incorrect credentials.
+- connect to smtp.gmail.com timed out: network issue/firewall.
+- No worthy mechs found: missing SASL modules.
+
+------------------------------------------------------------
+FINAL NOTES:
+------------------------------------------------------------
+- If you change the FQDN, update /etc/mailname and restart Postfix.
+- Gmail does not allow mass use of this method; it is for notifications.
+- Verify that port 587 is open on your network.
+- Always use App Password with Gmail + 2FA.
+
+END OF GUIDE.

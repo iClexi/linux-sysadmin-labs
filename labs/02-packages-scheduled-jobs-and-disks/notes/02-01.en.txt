@@ -1,0 +1,52 @@
+# Update package list
+apt update
+
+# Install available updates
+apt upgrade
+
+# View list of main repositories
+cat /etc/apt/sources.list
+
+# View additional repositories (files .list in the sources.list.d folder)
+cat /etc/apt/sources.list.d/*
+
+# List additional repository files
+ls /etc/apt/sources.list.d/*
+
+# Remove bashtop package (and automatically confirm)
+apt purge bashtop -y
+
+# Search for bashtop in the repository
+apt-cache search bashtop
+
+# Install bashtop
+apt install bashtop
+
+# Run bashtop
+bashtop
+# ^C to exit
+
+# Exit the prompt if it remained in interactive mode
+#q
+
+# Attempt to purge bashtop (without confirmation)
+apt purge bashtop
+#n to cancel
+
+# Purge bashtop with automatic confirmation
+apt purge bashtop -y
+
+# Remove unused dependencies
+apt autoremove -y
+
+# Remove the bashtop PPA repository
+add-apt-repository --remove ppa:bashtop-monitor/bashtop -y
+
+# Update package list again
+apt update
+
+# View packages that can be updated
+apt list --upgradable
+
+# Update available packages
+apt upgrade

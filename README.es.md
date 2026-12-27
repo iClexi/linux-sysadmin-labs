@@ -6,6 +6,10 @@
 
 Sigue una solicitud desde una interfaz de Linux hasta un servidor web, un disco compartido o una extensión telefónica. Cada módulo parte de un problema concreto y acompaña los apuntes originales con comandos para comprobar el resultado.
 
+**16 capturas en 4 prácticas** · [Seguir un error real de Netplan](labs/01-interfaces-users-and-file-permissions/evidence/01-02.es.md)
+
+Primero falla la sangría. Después aparece una clave desconocida. La última captura muestra la IP configurada y un aviso que aún sigue presente.
+
 [Plantilla para el informe](REPORT.es.md)
 
 ## Por dónde empezar

@@ -1,0 +1,80 @@
+CONFIGURATION OF CUPS + PDF VIRTUAL PRINTER IN UBUNTU SERVER
+Ubuntu Server: 10.0.0.200
+
+------------------------------------------------------------
+1) INSTALL CUPS AND THE PDF PRINTER MODULE
+------------------------------------------------------------
+sudo apt update                                   # Update package list
+sudo apt install cups cups-pdf -y                 # Install CUPS (print server) and support for PDF printer
+
+------------------------------------------------------------
+2) CONFIGURE CUPS FOR REMOTE ADMINISTRATION AND SHARE PRINTERS
+------------------------------------------------------------
+sudo cupsctl --remote-admin --remote-any --share-printers
+# --remote-admin → Allows access to the CUPS panel from another device via web
+# --remote-any → Allows any host to connect to CUPS
+# --share-printers → Shares configured printers with other clients
+
+------------------------------------------------------------
+3) GRANT USER AND ROOT PERMISSIONS TO ADMINISTER CUPS
+------------------------------------------------------------
+sudo usermod -aG lpadmin michael20250845   # Add the user to the lpadmin group (CUPS administrators)
+sudo usermod -aG lpadmin root              # Also add root to the lpadmin group
+
+------------------------------------------------------------
+4) RESTART AND VERIFY THE CUPS SERVICE
+------------------------------------------------------------
+sudo systemctl restart cups    # Restart the service to apply changes
+sudo systemctl status cups     # Verify that CUPS is active and running
+
+------------------------------------------------------------
+5) CONFIGURE THE PRINTER FROM A BROWSER ON THE CLIENT
+------------------------------------------------------------
+# Open in the browser:
+10.0.0.200:631
+
+# In the web panel:
+Administration → Add Printer
+→ Continue in insecure mode (HTTPS optional)
+→ Authentication:
+   User: michael20250845
+   Password: <CUPS_PASSWORD>
+
+# Select the printer:
+- CUPS-PDF (Virtual PDF Printer)
+- Name: PDFlol
+- Driver: Generic
+- Modelo: Generic w/no options
+
+------------------------------------------------------------
+6) ADD PRINTER FROM WINDOWS (CLIENT)
+------------------------------------------------------------
+Control Panel → Devices and Printers → Add Printer
+
+If the printer appears automatically → test print.
+If NOT appears:
+1. Click on "My printer is not in the list"
+2. Add printer using TCP/IP address
+   - IP Address: 10.0.0.200
+3. When requesting the controller:
+   - Fabricante: Generic
+   - Impresora: Generic / PostScript Printer
+
+------------------------------------------------------------
+7) PRINT TEST FROM WORD (WINDOWS)
+------------------------------------------------------------
+- Open Word
+- Save file as HOLA.docx
+- Print selecting the CUPS (PDFlol) printer
+- The file will be saved as PDF on the server
+
+------------------------------------------------------------
+8) VERIFY PDF FILE ON THE SERVER (UBUNTU)
+------------------------------------------------------------
+ls -l /var/spool/cups-pdf/         # View folders where the generated PDFs are saved
+cd /var/spool/cups-pdf/ANONYMOUS   # Go to the folder of anonymously printed documents
+ls                                 # List generated PDF files
+# Example of generated file:
+Microsoft_Word_-_HOLA.docx.pdf
+
+cat Microsoft_Word_-_HOLA.docx.pdf  # Show binary content of the PDF (only to verify it exists)

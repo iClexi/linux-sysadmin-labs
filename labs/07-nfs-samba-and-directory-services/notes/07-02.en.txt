@@ -1,0 +1,51 @@
+# 1) Install Samba and modules
+sudo apt update && sudo apt install -y samba samba-dsdb-modules samba-vfs-modules krb5-user krb5-config krb5-kdc krb5-admin-server dnsutils
+
+# ON THE PURPLE KERBEROS SETUP SCREEN
+Set Hostname whenever requested
+
+# 2) Enable and start classic Samba services
+sudo systemctl enable --now smbd nmbd
+
+# 3) Group, folder and permissions (SetGID for inheriting group)
+sudo groupadd sambashare
+
+sudo mkdir -p /srv/samba/adrian
+sudo chown root:sambashare /srv/samba/adrian
+sudo chmod 2775 /srv/samba/adrian
+
+# 4) Samba user (no shell), add to group and create Samba key
+sudo useradd -M -d /srv/samba/adrian -s /usr/sbin/nologin adrian
+sudo usermod -aG sambashare adrian
+sudo smbpasswd -a adrian       # put the key you will use from Windows
+
+# 5) Configure the shared resource
+sudo nano /etc/samba/smb.conf
+# ADD AT THE END:
+# ----------------------------------------
+
+#
+# [adrian]
+#    path = /srv/samba/adrian
+#    browsable = yes
+#    writable = yes
+#    valid users = @sambashare
+#    create mask = 0664
+#    directory mask = 0775
+# ----------------------------------------
+# Save: CTRL+O, ENTER. Exit: CTRL+X
+
+# 6) Test syntax and restart
+testparm
+sudo systemctl restart smbd nmbd
+
+# 7) Create 100 test files
+cd /srv/samba/adrian
+sudo touch adrian{1..100}
+
+# 8) (From Windows) Connect to \\IP_DEL_SERVIDOR\adrian
+#    User: adrian  |  Password: (the one from smbpasswd)
+#    Edit and save the file adrian99 with a phrase.
+
+# 9) Verify from Linux that the change was saved
+sudo grep -n '' /srv/samba/adrian/adrian99 || sudo ls -l /srv/samba/adrian/adrian99

@@ -1,0 +1,76 @@
+# ===============================================
+# LAB: INSTALLATION AND CONFIGURATION OF ANSIBLE
+# ===============================================
+
+# --- 1. Install Ansible on the VM Server (Ubuntu) ---
+sudo apt update && sudo apt install -y ansible sshpass
+ansible --version   # Verify that Ansible is installed correctly
+
+# --- 2. Create user ansible in Linux (server and client) ---
+sudo adduser ansible                # Create the user
+sudo usermod -aG sudo ansible       # Add it to the sudo group (admin permissions)
+
+# --- 3. Generate SSH keys without a password (on the server) ---
+su - ansible
+ssh-keygen -t rsa -b 4096           # Press Enter on all options to accept the defaults
+
+# --- 4. Copy the public key to the Linux client ---
+ssh-copy-id ansible@<IP_CLIENTE_LINUX>
+
+
+# --- 6. Create an inventory file for Ansible ---
+sudo nano /etc/ansible/hosts
+# Content:
+[linux]
+linuxclient ansible_host=10.0.0.151 ansible_user=ansible
+
+[win]
+clientwin ansible_host=10.0.0.162
+
+[win:vars]
+ansible_connection=winrm
+ansible_user=ansible
+ansible_password=<WINDOWS_PASSWORD>
+ansible_port=5985
+ansible_winrm_scheme=http
+ansible_winrm_transport=basic
+ansible_winrm_server_cert_validation=ignore
+
+
+
+# --- 7. Test connection with ping module ---
+ansible all -m ping     # Test all hosts
+ansible linux -m ping   # Only Linux group
+ansible win -m win_ping # Only Windows group
+
+
+
+
+Windows Configuration:
+# Create user 'ansible' (if it already exists, change the password)
+$Password = ConvertTo-SecureString "<WINDOWS_PASSWORD>" -AsPlainText -Force
+if (-not (Get-LocalUser -Name "ansible" -ErrorAction SilentlyContinue)) {
+    New-LocalUser -Name "ansible" -Password $Password -FullName "Usuario Ansible" -Description "Cuenta para automatización"
+} else {
+    Set-LocalUser -Name "ansible" -Password $Password
+}
+
+# Add to 'Administrators'
+Add-LocalGroupMember -Group "Administradores" -Member "ansible"
+
+# Add the user to the Remote Management Users group ('Usuarios de administración remota')
+Add-LocalGroupMember -Group "Usuarios de administración remota" -Member "ansible"
+
+# Change the network called "Red" to type Private (before configuring WinRM)
+Set-NetConnectionProfile -Name "Red" -NetworkCategory Private
+
+# Configure WinRM on HTTP (port 5985) and allow Basic + without encryption
+winrm quickconfig -q
+Set-Item -Path WSMan:\localhost\Service\AllowUnencrypted -Value $true
+Set-Item -Path WSMan:\localhost\Service\Auth\Basic -Value $true
+
+# Open the firewall for WinRM
+netsh advfirewall firewall add rule name="WinRM HTTP" dir=in action=allow protocol=TCP localport=5985
+
+# Restart WinRM
+Restart-Service WinRM

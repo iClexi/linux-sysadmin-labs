@@ -1,0 +1,64 @@
+# ===============================================
+# LAB: CREATE VM IN DIGITALOCEAN WITH TERRAFORM
+# ===============================================
+
+# 1. Install dependencies and Terraform on the VM Server
+sudo apt update && sudo apt install -y wget unzip
+wget https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_amd64.zip
+unzip terraform_1.9.8_linux_amd64.zip
+sudo mv terraform /usr/local/bin/
+terraform -v   # Verify that Terraform is installed
+
+# 2. Create project directory and enter
+mkdir terraform_do
+cd terraform_do
+
+# 3. Create main.tf file with nano (configuration template)
+sudo nano main.tf
+# Content:
+
+terraform {
+  required_version = ">= 1.4.0"
+
+  required_providers {
+    digitalocean = {
+      source  = "digitalocean/digitalocean"
+      version = "~> 2.0"
+    }
+  }
+}
+
+provider "digitalocean" {
+  token = var.do_token
+}
+
+variable "do_token" {
+  description = "Token de API de DigitalOcean"
+  type        = string
+}
+
+# Upload your public key to DigitalOcean
+resource "digitalocean_ssh_key" "maria_key" {
+  name       = "maria_key"
+  public_key = "<PUBLIC_SSH_KEY>"
+}
+
+#CHANGE SSH KEY
+
+# Create the Droplet and use that key
+resource "digitalocean_droplet" "os3vm" {
+  image    = "ubuntu-22-04-x64"
+  name     = "OS3vm"
+  region   = "nyc1"
+  size     = "s-1vcpu-1gb"
+  ssh_keys = [digitalocean_ssh_key.maria_key.id]
+}
+
+
+# 4. Initialize and deploy with Terraform
+terraform init           # Download the necessary plugins
+terraform plan           # Show what it will create
+terraform apply -auto-approve  # Create the VM automatically
+
+# 5. Connect to the machine to validate
+ssh root@<IP_PUBLICA_VM>

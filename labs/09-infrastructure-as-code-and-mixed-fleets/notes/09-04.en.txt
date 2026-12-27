@@ -1,0 +1,51 @@
+# --- 1. Copy file from Linux (Control Node) to Windows (clientwin) ---
+
+CREATE archivo1.txt ON ANSIBLE DESKTOP C:/Users/ansible/Desktop/
+THEN CONTINUE
+# Copy archivo1.txt from ansible2 desktop to Windows Documents
+ansible clientwin \
+    -m win_copy \
+    -a "src=C:/Users/ansible/Desktop/archivo1.txt dest=C:/Users/ansible/Documents/archivo1.txt remote_src=yes"
+
+
+# --- 2. Restart the ansible1 VM (Linux client) ---
+ansible ansible01 -m reboot --become
+
+# ===============================================
+# QUICK GUIDE: AD-HOC COMMANDS IN ANSIBLE
+# ===============================================
+
+# General syntax:
+# ansible <grupo_o_host> -m <modulo> -a "<argumentos>" [opciones]
+
+# Where:
+#   <grupo_o_host> = Name of the group or host in /etc/ansible/hosts
+#   -m <modulo>    = Module to use
+#   -a "<args>"    = Module parameters
+#   --become       = Run as sudo
+#   -u <user>      = Remote user
+
+# Examples:
+ansible all -m ping                                   # Test connectivity
+ansible linux -m shell -a "ls -l /etc"                # List /etc in Linux
+ansible win -m win_file -a "path=C:\temp\a.txt state=touch"  # Create file in Windows
+ansible servidores -m reboot --become                 # Restart Linux
+
+# ===============================================
+# MOST USED MODULES (Quick Summary)
+# ===============================================
+
+# Files:
+#   file, copy, fetch, win_copy, win_file, template
+# Packages:
+#   apt, yum, package, win_package
+# Services:
+#   service, systemd, win_service
+# Commands:
+#   command, shell, script, raw, win_shell, win_command
+# Users and groups:
+#   user, group, win_user, win_group
+# Network:
+#   uri, get_url, wait_for, ping, win_ping
+# System:
+#   reboot, shutdown, win_reboot, win_shutdown

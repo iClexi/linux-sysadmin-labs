@@ -19,7 +19,7 @@ gpg --version
 cmp original.txt restored.txt
 ```
 
-[Video 6.1](https://youtu.be/L_KQGVYKEIA) · [Apuntes en español](notes/06-01.es.txt)
+[Video 6.1](https://youtu.be/L_KQGVYKEIA) · [English notes](notes/06-01.en.txt) · [Apuntes en español](notes/06-01.es.txt)
 
 ### 2. Filtrado local
 
@@ -31,7 +31,7 @@ sudo iptables -S
 ss -ltn
 ```
 
-[Video 6.2](https://youtu.be/rWNp0gQYzog) · [Apuntes en español](notes/06-02.es.txt)
+[Video 6.2](https://youtu.be/rWNp0gQYzog) · [English notes](notes/06-02.en.txt) · [Apuntes en español](notes/06-02.es.txt)
 
 ### 3. Visibilidad con Snort
 
@@ -42,7 +42,7 @@ snort -V
 systemctl status snort --no-pager
 ```
 
-[Video 6.3](https://youtu.be/IR3yOwuf90I) · [Apuntes en español](notes/06-03.es.txt)
+[Video 6.3](https://youtu.be/IR3yOwuf90I) · [English notes](notes/06-03.en.txt) · [Apuntes en español](notes/06-03.es.txt)
 
 ### 4. SSH y PAM
 
@@ -53,7 +53,7 @@ sudo sshd -t
 sudo sshd -T | grep -E '^(usepam|kbdinteractiveauthentication|authenticationmethods) '
 ```
 
-[Video 6.4](https://youtu.be/b1b7la-8czM) · [Apuntes en español](notes/06-04.es.txt)
+[Video 6.4](https://youtu.be/b1b7la-8czM) · [English notes](notes/06-04.en.txt) · [Apuntes en español](notes/06-04.es.txt)
 
 ### Qué registrar
 

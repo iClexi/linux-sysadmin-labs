@@ -1,0 +1,28 @@
+# Install GnuPG
+sudo apt update
+sudo apt install -y gnupg2
+
+# Create a folder and test file
+mkdir ~/cifrado
+cd ~/cifrado
+echo "Este es un archivo confidencial para la práctica de GPG." > secreto.txt
+cat secreto.txt
+
+# Generate GPG key (choose type, size and email as 20250845@itla.edu.do)
+gpg --full-generate-key
+
+# View created keys
+gpg --list-keys
+
+# Encrypt file for the recipient (email of the key)
+gpg -e -r 20250845@itla.edu.do secreto.txt
+
+# View encrypted file (binary)
+cat secreto.txt.gpg
+
+# Decrypt showing on screen
+gpg -d secreto.txt.gpg
+
+# Decrypt and save to a file
+gpg -o secretodes.txt -d secreto.txt.gpg
+cat secretodes.txt

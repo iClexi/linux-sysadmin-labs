@@ -4,7 +4,7 @@
 
 Both extensions ring, but one side is silent. Separate SIP registration and signaling from the RTP audio path.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
 
 This module is based on the lab notes. No matching recording has been identified. Use your own values for placeholders.
 
@@ -20,7 +20,7 @@ systemctl is-active asterisk
 sudo asterisk -rx 'core show channels'
 ```
 
-[Apuntes en español](notes/10-01.es.txt)
+[English notes](notes/10-01.en.txt) · [Apuntes en español](notes/10-01.es.txt)
 
 ### What to record
 

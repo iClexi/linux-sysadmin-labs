@@ -1,0 +1,78 @@
+# On both servers
+sudo apt-get update
+sudo apt-get install -y apache2 keepalived
+
+# --- PC1 (10.0.0.200) ---
+echo "Este es el SERVER 1" | sudo tee /var/www/html/index.html
+sudo nano /etc/keepalived/keepalived.conf
+# Content:
+vrrp_instance VI_1 {
+    state MASTER
+    interface enp0s3
+    virtual_router_id 51
+    priority 101
+    advert_int 1
+    authentication {
+        auth_type PASS
+        auth_pass <VRRP_SECRET>
+    }
+    virtual_ipaddress {
+        10.0.0.102
+    }
+}
+# Save and exit
+
+sudo systemctl enable --now apache2
+sudo systemctl enable --now keepalived
+
+# --- PC2 (10.0.0.201) ---
+echo "Este es el SERVER 2" | sudo tee /var/www/html/index.html
+sudo nano /etc/keepalived/keepalived.conf
+# Content:
+vrrp_instance VI_1 {
+    state BACKUP
+    interface enp0s3
+    virtual_router_id 51
+    priority 100
+    advert_int 1
+    authentication {
+        auth_type PASS
+        auth_pass <VRRP_SECRET>
+    }
+    virtual_ipaddress {
+        10.0.0.102
+    }
+}
+# Save and exit
+
+sudo systemctl enable --now apache2
+sudo systemctl enable --now keepalived
+
+# --- FAILOVER TEST ---
+# 1. Verify virtual IP on the MASTER
+ip addr show enp0s3
+
+# 2. Test access to the virtual IP (from any PC on the network)
+# In browser:
+#   http://10.0.0.102
+# Should display:
+#   "This is the SERVER 1"
+# With curl:
+curl http://10.0.0.102
+
+# 3. Stop keepalived on the MASTER to force failover
+sudo systemctl stop keepalived
+
+# 4. Verify that the virtual IP is now on the BACKUP
+ip addr show enp0s3
+
+# 5. Test access to the virtual IP again
+# In browser:
+#   http://10.0.0.102
+# Now should display:
+#   "This is the SERVER 2"
+# With curl:
+curl http://10.0.0.102
+
+# 6. Restart keepalived on the MASTER
+sudo systemctl start keepalived

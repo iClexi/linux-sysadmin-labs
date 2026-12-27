@@ -1,0 +1,121 @@
+# ------------------ INSTALL AND CONFIGURE APACHE ------------------
+
+sudo apt update                                # Update the system's package list
+sudo apt install apache2 -y                   # Install the Apache2 web server
+
+sudo rm /var/www/html/index.html               # Remove the default Apache index.html file
+echo 'Hola Mundo' | sudo tee /var/www/html/index.html  # Crea un nuevo index.html con el texto "Hola Mundo"
+
+# We copy the default Apache configuration to create a new VirtualHost
+sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/michaelrobles.conf
+
+# We edit the new Apache configuration file
+sudo nano /etc/apache2/sites-available/michaelrobles.conf
+# --- Content inside the file ---
+# <VirtualHost *:80>
+#     ServerAdmin michael20250845@localhost   # Admin email
+#     DocumentRoot /var/www/html              # Root folder of the site
+#     ServerName michaelrobles.local          # Site name
+# </VirtualHost>
+
+# Enable the new site in Apache
+sudo a2ensite michaelrobles.conf
+
+# Reload Apache to apply changes
+sudo systemctl reload apache2
+
+
+# ------------------ INSTALL AND CONFIGURE NGINX ------------------
+
+sudo apt install nginx -y                      # Install the NGINX web server
+
+# Stop Apache to avoid port conflict (both use port 80 by default)
+sudo systemctl stop apache2
+
+# We create the folder for our site in NGINX
+sudo mkdir -p /var/www/misitio_nginx
+
+# Create the file index.html with the page content
+sudo nano /var/www/misitio_nginx/index.html
+# --- Content inside the file ---
+# <html>
+#   <body>
+#     <h1>Michael Robles</h1>
+#     <h2>Student ID: 2025 0845</h2>
+#     <h2>Course: Operating Systems 3</h2>
+#     <p>NGINX server on port 8080</p>
+#   </body>
+# </html>
+
+# We copied the default NGINX configuration to modify it
+sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/misitio8080
+
+# Edit the new configuration file
+sudo nano /etc/nginx/sites-available/misitio8080
+# --- Content inside the file ---
+# server {
+#     listen 8080;                             # Port on which NGINX will listen
+#     server_name localhost;                   # Server name
+#     root /var/www/misitio_nginx;              # Root folder of the site
+#     index index.html;                         # Home page
+#
+#     location / {
+#         try_files $uri $uri/ =404;            # Handling of routes and 404 errors
+#     }
+# }
+
+# Make a symbolic link to enable the new site in NGINX
+sudo ln -s /etc/nginx/sites-available/misitio8080 /etc/nginx/sites-enabled/
+
+# Test the NGINX configuration to ensure there are no errors
+sudo nginx -t
+
+# Reload NGINX to apply changes
+sudo systemctl reload nginx
+
+
+
+# Additional troubleshooting commands
+
+# Check NGINX status
+sudo systemctl status nginx
+
+# Test NGINX configuration syntax
+sudo nginx -t
+
+# Check if NGINX is listening on port 8080
+sudo ss -tulpn | grep 8080
+
+# Check if another process is using port 8080
+sudo lsof -i :8080
+sudo netstat -tulpn | grep 8080
+
+
+
+# Check active configuration files in NGINX
+ls -l /etc/nginx/sites-enabled/
+cat /etc/nginx/sites-available/misitio8080
+
+# Verify existence and permissions of the site directory
+ls -l /var/www/misitio_nginx/
+
+# Check local access to the site from the VM
+curl http://localhost:8080
+
+# Check access from Windows to the server's IP and port
+ping 10.0.0.154
+curl http://10.0.0.154:8080
+
+# Verify UFW firewall in Ubuntu and open port 8080 if necessary
+sudo ufw status
+sudo ufw allow 8080/tcp
+sudo ufw reload
+
+# Check the VM's IP to confirm it is on the correct network
+ip addr
+
+# Remove the default file from sites-enabled if it is causing conflicts
+sudo rm /etc/nginx/sites-enabled/default
+
+# (Optional) Check NGINX error logs
+sudo tail -n 30 /var/log/nginx/error.log

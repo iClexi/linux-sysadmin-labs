@@ -1,0 +1,84 @@
+Practice 2 - Network Parameter Configuration
+
+clear
+ip a
+ip addr del 10.0.0.200/24 dev enp0s3
+ip addr del 10.0.0.154/24 dev enp0s3
+nano /etc/netplan/01-netcfg.yaml
+^x
+nano /etc/netplan/50-cloud-init.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: true
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]
+^O
+^X
+ip a
+nano /etc/netplan/50-cloud-init.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]
+^o
+^x
+nano /etc/netplan/01-netcfg.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.1.100/24
+      gateway4: 192.168.1.1
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]
+^o
+^x
+netplan apply
+ip a
+
+
+
+
+
+
+Practice 3 - User Management
+
+sudo su
+usermod -aG sudo michael
+id michael
+groupadd guest
+adduser --ingroup guest adrian
+id adrian
+deluser --remove-home adrian
+groupdel guest
+deluser --remove-home Michael
+
+
+
+
+Practice 4 - File Permission Management
+
+mkdir ~/materia
+vi ~/materia/estudiante.txt
+i
+Michael Robles
+20250845
+esc
+:wq
+enter
+chmod 700 ~/materia/estudiante.txt
+chmod 070 ~/materia/estudiante.txt
+mkdir ~/materia2
+cp ~/materia/estudiante.txt ~/materia2/
+rm -rf ~/materia
+ls -ld ~/materia2

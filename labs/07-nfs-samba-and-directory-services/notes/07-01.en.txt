@@ -1,0 +1,52 @@
+# --- NFS Server (10.0.0.200) ---
+sudo apt update && sudo apt install -y nfs-kernel-server
+
+# Create shared folder and set permissions
+sudo mkdir -p /srv/nfs/OS3
+sudo chown nobody:nogroup /srv/nfs/OS3
+sudo chmod 755 /srv/nfs/OS3
+
+# Create 100 test files
+for i in {1..100}; do sudo touch "/srv/nfs/OS3/Adrian $i.txt"; done
+
+# Configure export for the specific client (10.0.0.201)
+echo "/srv/nfs/OS3 10.0.0.201(rw,sync,no_subtree_check)" | sudo tee -a /etc/exports
+
+# Export and restart NFS
+sudo exportfs -ra
+sudo systemctl restart nfs-kernel-server
+
+# --- NFS Client (10.0.0.201) ---
+sudo apt update && sudo apt install -y nfs-common
+
+# Create mount point and mount
+sudo mkdir -p /mnt/OS3
+sudo mount 10.0.0.200:/srv/nfs/OS3 /mnt/OS3
+
+# Make the mount persistent in /etc/fstab
+echo "10.0.0.200:/srv/nfs/OS3 /mnt/OS3 nfs defaults 0 0" | sudo tee -a /etc/fstab
+
+# Test by unmounting and remounting
+sudo umount /mnt/OS3
+sudo mount -a
+
+# --- Verification ---
+ls -1 /mnt/OS3
+
+# Restart to verify automatic mounting
+sudo reboot
+ls -1 /mnt/OS3
+
+
+# --- OPTION: Share with the entire network 10.0.0.0/24 ---
+# Edit exports
+sudo nano /etc/exports
+# Content to allow the entire subnet:
+# /srv/nfs/OS3 10.0.0.0/24(rw,sync,no_subtree_check)
+
+# Apply changes
+sudo exportfs -ra
+sudo systemctl restart nfs-kernel-server
+
+# Now any device on the network can mount:
+# sudo mount 10.0.0.200:/srv/nfs/OS3 /mnt/OS3

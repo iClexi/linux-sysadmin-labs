@@ -1,0 +1,72 @@
+# -----------------------------------------
+# BASIC SYNTAX OF A BASH SCRIPT
+# -----------------------------------------
+# 1. First line (shebang) to indicate interpreter:
+#    #!/bin/bash
+#
+# 2. Variables:
+#    VAR="text"
+#    VAR=$(command)
+#
+# 3. Request data:
+#    read -p "Mensaje: " VAR
+#
+# 4. Print data:
+#    echo "texto"
+#
+# 5. Save script:
+#    nano script.sh → write contenido
+#    CTRL+O → ENTER → CTRL+X
+#
+# 6. Give execution permissions:
+#    chmod +x script.sh
+#
+# 7. Run:
+#    ./script.sh
+# -----------------------------------------
+
+# ========== SCRIPT 1: BACKUP ==========
+nano back.sh
+
+# Content:
+#!/bin/bash
+USUARIO="$(whoami)"
+FECHA="$(date +'%Y-%m-%d_%H-%M')"
+
+tar -czvf "/home/$USUARIO/bak_${FECHA}.tar.gz" "/home/$USUARIO"
+echo "Backup OK: /home/$USUARIO/bak_${FECHA}.tar.gz"
+
+# Save and exit: CTRL+O, ENTER, CTRL+X
+
+# Give permissions and run:
+chmod +x back.sh
+./back.sh
+
+# Verify created file:
+ls -lh ~
+# View content of backup:
+tar -tzvf bak_YYYY-MM-DD_HH-MM.tar.gz
+
+# ========== SCRIPT 2: SAVE NETWORK CONFIGURATION ==========
+nano ifconfig1.sh
+
+# Content:
+#!/bin/bash
+USUARIO="$(whoami)"
+RUTA="/home/$USUARIO/Desktop"
+mkdir -p "$RUTA"
+
+read -p "Ingrese nombre de archivo: " NOMBRE
+ifconfig > "$RUTA/${NOMBRE}.txt"
+echo "Guardado en: $RUTA/${NOMBRE}.txt"
+
+# Save and exit: CTRL+O, ENTER, CTRL+X
+
+# Give permissions and run:
+chmod +x ifconfig1.sh
+./ifconfig1.sh
+
+# Verify created file:
+cd ~/Desktop
+ls -lh
+cat NOMBRE_QUE_PUSISTE.txt

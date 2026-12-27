@@ -4,7 +4,7 @@
 
 A maintenance job works interactively but misses the mounted volume overnight. Check its program, schedule and destination independently.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
 
 The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
@@ -19,7 +19,7 @@ apt-cache policy cron at
 dpkg-query -W cron at
 ```
 
-[Video 2.1](https://youtu.be/EKsQEwFZpT0) · [Apuntes en español](notes/02-01.es.txt)
+[Video 2.1](https://youtu.be/EKsQEwFZpT0) · [English notes](notes/02-01.en.txt) · [Apuntes en español](notes/02-01.es.txt)
 
 ### 2. Cron and at
 
@@ -32,7 +32,7 @@ crontab -l
 atq
 ```
 
-[Video 2.2](https://youtu.be/sO5N1mu0BIA) · [Apuntes en español](notes/02-02.es.txt)
+[Video 2.2](https://youtu.be/sO5N1mu0BIA) · [English notes](notes/02-02.en.txt) · [Apuntes en español](notes/02-02.es.txt)
 
 ### 3. Mount verification
 
@@ -44,7 +44,7 @@ findmnt -T /mnt
 df -hT /mnt
 ```
 
-[Video 2.3](https://youtu.be/UOFuyTB9POw) · [Apuntes en español](notes/02-03.es.txt)
+[Video 2.3](https://youtu.be/UOFuyTB9POw) · [English notes](notes/02-03.en.txt) · [Apuntes en español](notes/02-03.es.txt)
 
 ### What to record
 

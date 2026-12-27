@@ -1,0 +1,10 @@
+# Linux (Ubuntu) - Update and install dependencies
+sudo apt update && sudo apt upgrade -y
+
+# Download and install Webmin
+wget https://www.webmin.com/download/deb/webmin-current.deb
+sudo dpkg -i webmin-current.deb
+sudo apt --fix-broken install -y
+
+# Web access
+# https://<IP-SERVER>:10000

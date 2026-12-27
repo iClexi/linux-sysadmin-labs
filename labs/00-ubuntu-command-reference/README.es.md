@@ -20,7 +20,7 @@ free -h
 ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head
 ```
 
-[Apuntes en español](notes/00-01.es.txt)
+[English notes](notes/00-01.en.txt) · [Apuntes en español](notes/00-01.es.txt)
 
 ### 2. Almacenamiento
 
@@ -32,7 +32,7 @@ df -i
 lsblk -f
 ```
 
-[Apuntes en español](notes/00-01.es.txt)
+[English notes](notes/00-01.en.txt) · [Apuntes en español](notes/00-01.es.txt)
 
 ### 3. Conectividad
 
@@ -44,7 +44,7 @@ ip route
 getent hosts localhost
 ```
 
-[Apuntes en español](notes/00-01.es.txt)
+[English notes](notes/00-01.en.txt) · [Apuntes en español](notes/00-01.es.txt)
 
 ### 4. Servicios y registros
 
@@ -55,7 +55,7 @@ systemctl --failed
 journalctl -p err -b -n 20 --no-pager
 ```
 
-[Apuntes en español](notes/00-01.es.txt)
+[English notes](notes/00-01.en.txt) · [Apuntes en español](notes/00-01.es.txt)
 
 ### Qué registrar
 

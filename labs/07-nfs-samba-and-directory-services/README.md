@@ -4,7 +4,7 @@
 
 The same share works on Linux but a Windows client cannot join the domain. Start with identity and name resolution before changing file permissions.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
 
 The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
@@ -19,7 +19,7 @@ sudo exportfs -v
 findmnt -t nfs,nfs4
 ```
 
-[Video 7.1](https://youtu.be/EsyWZVW4ZCY) · [Apuntes en español](notes/07-01.es.txt)
+[Video 7.1](https://youtu.be/EsyWZVW4ZCY) · [English notes](notes/07-01.en.txt) · [Apuntes en español](notes/07-01.es.txt)
 
 ### 2. Windows file sharing
 
@@ -30,7 +30,7 @@ testparm -s
 systemctl is-active smbd
 ```
 
-[Video 7.2](https://youtu.be/TQyzKhZ2USY) · [Apuntes en español](notes/07-02.es.txt)
+[Video 7.2](https://youtu.be/TQyzKhZ2USY) · [English notes](notes/07-02.en.txt) · [Apuntes en español](notes/07-02.es.txt)
 
 ### 3. Samba domain controller
 
@@ -42,7 +42,7 @@ timedatectl status
 sudo samba-tool domain info 127.0.0.1
 ```
 
-[Video 7.3](https://youtu.be/YQltBDej7a0) · [Apuntes en español](notes/07-03.es.txt)
+[Video 7.3](https://youtu.be/YQltBDej7a0) · [English notes](notes/07-03.en.txt) · [Apuntes en español](notes/07-03.es.txt)
 
 ### What to record
 

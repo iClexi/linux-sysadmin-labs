@@ -4,7 +4,7 @@
 
 Recover access to a test VM without confusing a boot problem with a shell or SSH problem.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
 
 The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
@@ -19,7 +19,7 @@ grep '^GRUB_' /etc/default/grub
 cat /proc/cmdline
 ```
 
-[Video 3.1](https://youtu.be/GGjDnubMXc8) · [Apuntes en español](notes/03-01.es.txt)
+[Video 3.1](https://youtu.be/GGjDnubMXc8) · [English notes](notes/03-01.en.txt) · [Apuntes en español](notes/03-01.es.txt)
 
 ### 2. Shell syntax
 
@@ -30,7 +30,7 @@ printf '%s\n' 'echo "Lab ready"' | bash -n
 echo "$?"
 ```
 
-[Video 3.2](https://youtu.be/fGu3YiPTCR0) · [Apuntes en español](notes/03-02.es.txt)
+[Video 3.2](https://youtu.be/fGu3YiPTCR0) · [English notes](notes/03-02.en.txt) · [Apuntes en español](notes/03-02.es.txt)
 
 ### 3. SSH service
 
@@ -42,7 +42,7 @@ sudo sshd -t
 ss -ltn
 ```
 
-[Video 3.3](https://youtu.be/AWlR5x99_SU) · [Apuntes en español](notes/03-03.es.txt)
+[Video 3.3](https://youtu.be/AWlR5x99_SU) · [English notes](notes/03-03.en.txt) · [Apuntes en español](notes/03-03.es.txt)
 
 ### What to record
 

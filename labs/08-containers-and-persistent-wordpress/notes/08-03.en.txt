@@ -1,0 +1,153 @@
+# ===============================================
+# PRACTICE 3: DEPLOYING WORDPRESS WITH DOCKER COMPOSE
+# ===============================================
+
+# 1. Update repo and install Docker Compose
+sudo apt update && sudo apt install -y docker-compose
+
+# 2. Create project folder and enter
+mkdir wordpress-project
+cd wordpress-project
+
+# 3. Create file docker-compose.yml with nano
+sudo nano docker-compose.yml
+# Content:
+ version: '3.8'
+
+services:
+  db:
+    image: mysql:5.7               # We use MySQL 5.7 for compatibility
+    container_name: wp_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: <MYSQL_ROOT_PASSWORD>
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wp_user
+      MYSQL_PASSWORD: <MYSQL_PASSWORD>
+    volumes:
+      - db_data:/var/lib/mysql     # Save the data so it doesn't get lost
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wp_app
+    depends_on:
+      - db                         # Start the DB first
+    restart: unless-stopped
+    ports:
+      - "8000:80"                   # Access on port 8000
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: <MYSQL_PASSWORD>
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - ./html:/var/www/html        # Local folder for WP files
+
+volumes:
+  db_data:
+
+# 4. Raise the WordPress stack
+sudo docker-compose up -d
+
+# 5. Verify that the containers are running
+sudo docker ps
+
+# 6. Open in the browser and follow the assistant
+# http://IP_DEL_SERVER:8000
+# - Choose language
+# - Set site title
+# - Create admin user and password
+# - Save credentials
+
+# 7. (Optional) Stop the entire stack
+# sudo docker-compose down
+
+
+
+# PRACTICE 3.5: DEPLOYING PORTAINER WITH DOCKER COMPOSE
+# ======================================================
+
+# 1. Update repo and install Docker Compose
+sudo apt update && sudo apt install -y docker-compose
+
+# 2. Create project folder and enter
+mkdir portainer-project
+cd portainer-project
+
+# 3. Create file docker-compose.yml with nano
+sudo nano docker-compose.yml
+# Content:
+version: '3.8'
+
+services:
+  portainer:
+    image: portainer/portainer-ce:latest    # Portainer Community Edition image
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "9443:9443"                         # HTTPS interface
+      - "9000:9000"                         # HTTP interface
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./portainer_data:/data              # Persistent Portainer data
+
+# 4. Raise the Portainer stack
+sudo docker-compose up -d
+
+# 5. Verify that the container is running
+sudo docker ps
+
+# 6. Open in the browser and configure
+# http://IP_DEL_SERVER:9000
+# - Create admin user
+# - Connect Portainer to the local Docker
+# - Graphically manage containers, networks and volumes
+
+# 7. (Optional) Stop the entire stack
+# sudo docker-compose down
+
+
+
+
+
+# LAB 3.9: DEPLOYMENT OF CUPS WITH DOCKER COMPOSE
+# ===============================================
+
+# 1. Update repo and install Docker Compose
+sudo apt update && sudo apt install -y docker-compose
+
+# 2. Create project folder and enter
+mkdir cups-project
+cd cups-project
+
+# 3. Create file docker-compose.yml with nano
+sudo nano docker-compose.yml
+# Content:
+version: '3.8'
+
+services:
+  cups:
+    image: olbat/cupsd                # CUPS image
+    container_name: cups_server
+    restart: unless-stopped
+    ports:
+      - "631:631"                     # Standard port of CUPS
+    environment:
+      - CUPS_ADMIN_PASSWORD=<APP_PASSWORD>  # Admin user password
+    volumes:
+      - ./cups-data:/etc/cups         # Persistent configuration
+      - ./cups-logs:/var/log/cups     # Persistent logs
+
+# 4. Raise the CUPS stack
+sudo docker-compose up -d
+
+# 5. Verify that the container is running
+sudo docker ps
+
+# 6. Open in the browser and configure
+# http://IP_DEL_SERVER:631/admin
+# - Log in with user: admin / password: <APP_PASSWORD>
+# - Add printers and manage print queues
+
+# 7. (Optional) Stop the entire stack
+# sudo docker-compose down

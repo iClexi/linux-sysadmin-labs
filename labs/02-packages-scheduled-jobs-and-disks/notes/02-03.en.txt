@@ -1,0 +1,54 @@
+# Be superuser
+sudo su
+
+# View current disks and partitions
+lsblk
+fdisk -l
+
+# Create partition in /dev/sdb
+fdisk /dev/sdb
+# n → new partition
+# p → primary
+# ENTER → default start
+# ENTER → default end
+# ENTER → confirm
+# w → save changes
+
+# Verify new partition
+lsblk
+fdisk -l
+
+# Format as EXT4
+mkfs.ext4 /dev/sdb1
+
+# Confirm file system type
+blkid /dev/sdb1
+
+# Create mount folder
+mkdir ~/DiscoAdrian
+
+# Mount disk in folder
+mount /dev/sdb1 ~/DiscoAdrian
+
+# View space usage
+df -h ~/DiscoAdrian
+
+# Enter and create file
+cd ~/DiscoAdrian
+touch AdrianAlcantara.txt
+
+# Return to home
+cd ~
+
+# Unmount disk
+umount ~/DiscoAdrian
+
+# Mount in /mnt
+mount /dev/sdb1 /mnt
+
+# View content and usage
+ls /mnt
+df -h /mnt
+
+# Test file reading
+cat /mnt/AdrianAlcantara.txt

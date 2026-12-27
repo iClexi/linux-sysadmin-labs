@@ -1,0 +1,31 @@
+# Install Google Authenticator module for PAM
+sudo apt install -y libpam-google-authenticator
+
+# Generate 2FA configuration for the user
+sudo -i -u michael20250845
+google-authenticator
+# Answer everything with 'y' to allow:
+# - Update configuration
+# - Avoid code reuse
+# - Limit attempts
+# - Save configuration
+# - Enable rate limiting
+exit
+
+# Edit SSH PAM to use Google Authenticator
+sudo nano /etc/pam.d/sshd
+# Add at the beginning:
+auth required pam_google_authenticator.so nullok
+
+# Edit SSH configuration
+sudo nano /etc/ssh/sshd_config
+# Secure these lines:
+UsePAM yes
+PasswordAuthentication yes
+ChallengeResponseAuthentication yes
+
+# Restart SSH service to apply changes
+sudo systemctl restart sshd
+
+# Test SSH connection (you will be prompted for password and then 2FA code)
+ssh michael20250845@10.0.0.200

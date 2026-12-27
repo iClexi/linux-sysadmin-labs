@@ -4,7 +4,7 @@
 
 A blog survives a container restart. Will it survive recreation? Trace the web files and the database to separate persistent volumes.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
 
 The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
@@ -20,7 +20,7 @@ docker info --format '{{.ServerVersion}}'
 docker ps
 ```
 
-[Video 8.1](https://youtu.be/NU4SpaCJSgE) · [Apuntes en español](notes/08-01.es.txt)
+[Video 8.1](https://youtu.be/NU4SpaCJSgE) · [English notes](notes/08-01.en.txt) · [Apuntes en español](notes/08-01.es.txt)
 
 ### 2. Portainer and Nginx
 
@@ -31,7 +31,7 @@ docker ps --format 'table {{.Names}}\t{{.Ports}}'
 sudo nginx -t
 ```
 
-[Video 8.2](https://youtu.be/HE86PGQovWc) · [Apuntes en español](notes/08-02.es.txt)
+[Video 8.2](https://youtu.be/HE86PGQovWc) · [English notes](notes/08-02.en.txt) · [Apuntes en español](notes/08-02.es.txt)
 
 ### 3. WordPress with Compose
 
@@ -43,7 +43,7 @@ docker compose ps
 docker volume ls
 ```
 
-[Video 8.3](https://youtu.be/eQ6FjgvSb0M) · [Apuntes en español](notes/08-03.es.txt)
+[Video 8.3](https://youtu.be/eQ6FjgvSb0M) · [English notes](notes/08-03.en.txt) · [Apuntes en español](notes/08-03.es.txt)
 
 ### What to record
 

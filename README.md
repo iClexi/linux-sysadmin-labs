@@ -6,6 +6,10 @@
 
 Follow a request from a Linux interface to a web server, a shared disk or a phone extension. Each module starts with a concrete problem and pairs the original lab notes with commands for checking the result.
 
+**16 screenshots across 4 exercises** · [Follow a Netplan error from the terminal to the fix](labs/01-interfaces-users-and-file-permissions/evidence/01-02.md)
+
+First the indentation fails. A misspelled key surfaces next. The last frame shows the static address and a warning that remains.
+
 [Download a report template](REPORT.md)
 
 ## Choose a starting point
@@ -30,7 +34,7 @@ Follow a request from a Linux interface to a web server, a shared disk or a phon
 
 ## Reproduce a lab
 
-Start with a VM snapshot and a private test network. Open a module and compare its checks with the original Spanish notes linked under each exercise. Record your actual result, including failures. The checks assume the relevant services are already installed.
+Start with a VM snapshot and a private test network. Open a module and compare its checks with the English or Spanish notes linked under each exercise. Record your actual result, including failures. The checks assume the relevant services are already installed.
 
 ---
 

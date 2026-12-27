@@ -1,0 +1,41 @@
+# ON PC1 AND PC2
+
+# Install heartbeat
+sudo apt-get update
+sudo apt-get install -y heartbeat
+
+# Create configuration folder
+sudo mkdir -p /etc/ha.d
+
+# Edit ha.cf
+sudo nano /etc/ha.d/ha.cf
+# Content:
+logfacility     local0
+keepalive       2
+deadtime        15
+warntime        5
+initdead        60
+bcast           enp0s3
+node            michael20250845
+node            michael20250845clon
+auto_failback   off
+# Save with CTRL+O, ENTER, exit with CTRL+X
+
+# Edit haresources
+sudo nano /etc/ha.d/haresources
+# Content:
+michael20250845    IPaddr2::10.0.0.101/24/enp0s3
+# Save and exit
+
+# Edit authkeys
+sudo nano /etc/ha.d/authkeys
+# Content:
+auth 1
+1 sha1 <CLUSTER_SECRET>
+# Save and exit
+
+# Correct permissions for authkeys
+sudo chmod 600 /etc/ha.d/authkeys
+
+# Start and enable heartbeat
+sudo systemctl enable --now heartbeat

@@ -1,0 +1,38 @@
+# Switch to superuser to have all permissions
+sudo su
+
+# Add the user 'michael' to the 'sudo' group so that he can execute commands as administrator
+usermod -aG sudo michael
+
+# Verify UID, GID and groups that 'michael' belongs to
+id michael
+
+# Create a new group called 'guest'
+groupadd guest
+
+# Create the user 'adrian' assigning him directly to the primary group 'guest'
+adduser --ingroup guest adrian
+
+# Verify UID, GID and groups of 'adrian'
+id adrian
+
+# Delete the user 'adrian' along with his personal folder
+deluser --remove-home adrian
+
+# Delete the group 'guest' (only if there are no users using it as a primary group)
+groupdel guest
+
+# Delete the user 'michael' along with his personal folder
+deluser --remove-home michael
+
+
+# List all registered users in the system
+getent passwd
+
+# List all groups in the system
+getent group
+
+
+# Verify if 'michael' can use sudo
+su - michael
+sudo whoami

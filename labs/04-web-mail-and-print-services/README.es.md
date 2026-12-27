@@ -20,7 +20,7 @@ apache2ctl -S
 curl -I http://127.0.0.1/
 ```
 
-[Video 4.1](https://youtu.be/WX8tEPQS_rg) · [Apuntes en español](notes/04-01.es.txt)
+[Video 4.1](https://youtu.be/WX8tEPQS_rg) · [English notes](notes/04-01.en.txt) · [Apuntes en español](notes/04-01.es.txt)
 
 ### 2. Relay de Postfix
 
@@ -32,7 +32,7 @@ systemctl is-active postfix
 postqueue -p
 ```
 
-[Video 4.2](https://youtu.be/3D6ZiT-LnDs) · [Apuntes en español](notes/04-02.es.txt)
+[Video 4.2](https://youtu.be/3D6ZiT-LnDs) · [English notes](notes/04-02.en.txt) · [Apuntes en español](notes/04-02.es.txt)
 
 ### 3. Impresora PDF de CUPS
 
@@ -44,7 +44,7 @@ lpstat -t
 lpstat -W completed -o
 ```
 
-[Video 4.3](https://youtu.be/5o1l3VROgRs) · [Apuntes en español](notes/04-03.es.txt)
+[Video 4.3](https://youtu.be/5o1l3VROgRs) · [English notes](notes/04-03.en.txt) · [Apuntes en español](notes/04-03.es.txt)
 
 ### Qué registrar
 

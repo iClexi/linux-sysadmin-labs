@@ -4,7 +4,7 @@
 
 Compare managing one host interactively with applying a repeatable change to a Windows and Linux inventory. Preview scope before any write.
 
-[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview in Spanish](notes/overview.es.md)
+[Linux Sysadmin Labs](../../README.md) &nbsp; · &nbsp; [Lab overview](notes/overview.en.md)
 
 The notes follow the original lab sequence. The additional checks in this guide are separate from the recording. Use your own values for credential placeholders in a test VM.
 
@@ -21,7 +21,7 @@ systemctl is-active webmin
 systemctl status webmin --no-pager
 ```
 
-[Video 9.1](https://youtu.be/iwKF5mHQSPQ) · [Apuntes en español](notes/09-01.es.txt)
+[Video 9.1](https://youtu.be/iwKF5mHQSPQ) · [English notes](notes/09-01.en.txt) · [Apuntes en español](notes/09-01.es.txt)
 
 ### 2. Terraform on DigitalOcean
 
@@ -32,7 +32,7 @@ terraform fmt -check
 terraform validate
 ```
 
-[Video 9.2](https://youtu.be/xD0Umh3cSxg) · [Apuntes en español](notes/09-02.es.txt)
+[Video 9.2](https://youtu.be/xD0Umh3cSxg) · [English notes](notes/09-02.en.txt) · [Apuntes en español](notes/09-02.es.txt)
 
 ### 3. Ansible inventory
 
@@ -43,7 +43,7 @@ ansible --version
 ansible-inventory -i inventory --graph
 ```
 
-[Video 9.3](https://youtu.be/V73lVDKVRG8) · [Apuntes en español](notes/09-03.es.txt)
+[Video 9.3](https://youtu.be/V73lVDKVRG8) · [English notes](notes/09-03.en.txt) · [Apuntes en español](notes/09-03.es.txt)
 
 ### 4. Single checks
 
@@ -54,7 +54,7 @@ ansible linux -i inventory --list-hosts
 ansible windows -i inventory --list-hosts
 ```
 
-[Video 9.4](https://youtu.be/0vhrG8fQkJ0) · [Apuntes en español](notes/09-04.es.txt)
+[Video 9.4](https://youtu.be/0vhrG8fQkJ0) · [English notes](notes/09-04.en.txt) · [Apuntes en español](notes/09-04.es.txt)
 
 ### 5. Repeatable playbooks
 
@@ -65,7 +65,7 @@ ansible-playbook -i inventory site.yml --syntax-check
 ansible-playbook -i inventory site.yml --list-tasks
 ```
 
-[Video 9.5](https://youtu.be/0zCXljvg0AY) · [Apuntes en español](notes/09-05.es.txt)
+[Video 9.5](https://youtu.be/0zCXljvg0AY) · [English notes](notes/09-05.en.txt) · [Apuntes en español](notes/09-05.es.txt)
 
 ### What to record
 

@@ -1,0 +1,73 @@
+# --- STEP 1: VM configuration in Bridge mode ---
+
+# (This step is in VirtualBox, no code is required, but we document it the same way)
+# - Turn off the VM
+# - Go to Settings → Network → Adapter 1 → Mode: Bridged Adapter
+# - Select the real physical network card (Wi-Fi or Ethernet)
+# - Save and power on the VM
+
+# --- STEP 2: Enable ping in Windows ---
+
+# Open PowerShell as administrator and run:
+netsh advfirewall firewall add rule name="ICMP Allow incoming V4 echo request" protocol=icmpv4:8,any dir=in action=allow
+
+# In Ubuntu Server: View the VM's IP
+ip addr
+
+# From Windows test connectivity (example, using the IP that Ubuntu gave you):
+ping 10.0.0.154
+
+# --- STEP 3: Install and activate SSH in Ubuntu ---
+
+sudo apt update
+sudo apt install -y openssh-server
+sudo systemctl enable ssh
+sudo systemctl start ssh
+sudo systemctl status ssh
+
+# --- STEP 4: Test initial SSH with password ---
+
+# From Windows (PowerShell or CMD):
+ssh michael20250845@10.0.0.154
+
+# It will ask for your Ubuntu Server user password.
+
+# --- STEP 5: Generate RSA keys from Windows ---
+
+# In PowerShell:
+ssh-keygen -t rsa -b 4096 -f $env:USERPROFILE\.ssh\id_rsa_vm
+
+# When it asks for passphrase, press ENTER twice.
+# Generates:
+# - id_rsa_vm (private key)
+# - id_rsa_vm.pub (public key)
+
+# --- STEP 6: Copy public key to Ubuntu ---
+
+# From PowerShell in Windows:
+type $env:USERPROFILE\.ssh\id_rsa_vm.pub |
+  ssh michael20250845@10.0.0.154 `
+    "mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys; chmod 700 ~/.ssh; chmod 600 ~/.ssh/authorized_keys"
+
+ssh -i $env:USERPROFILE\.ssh\id_rsa_vm michael20250845@10.0.0.154
+
+# --- STEP 7: Verify SSH configuration in Ubuntu ---
+
+# Edit SSH configuration file:
+sudo nano /etc/ssh/sshd_config
+
+# Make sure these lines are present (uncommented or added):
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+
+# Save: CTRL+O → ENTER → CTRL+X
+
+# Restart the SSH service:
+sudo systemctl restart ssh
+
+# --- STEP 8: Test SSH connection without password ---
+
+# From Windows:
+ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" michael20250845@10.0.0.154
+
+# If everything is fine: access without being prompted for a key

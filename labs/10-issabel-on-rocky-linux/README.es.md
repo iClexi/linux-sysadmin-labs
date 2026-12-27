@@ -20,7 +20,7 @@ systemctl is-active asterisk
 sudo asterisk -rx 'core show channels'
 ```
 
-[Apuntes en español](notes/10-01.es.txt)
+[English notes](notes/10-01.en.txt) · [Apuntes en español](notes/10-01.es.txt)
 
 ### Qué registrar
 

@@ -1,0 +1,53 @@
+# -----------------------------------------
+# CHMOD AND PERMISSIONS IN LINUX
+# -----------------------------------------
+# A file or folder has permissions for:
+#  - Owner (owner user)
+#  - Group (users in the same group)
+#  - Others (rest of users)
+#
+# Each permission has a value:
+#  r = 4  (read)
+#  w = 2  (write)
+#  x = 1  (execution/acceso)
+#
+# The values are summed for each block:
+#  rwx = 4+2+1 = 7
+#  rw- = 4+2+0 = 6
+#  r-- = 4+0+0 = 4
+#
+# Example: chmod 750 file
+#  7 = rwx owner
+#  5 = r-x group
+#  0 = --- others
+#
+# To view permissions: ls -l
+# Ej: -rwxr-x---
+#      |  |  └─ others
+#      |  └──── group
+#      └─────── owner
+# -----------------------------------------
+
+# Create the materia directory
+mkdir -p ~/materia
+
+# Edit file with vi (i → write → ESC → :wq → Enter)
+vi ~/materia/estudiante.txt
+
+# Permissions: rwx only owner
+chmod 700 ~/materia/estudiante.txt
+
+# Create folder materia2
+mkdir -p ~/materia2
+
+# Copy file to materia2
+cp ~/materia/estudiante.txt ~/materia2/
+
+# Remove owner permissions, give rwx to group
+chmod 070 ~/materia/estudiante.txt
+
+# Delete the materia directory and its contents
+rm -rf ~/materia
+
+# View info of materia2 folder
+ls -ld ~/materia2
