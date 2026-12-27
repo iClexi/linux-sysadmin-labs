@@ -1,5 +1,5 @@
 # ===============================================
-# PRÁCTICA: INSTALACIÓN Y CONFIGURACIÓN DE ANSIBLE
+# INSTALACIÓN Y CONFIGURACIÓN DE ANSIBLE
 # ===============================================
 
 # --- 1. Instalar Ansible en la VM Server (Ubuntu) ---

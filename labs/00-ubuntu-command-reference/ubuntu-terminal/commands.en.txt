@@ -1,7 +1,7 @@
 UBUNTU SURVIVAL KIT
 ==============================
 
-🔍 DIAGNOSTIC AND MONITORING
+DIAGNOSTIC AND MONITORING
 --------------------------
 # View basic system information
 uname -a
@@ -27,7 +27,7 @@ sudo netstat -tulnp    # (may require installing net-tools)
 history
 
 
-🛠 RECOVERY AND REPAIR
+RECOVERY AND REPAIR
 ----------------------------
 # Repair broken packages
 sudo apt --fix-broken install
@@ -40,44 +40,45 @@ sudo apt autoremove --purge
 sudo apt clean
 
 # Search and repair disk errors
+# Unmount the test volume and confirm its identity before running fsck.
 sudo fsck /dev/sdX    # (Replace X with your disk, e.g.: sda1)
 
 
-🔑 USERS AND PERMISSIONS
+USERS AND PERMISSIONS
 ----------------------
 # Create user
-sudo adduser nombre_usuario
+sudo adduser username
 
 # Change password
-passwd nombre_usuario
+passwd username
 
 # Add user to sudoers
-sudo usermod -aG sudo nombre_usuario
+sudo usermod -aG sudo username
 
 # View file permissions
-ls -l archivo
+ls -l file
 
 # Change owner
-sudo chown usuario:grupo archivo
+sudo chown username:group file
 
 # Change permissions (e.g.: read, write and execute)
-sudo chmod 755 archivo
+sudo chmod 755 file
 
 
-📦 PACKAGES AND UPDATES
+PACKAGES AND UPDATES
 -----------------------------
 # Update repos and packages
 sudo apt update && sudo apt upgrade -y
 
 # Install package
-sudo apt install nombre_paquete
+sudo apt install package_name
 
 # Remove package
-sudo apt remove nombre_paquete
-sudo apt purge nombre_paquete
+sudo apt remove package_name
+sudo apt purge package_name
 
 
-📡 NETWORK AND CONNECTIVITY
+NETWORK AND CONNECTIVITY
 ---------------------
 # View IPs
 ip a
@@ -88,13 +89,13 @@ ping 8.8.8.8
 ping google.com
 
 # Test connection to port
-nc -zv host puerto
+nc -zv host port
 
 # View routing table
 ip route
 
 
-🐧 RECOVERY AND EMERGENCY MODE
+RECOVERY AND EMERGENCY MODE
 ----------------------------
 # Restart system
 sudo reboot
@@ -102,11 +103,11 @@ sudo reboot
 # Turn off system
 sudo poweroff
 
-# Enter recovery mode in GRUB
+# Open GRUB recovery mode
 # (When booting, press Shift or Esc and select "Advanced options")
 
 
-📜 LOGS AND ERRORS
+LOGS AND ERRORS
 -----------------
 # View last system log
 journalctl -xe
@@ -115,4 +116,4 @@ journalctl -xe
 dmesg | less
 
 # Logs of a service
-sudo journalctl -u nombre_servicio
+sudo journalctl -u service_name

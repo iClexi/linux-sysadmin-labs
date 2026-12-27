@@ -4,7 +4,7 @@ sudo apt update                                # Update the system's package lis
 sudo apt install apache2 -y                   # Install the Apache2 web server
 
 sudo rm /var/www/html/index.html               # Remove the default Apache index.html file
-echo 'Hola Mundo' | sudo tee /var/www/html/index.html  # Crea un nuevo index.html con el texto "Hola Mundo"
+echo 'Hola Mundo' | sudo tee /var/www/html/index.html  # Create index.html with the greeting shown in the demonstration
 
 # We copy the default Apache configuration to create a new VirtualHost
 sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/michaelrobles.conf

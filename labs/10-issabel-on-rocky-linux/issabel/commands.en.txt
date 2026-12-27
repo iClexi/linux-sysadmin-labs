@@ -34,6 +34,7 @@ yum install -y wget curl
 2) DOWNLOAD AND RUN ISSABEL 5 NETINSTALL
 -----------------------------------------------
 # Download the netinstall script
+# The historical URL uses HTTP. Confirm the source and integrity of any installer before execution.
 wget http://repo.issabel.org/issabel5-netinstall.sh
 
 # Give it permissions and run it

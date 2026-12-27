@@ -39,7 +39,7 @@ sudo nano /etc/postfix/main.cf
 
 Add or modify these lines at the end of the file:
 
-myhostname       = tu-hostname.fqdn.aqui
+myhostname       = your-host.example.org
 myorigin         = /etc/mailname
 inet_interfaces  = all
 inet_protocols   = ipv4

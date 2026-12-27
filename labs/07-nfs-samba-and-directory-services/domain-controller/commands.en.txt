@@ -2,7 +2,7 @@
 # 1) UBUNTU SERVER CONFIGURATION FOR SAMBA AD DC
 # ===========================================
 
-#INVESTIGAR SI HAY UNA IP EN USO, SAMBA SE VUELVE LOCO
+# Check for an IP address conflict before configuring Samba.
 grep -R "10.0.0.102" /etc
 
 
@@ -138,8 +138,8 @@ sudo samba-tool group list
 samba-tool group listmembers 'Domain Admins'
 
 # Add or remove users from a group
-sudo samba-tool group addmembers <grupo> <usuario>
-sudo samba-tool group removemembers <grupo> <usuario>
+sudo samba-tool group addmembers <group> <user>
+sudo samba-tool group removemembers <group> <user>
 
 # List and remove domain-joined computers
 sudo samba-tool computer list

@@ -1,7 +1,7 @@
 KIT DE SUPERVIVENCIA EN UBUNTU
 ==============================
 
-🔍 DIAGNÓSTICO Y MONITOREO
+DIAGNÓSTICO Y MONITOREO
 --------------------------
 # Ver información básica del sistema
 uname -a
@@ -27,7 +27,7 @@ sudo netstat -tulnp    # (puede requerir instalar net-tools)
 history
 
 
-🛠 RECUPERACIÓN Y REPARACIÓN
+RECUPERACIÓN Y REPARACIÓN
 ----------------------------
 # Reparar paquetes rotos
 sudo apt --fix-broken install
@@ -40,10 +40,11 @@ sudo apt autoremove --purge
 sudo apt clean
 
 # Buscar y reparar errores de disco
+# Desmonta el volumen de prueba y comprueba su identidad antes de usar fsck.
 sudo fsck /dev/sdX    # (Reemplaza X por tu disco, ej: sda1)
 
 
-🔑 USUARIOS Y PERMISOS
+USUARIOS Y PERMISOS
 ----------------------
 # Crear usuario
 sudo adduser nombre_usuario
@@ -64,7 +65,7 @@ sudo chown usuario:grupo archivo
 sudo chmod 755 archivo
 
 
-📦 PAQUETES Y ACTUALIZACIONES
+PAQUETES Y ACTUALIZACIONES
 -----------------------------
 # Actualizar repos y paquetes
 sudo apt update && sudo apt upgrade -y
@@ -77,7 +78,7 @@ sudo apt remove nombre_paquete
 sudo apt purge nombre_paquete
 
 
-📡 RED Y CONECTIVIDAD
+RED Y CONECTIVIDAD
 ---------------------
 # Ver IPs
 ip a
@@ -94,7 +95,7 @@ nc -zv host puerto
 ip route
 
 
-🐧 MODO RESCATE Y EMERGENCIA
+MODO RESCATE Y EMERGENCIA
 ----------------------------
 # Reiniciar sistema
 sudo reboot
@@ -106,7 +107,7 @@ sudo poweroff
 # (Al arrancar, presiona Shift o Esc y selecciona "Advanced options")
 
 
-📜 LOGS Y ERRORES
+LOGS Y ERRORES
 -----------------
 # Ver último log del sistema
 journalctl -xe

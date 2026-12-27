@@ -1,5 +1,5 @@
 # ===============================================
-# LAB: INSTALLATION AND CONFIGURATION OF ANSIBLE
+# INSTALLATION AND CONFIGURATION OF ANSIBLE
 # ===============================================
 
 # --- 1. Install Ansible on the VM Server (Ubuntu) ---
@@ -58,7 +58,7 @@ if (-not (Get-LocalUser -Name "ansible" -ErrorAction SilentlyContinue)) {
 # Add to 'Administrators'
 Add-LocalGroupMember -Group "Administradores" -Member "ansible"
 
-# Add the user to the Remote Management Users group ('Usuarios de administración remota')
+# Add the user to the Remote Management Users group (use the localized group name on the target system)
 Add-LocalGroupMember -Group "Usuarios de administración remota" -Member "ansible"
 
 # Change the network called "Red" to type Private (before configuring WinRM)

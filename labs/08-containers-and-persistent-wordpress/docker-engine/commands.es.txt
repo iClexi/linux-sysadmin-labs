@@ -1,5 +1,5 @@
 # ===============================================
-# PRÁCTICA 1: INSTALACIÓN Y CONFIGURACIÓN DE DOCKER + NGINX
+# INSTALACIÓN Y CONFIGURACIÓN DE DOCKER + NGINX
 # ===============================================
 
 # 1. Actualizar repositorios e instalar dependencias para Docker

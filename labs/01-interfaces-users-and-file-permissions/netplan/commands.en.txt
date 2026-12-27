@@ -1,4 +1,4 @@
-Practice 2 - Network Parameter Configuration
+Network Parameter Configuration
 
 clear
 ip a

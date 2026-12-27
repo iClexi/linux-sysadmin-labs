@@ -5,7 +5,7 @@ sudo apt install -y gnupg2
 # Create a folder and test file
 mkdir ~/cifrado
 cd ~/cifrado
-echo "Este es un archivo confidencial para la práctica de GPG." > secreto.txt
+echo "This is a confidential file for the GPG demonstration." > secreto.txt
 cat secreto.txt
 
 # Generate GPG key (choose type, size and email as 20250845@itla.edu.do)

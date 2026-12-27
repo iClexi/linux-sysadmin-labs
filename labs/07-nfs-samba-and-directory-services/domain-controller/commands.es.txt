@@ -2,7 +2,7 @@
 # 1) CONFIGURACIÓN DEL SERVIDOR UBUNTU PARA SAMBA AD DC
 # ===========================================
 
-#INVESTIGAR SI HAY UNA IP EN USO, SAMBA SE VUELVE LOCO
+# Comprueba que la dirección IP de Samba esté libre antes de configurarla.
 grep -R "10.0.0.102" /etc
 
 

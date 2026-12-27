@@ -1,5 +1,5 @@
 # ===============================================
-# PRÁCTICA: CREAR VM EN DIGITALOCEAN CON TERRAFORM
+# VARIANTE CON TERRAFORM 1.9.8 INSTALADO DESDE ZIP
 # ===============================================
 
 # 1. Instalar dependencias y Terraform en la VM Server
@@ -43,7 +43,7 @@ resource "digitalocean_ssh_key" "maria_key" {
   public_key = "<PUBLIC_SSH_KEY>"
 }
 
-#CAMBIA LLAVE SSH
+# Sustituye el marcador por el contenido de tu clave pública SSH.
 
 # Crea la Droplet y usa esa llave
 resource "digitalocean_droplet" "os3vm" {

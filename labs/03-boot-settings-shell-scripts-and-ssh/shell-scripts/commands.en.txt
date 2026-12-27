@@ -30,11 +30,11 @@ nano back.sh
 
 # Content:
 #!/bin/bash
-USUARIO="$(whoami)"
-FECHA="$(date +'%Y-%m-%d_%H-%M')"
+USERNAME="$(whoami)"
+DATE="$(date +'%Y-%m-%d_%H-%M')"
 
-tar -czvf "/home/$USUARIO/bak_${FECHA}.tar.gz" "/home/$USUARIO"
-echo "Backup OK: /home/$USUARIO/bak_${FECHA}.tar.gz"
+tar -czvf "/home/$USERNAME/bak_${DATE}.tar.gz" "/home/$USERNAME"
+echo "Backup OK: /home/$USERNAME/bak_${DATE}.tar.gz"
 
 # Save and exit: CTRL+O, ENTER, CTRL+X
 
@@ -52,13 +52,13 @@ nano ifconfig1.sh
 
 # Content:
 #!/bin/bash
-USUARIO="$(whoami)"
-RUTA="/home/$USUARIO/Desktop"
-mkdir -p "$RUTA"
+USERNAME="$(whoami)"
+REPORT_DIR="/home/$USERNAME/Desktop"
+mkdir -p "$REPORT_DIR"
 
-read -p "Ingrese nombre de archivo: " NOMBRE
-ifconfig > "$RUTA/${NOMBRE}.txt"
-echo "Guardado en: $RUTA/${NOMBRE}.txt"
+read -p "Enter the filename: " FILENAME
+ifconfig > "$REPORT_DIR/${FILENAME}.txt"
+echo "Saved to: $REPORT_DIR/${FILENAME}.txt"
 
 # Save and exit: CTRL+O, ENTER, CTRL+X
 
@@ -69,4 +69,4 @@ chmod +x ifconfig1.sh
 # Verify created file:
 cd ~/Desktop
 ls -lh
-cat NOMBRE_QUE_PUSISTE.txt
+cat YOUR_FILENAME.txt

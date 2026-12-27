@@ -1,5 +1,5 @@
 # ===============================================
-# LAB: CREATE VM IN DIGITALOCEAN WITH TERRAFORM
+# ALTERNATIVE INSTALLATION USING THE TERRAFORM 1.9.8 ZIP
 # ===============================================
 
 # 1. Install dependencies and Terraform on the VM Server
@@ -33,7 +33,7 @@ provider "digitalocean" {
 }
 
 variable "do_token" {
-  description = "Token de API de DigitalOcean"
+  description = "DigitalOcean API token"
   type        = string
 }
 
@@ -43,7 +43,7 @@ resource "digitalocean_ssh_key" "maria_key" {
   public_key = "<PUBLIC_SSH_KEY>"
 }
 
-#CHANGE SSH KEY
+# Replace the placeholder with the contents of your SSH public key.
 
 # Create the Droplet and use that key
 resource "digitalocean_droplet" "os3vm" {
@@ -61,4 +61,4 @@ terraform plan           # Show what it will create
 terraform apply -auto-approve  # Create the VM automatically
 
 # 5. Connect to the machine to validate
-ssh root@<IP_PUBLICA_VM>
+ssh root@<VM_PUBLIC_IP>

@@ -1,4 +1,4 @@
-Practica 2 - Configuración de parametros de red.
+Configuración de parámetros de red
 
 clear
 ip a
@@ -51,7 +51,7 @@ ip a
 
 
 
-Practica 3 - Gestion de usuarios
+Gestion de usuarios
 
 sudo su
 usermod -aG sudo michael
@@ -66,7 +66,7 @@ deluser --remove-home Michael
 
 
 
-Practica 4 - Gestion de Permisos de archivos
+Gestion de Permisos de archivos
 
 mkdir ~/materia
 vi ~/materia/estudiante.txt

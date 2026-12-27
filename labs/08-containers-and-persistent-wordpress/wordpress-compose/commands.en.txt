@@ -1,5 +1,5 @@
 # ===============================================
-# PRACTICE 3: DEPLOYING WORDPRESS WITH DOCKER COMPOSE
+# DEPLOYING WORDPRESS WITH DOCKER COMPOSE
 # ===============================================
 
 # 1. Update repo and install Docker Compose
@@ -64,7 +64,7 @@ sudo docker ps
 
 
 
-# PRACTICE 3.5: DEPLOYING PORTAINER WITH DOCKER COMPOSE
+# DEPLOYING PORTAINER WITH DOCKER COMPOSE
 # ======================================================
 
 # 1. Update repo and install Docker Compose
@@ -110,7 +110,7 @@ sudo docker ps
 
 
 
-# LAB 3.9: DEPLOYMENT OF CUPS WITH DOCKER COMPOSE
+# DEPLOYMENT OF CUPS WITH DOCKER COMPOSE
 # ===============================================
 
 # 1. Update repo and install Docker Compose

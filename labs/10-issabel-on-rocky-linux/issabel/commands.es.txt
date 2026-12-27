@@ -7,7 +7,7 @@ crear extensiones SIP y registrar un softphone. Sustituye los valores de ejemplo
 
 0) DATOS QUE VAS A USAR
 -----------------------
-- IP pública del servidor (Droplet): TU_IP_PUBLICA
+- IP pública del servidor (Droplet): IP_DEL_SERVIDOR
 - Usuario SSH inicial: root (o un usuario con sudo)
 - Extensiones a crear: 2221 y 2220
 - Secret (password de ambas extensiones): <SIP_SECRET>
@@ -18,7 +18,7 @@ crear extensiones SIP y registrar un softphone. Sustituye los valores de ejemplo
 1) CONEXIÓN SSH Y PREPARACIÓN DEL SISTEMA
 -----------------------------------------
 # Conéctate por SSH
-ssh root@TU_IP_PUBLICA
+ssh root@IP_DEL_SERVIDOR
 
 # Actualiza paquetes
 yum update -y
@@ -26,7 +26,7 @@ yum update -y
 # Instala utilidades básicas
 yum install -y wget curl
 
-# (Opcional) Si usas firewalld y no está instalado/activo
+# (Opcional) Si usas firewalld y no está instalado o activo
 # yum install -y firewalld
 # systemctl enable --now firewalld
 
@@ -34,6 +34,7 @@ yum install -y wget curl
 2) DESCARGAR Y EJECUTAR NETINSTALL DE ISSABEL 5
 -----------------------------------------------
 # Descarga el script de netinstall
+# La referencia histórica usa HTTP. Confirma la fuente y la integridad antes de ejecutar cualquier instalador.
 wget http://repo.issabel.org/issabel5-netinstall.sh
 
 # Dale permisos y ejecútalo
@@ -50,7 +51,7 @@ Al finalizar, el instalador puede reiniciar o pedirte reiniciar el servidor.
 3) DETENER FAIL2BAN (PARA EVITAR BANEOS DURANTE PRUEBAS)
 --------------------------------------------------------
 # Vuelve a entrar por SSH si se reinició
-ssh root@TU_IP_PUBLICA
+ssh root@IP_DEL_SERVIDOR
 
 # Detén Fail2ban
 systemctl stop fail2ban
@@ -82,9 +83,9 @@ firewall-cmd --reload
 5) ACCESO A LA GUI WEB DE ISSABEL
 ---------------------------------
 Desde el navegador en tu PC/Host, abre:
-http://TU_IP_PUBLICA
+http://IP_DEL_SERVIDOR
 o
-https://TU_IP_PUBLICA
+https://IP_DEL_SERVIDOR
 
 Inicia sesión con el usuario/contraseña que definiste en el instalador.
 
@@ -116,7 +117,7 @@ En la app del softphone:
 - Protocolo: SIP
 - Usuario: 2221
 - Contraseña: <SIP_SECRET>
-- Servidor/Domain/Host: TU_IP_PUBLICA
+- Servidor/Domain/Host: IP_DEL_SERVIDOR
 - Puerto: 5060 (UDP)
 
 Guarda y registra. Deberías ver el registro en “verde”.

@@ -1,5 +1,5 @@
 # ===============================================
-# PRÁCTICA 3: DESPLIEGUE DE WORDPRESS CON DOCKER COMPOSE
+# DESPLIEGUE DE WORDPRESS CON DOCKER COMPOSE
 # ===============================================
 
 # 1. Actualizar repos e instalar Docker Compose
@@ -64,7 +64,7 @@ sudo docker ps
 
 
 
-# PRÁCTICA 3.5: DESPLIEGUE DE PORTAINER CON DOCKER COMPOSE
+# DESPLIEGUE DE PORTAINER CON DOCKER COMPOSE
 # ======================================================
 
 # 1. Actualizar repos e instalar Docker Compose
@@ -110,7 +110,7 @@ sudo docker ps
 
 
 
-# PRÁCTICA 3.9: DESPLIEGUE DE CUPS CON DOCKER COMPOSE
+# DESPLIEGUE DE CUPS CON DOCKER COMPOSE
 # ===============================================
 
 # 1. Actualizar repos e instalar Docker Compose
