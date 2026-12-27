@@ -2,19 +2,19 @@
 
 # Bash backups and network reports
 
-**Script permissions**
+#### 1. Script permissions
 
 The shell rejects `LS`, while `ls` works. `./back.sh` returns `Permission denied` before `chmod +x back.sh` changes the executable bit.
 
 ![Script permissions](images/script-permissions.png)
 
-**The archive listing fails**
+#### 2. The archive listing fails
 
 The backup script reports a file, but `tar -tzvf bak_11-06-2025:19:09.tar.gz` fails with `Cannot connect` and status 128. The colon in the name coincides with the point where tar splits the string. This attempt does not verify the archive.
 
 ![The archive listing fails](images/the-archive-listing-fails.png)
 
-**A network report on the desktop**
+#### 3. A network report on the desktop
 
 The second script also starts with a permissions error. After `chmod +x ifconfig1.sh`, `./ifconfig1.sh` accepts the name `AdrianSo3` and reports a text file on the desktop.
 

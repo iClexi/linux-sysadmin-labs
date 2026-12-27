@@ -2,19 +2,19 @@
 
 # Printing to PDF from Windows with CUPS
 
-**Virtual printer connection**
+#### 1. Virtual printer connection
 
 The `PDFlol` queue points to `cups-pdf:/`, a virtual PDF printer on Ubuntu.
 
 ![Virtual printer connection](images/virtual-printer-connection.png)
 
-**Two queues ready to print**
+#### 2. Two queues ready to print
 
 CUPS lists two queues, `PDF` and `PDFlol`, both in the `Idle` state.
 
 ![Two queues ready to print](images/two-queues-ready-to-print.png)
 
-**PDF output on the server**
+#### 3. PDF output on the server
 
 `ls -l /var/spool/cups-pdf/ANONYMOUS` shows `Microsoft_Word_-_HOLA.docx.pdf`, the output from the Windows print job.
 

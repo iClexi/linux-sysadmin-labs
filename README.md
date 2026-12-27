@@ -2,7 +2,7 @@
 
 # Linux Sysadmin Labs
 
-I built these environments on Ubuntu Server and Rocky Linux. The work ranges from fixing a Netplan configuration in a new VM to running web services, managing shared storage and automating Linux and Windows hosts.
+I used Ubuntu Server and Rocky Linux to run web services, share storage and automate administration across Linux and Windows. The guides follow the configurations I recorded, including errors and the results of each check.
 
 - [Ubuntu command reference](#ubuntu-terminal)
 - [Ubuntu Server, networking and local accounts](#interfaces-users-and-file-permissions)
@@ -30,31 +30,229 @@ On an Ubuntu host, `uname -a` identifies the running kernel. `free -h` and `df -
 
 ### Ubuntu Server in VirtualBox
 
-**Ubuntu installer boot menu**
+#### 1. Ubuntu Server installation media
 
-GRUB offers `Try or Install Ubuntu Server`.
+Start with the [Ubuntu Server download](https://ubuntu.com/download/server). This VM uses the AMD64 live server ISO for Ubuntu 24.04.2 LTS.
+
+![Ubuntu Server installation media](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/ubuntu-server-installation-media.png)
+
+#### 2. Create the virtual machine
+
+In VirtualBox, select `New` and name the VM. The name in this example is `Ubuntu Server Adrian Lab 1`. VirtualBox identifies Linux and Ubuntu (64-bit).
+
+![Create the virtual machine](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/create-the-virtual-machine.png)
+
+#### 3. Choose the storage folder and ISO
+
+Set the VM folder on the drive where the virtual disk will live. Open the ISO selector and choose `ubuntu-24.04.2-live-server-amd64.iso`.
+
+![Choose the storage folder and ISO](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/choose-the-storage-folder-and-iso.png)
+
+#### 4. Check the unattended setup warning
+
+The unattended setup flags the proposed hostname. The manual installation below sets a separate hostname inside Ubuntu.
+
+![Check the unattended setup warning](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/check-the-unattended-setup-warning.png)
+
+#### 5. Use the interactive installer
+
+Select `Skip Unattended Installation`. The wizard now leaves the keyboard, storage and account choices to the Ubuntu installer.
+
+![Use the interactive installer](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/use-the-interactive-installer.png)
+
+#### 6. Allocate memory and processors
+
+Under `Hardware`, assign 2048 MB of memory and two virtual CPUs. EFI stays unchecked in this VM.
+
+![Allocate memory and processors](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/allocate-memory-and-processors.png)
+
+#### 7. Create a VDI disk
+
+Select `Create a Virtual Hard Disk Now`. Use a 25 GB VDI and leave full pre-allocation off. Finish the wizard to create the VM.
+
+![Create a VDI disk](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/create-a-vdi-disk.png)
+
+#### 8. Locate the NAT adapter
+
+With the VM powered off, open `Settings`, then `Network`. Adapter 1 starts in NAT mode.
+
+![Locate the NAT adapter](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/locate-the-nat-adapter.png)
+
+#### 9. Bridge the VM to the host network
+
+Switch to `Bridged Adapter` and choose the host’s active interface. This setup uses an Intel I211 Gigabit adapter and keeps promiscuous mode at `Deny`.
+
+![Bridge the VM to the host network](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/bridge-the-vm-to-the-host-network.png)
+
+#### 10. Review the VM before booting
+
+The summary shows two processors, the ISO in the optical drive, the VDI on SATA and the bridged adapter. Start this VM.
+
+![Review the VM before booting](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/review-the-vm-before-booting.png)
+
+#### 11. Ubuntu installer boot menu
+
+At the GRUB menu, select `Try or Install Ubuntu Server` and press Enter to boot from the ISO.
 
 ![Ubuntu installer boot menu](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/ubuntu-installer-boot-menu.png)
 
-**Installation on the virtual disk**
+#### 12. Detect the virtual disk and interface
 
-The installer reports `Installation complete!` after writing the system to disk.
+The kernel identifies the virtual drive as `sda` and renames the network interface from `eth0` to `enp0s3`. Both names reappear during setup.
+
+![Detect the virtual disk and interface](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/detect-the-virtual-disk-and-interface.png)
+
+#### 13. A kernel trace during startup
+
+The boot messages pause and a kernel trace appears. The lines on screen do not establish the cause.
+
+![A kernel trace during startup](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/a-kernel-trace-during-startup.png)
+
+#### 14. Keep the VM running
+
+The VirtualBox close dialog opens during the pause. Selecting `Cancel` keeps the guest running so the boot can continue.
+
+![Keep the VM running](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/keep-the-vm-running.png)
+
+#### 15. Resume initialization
+
+Startup resumes. The log reaches filesystem setup, locales and hostname configuration before the installer appears.
+
+![Resume initialization](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/resume-initialization.png)
+
+#### 16. Select the installer language
+
+Use the arrow keys and press Enter. The recording uses `English`, which determines the labels in the following screens.
+
+![Select the installer language](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/select-the-installer-language.png)
+
+#### 17. Set the keyboard layout
+
+The layout and variant are both `English (US)`. Choose the layout that matches the keyboard before entering the account password.
+
+![Set the keyboard layout](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/set-the-keyboard-layout.png)
+
+#### 18. Select the server installation
+
+Keep the standard `Ubuntu Server` option selected. The minimized installation and third-party driver search are both unchecked.
+
+![Select the server installation](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/select-the-server-installation.png)
+
+#### 19. Confirm the DHCP lease
+
+Wait for `enp0s3` to receive a lease. The installer obtains `10.0.0.154/24` before moving on to the proxy screen.
+
+![Confirm the DHCP lease](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/confirm-the-dhcp-lease.png)
+
+#### 20. Leave the proxy field empty
+
+This network uses direct access to the repositories. Leave the proxy address blank and continue.
+
+![Leave the proxy field empty](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/leave-the-proxy-field-empty.png)
+
+#### 21. Test the Ubuntu mirror
+
+The mirror test for `http://do.archive.ubuntu.com/ubuntu/` passes. The installer retrieves the Noble release, updates and backports indexes.
+
+![Test the Ubuntu mirror](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/test-the-ubuntu-mirror.png)
+
+#### 22. Select guided storage with LVM
+
+Choose the entire 25 GB VirtualBox disk and keep LVM enabled. This VM leaves LUKS encryption unchecked.
+
+![Select guided storage with LVM](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/select-guided-storage-with-lvm.png)
+
+#### 23. Review the partition layout
+
+The proposed layout gives `/boot` 2 GB and assigns about 11.5 GB to the root logical volume. The volume group still has about 11.5 GB free.
+
+![Review the partition layout](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/review-the-partition-layout.png)
+
+#### 24. Confirm the selected disk
+
+Verify that the target is the new, empty virtual disk. `Continue` commits the partition changes and formats the selected volumes.
+
+![Confirm the selected disk](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/confirm-the-selected-disk.png)
+
+#### 25. Create the local account
+
+Set a display name, a server name, a username and a password. The login name is the value under `Pick a username`.
+
+![Create the local account](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/create-the-local-account.png)
+
+#### 26. Defer Ubuntu Pro
+
+Choose `Skip for now` to continue with the standard installation.
+
+![Defer Ubuntu Pro](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/defer-ubuntu-pro.png)
+
+#### 27. Review SSH access
+
+`Install OpenSSH server` remains unchecked at this stage. The first sign-in takes place on the VirtualBox console.
+
+![Review SSH access](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/review-ssh-access.png)
+
+#### 28. Review optional server packages
+
+The featured snap list includes MicroK8s, Nextcloud and Docker. Continue with the boxes unselected to keep the base system unchanged.
+
+![Review optional server packages](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/review-optional-server-packages.png)
+
+#### 29. Write the disk layout
+
+The installation log shows Curtin creating the virtual disk partitions and the LVM volume group.
+
+![Write the disk layout](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/write-the-disk-layout.png)
+
+#### 30. Install the system packages
+
+The detailed log moves on to unpacking firmware, kernel modules and the Linux kernel image.
+
+![Install the system packages](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/install-the-system-packages.png)
+
+#### 31. A watchdog warning during installation
+
+The system prints `soft lockup - CPU#1 stuck for 25s!`. The next screen reports that installation completed.
+
+![A watchdog warning during installation](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/a-watchdog-warning-during-installation.png)
+
+#### 32. Installation on the virtual disk
+
+The installer reports `Installation complete!`. Return to the installer menu and reboot the VM.
 
 ![Installation on the virtual disk](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/installation-on-the-virtual-disk.png)
 
-**The CD-ROM unmount warning**
+#### 33. The CD-ROM unmount warning
 
-The message `Failed unmounting cdrom.mount - /cdrom` appears during the restart. The VM then boots from disk and accepts a login.
+At the message `Failed unmounting cdrom.mount - /cdrom`, check that the ISO is detached before pressing Enter. The VM subsequently boots from the virtual disk.
 
 ![The CD-ROM unmount warning](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/the-cd-rom-unmount-warning.png)
 
-**First login on Ubuntu 24.04.2 LTS**
+#### 34. Inspect the shutdown messages
+
+The shutdown log also reports busy loop devices. The VM restarts without a second installation.
+
+![Inspect the shutdown messages](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/inspect-the-shutdown-messages.png)
+
+#### 35. Wait for cloud-init
+
+The console reaches `tty1`. Messages from `cloud-init` appear while Ubuntu finishes setting up the locale.
+
+![Wait for cloud-init](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/wait-for-cloud-init.png)
+
+#### 36. Sign in from the virtual console
+
+Enter the username from the profile screen and the password. The password prompt does not echo the characters.
+
+![Sign in from the virtual console](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/sign-in-from-the-virtual-console.png)
+
+#### 37. First login on Ubuntu 24.04.2 LTS
 
 The session banner identifies Ubuntu 24.04.2 LTS and the running kernel.
 
 ![First login on Ubuntu 24.04.2 LTS](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/first-login-on-ubuntu-24-04-2-lts.png)
 
-**Dynamic address on enp0s3**
+#### 38. Dynamic address on enp0s3
 
 `ip a` shows `enp0s3` up with the dynamic address `10.0.0.154/24`. Netplan later replaces this DHCP lease with a static address.
 
@@ -64,31 +262,31 @@ The session banner identifies Ubuntu 24.04.2 LTS and the running kernel.
 
 ### Static addressing with Netplan
 
-**YAML indentation error**
+#### 1. YAML indentation error
 
 `netplan apply` stops at `50-cloud-init.yaml:5:12` with `expected mapping (check indentation)`. The warnings about file permissions and `gateway4` are separate from this parsing error.
 
 ![YAML indentation error](labs/01-interfaces-users-and-file-permissions/netplan/images/yaml-indentation-error.png)
 
-**A misspelled DNS key**
+#### 2. A misspelled DNS key
 
 After fixing the indentation, a second attempt reports `unknown key 'namerservers'` on line 7.
 
 ![A misspelled DNS key](labs/01-interfaces-users-and-file-permissions/netplan/images/a-misspelled-dns-key.png)
 
-**Corrected nameserver list**
+#### 3. Corrected nameserver list
 
 The corrected key is `nameservers`. Its `addresses` list now contains `8.8.8.8` and `8.8.4.4`.
 
 ![Corrected nameserver list](labs/01-interfaces-users-and-file-permissions/netplan/images/corrected-nameserver-list.png)
 
-**Static IP and gateway**
+#### 4. Static IP and gateway
 
 A separate file, `01-netcfg.yaml`, sets `dhcp4: false` and assigns `192.168.1.100/24` with gateway `192.168.1.1`.
 
 ![Static IP and gateway](labs/01-interfaces-users-and-file-permissions/netplan/images/static-ip-and-gateway.png)
 
-**Address confirmed on enp0s3**
+#### 5. Address confirmed on enp0s3
 
 `ip a` shows the static address on `enp0s3`. The `gateway4` deprecation warning is still visible. The address alone does not confirm DNS or Internet access.
 
@@ -98,19 +296,19 @@ A separate file, `01-netcfg.yaml`, sets `dhcp4: false` and assigns `192.168.1.10
 
 ### Local users and group membership
 
-**Two accounts with different groups**
+#### 1. Two accounts with different groups
 
 After canceling an unfinished command, `usermod -aG sudo michael` and `id michael` show the new group membership. The next commands are `groupadd guest` and `adduser --ingroup guest adrian`.
 
 ![Two accounts with different groups](labs/01-interfaces-users-and-file-permissions/local-accounts/images/two-accounts-with-different-groups.png)
 
-**A transposed username and an invalid option**
+#### 2. A transposed username and an invalid option
 
 `id adrian` shows `guest` as the primary group. The first cleanup attempt spells the account `adrina`. The corrected name works. Then `--remove-hombre` produces `Unknown option`.
 
 ![A transposed username and an invalid option](labs/01-interfaces-users-and-file-permissions/local-accounts/images/a-transposed-username-and-an-invalid-option.png)
 
-**Removing the temporary account**
+#### 3. Removing the temporary account
 
 The last command is `deluser --remove-home michael`. The terminal confirms removal of the test account, its files and its crontab.
 
@@ -120,19 +318,19 @@ The last command is `deluser --remove-home michael`. The terminal confirms remov
 
 ### File permissions and home directories
 
-**Owner and group permission bits**
+#### 1. Owner and group permission bits
 
 The session changes `~/materia/estudiante.txt` first with `chmod 700` and then with `chmod 070`. The first mode grants all permissions to the owner, the second to the group.
 
 ![Owner and group permission bits](labs/01-interfaces-users-and-file-permissions/file-permissions/images/owner-and-group-permission-bits.png)
 
-**A missing tilde in the copy destination**
+#### 2. A missing tilde in the copy destination
 
 Copying to `/materia2/` returns `Not a directory`. The repeat uses `cp ~/materia/estudiante.txt ~/materia2/`. The leading tilde changes the destination.
 
 ![A missing tilde in the copy destination](labs/01-interfaces-users-and-file-permissions/file-permissions/images/a-missing-tilde-in-the-copy-destination.png)
 
-**The resolved home directory**
+#### 3. The resolved home directory
 
 `ls -ld ~materia2` fails. With the slash restored, `ls -ld ~/materia2` resolves to `/root/materia2`. The final listing verifies the directory itself, not its contents.
 
@@ -146,25 +344,25 @@ Copying to `/materia2/` returns `Not a directory`. The repeat uses `cp ~/materia
 
 ### APT repositories and package upgrades
 
-**Noble repository returns HTTP 404**
+#### 1. Noble repository returns HTTP 404
 
 `apt update` reaches the Ubuntu mirrors, but the Bashtop PPA returns `404 Not Found` for Noble. The failure is tied to one source.
 
 ![Noble repository returns HTTP 404](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/noble-repository-returns-http-404.png)
 
-**Package search after removal**
+#### 2. Package search after removal
 
 `apt-cache search bashtop` still lists the package even though invoking `bashtop` now gives `command not found`. A search result is not proof of installation.
 
 ![Package search after removal](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/package-search-after-removal.png)
 
-**Removal of the Bashtop PPA**
+#### 3. Removal of the Bashtop PPA
 
 The recording shows `add-apt-repository --remove ppa:bashtop-monitor/bashtop -y`. APT identifies the Noble source and removes its entry.
 
 ![Removal of the Bashtop PPA](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/removal-of-the-bashtop-ppa.png)
 
-**Eight updates deferred by phasing**
+#### 4. Eight updates deferred by phasing
 
 `apt list --upgradable` lists eight packages. `apt upgrade` then says they were deferred due to phasing. This is a separate result from the PPA error.
 
@@ -174,19 +372,19 @@ The recording shows `add-apt-repository --remove ppa:bashtop-monitor/bashtop -y`
 
 ### Scheduled jobs with cron and at
 
-**Daily maintenance at 23:00**
+#### 1. Daily maintenance at 23:00
 
 The crontab entry `0 23 * * * apt update && apt upgrade -y` schedules the update for 23:00 every day. The second command depends on the first succeeding.
 
 ![Daily maintenance at 23:00](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/daily-maintenance-at-23-00.png)
 
-**Crontab saved and at installed**
+#### 2. Crontab saved and at installed
 
 The terminal confirms that the new crontab was installed. `apt install at -y` reports that the latest available version of `at` was already present.
 
 ![Crontab saved and at installed](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/crontab-saved-and-at-installed.png)
 
-**One-time job and execution time**
+#### 3. One-time job and execution time
 
 `at now + 1 minute` accepts job 3 and warns that it will use `/bin/sh`. The recording then compares `date` with the scheduled time and runs `ls /tmp`. The cleanup in this VM removes temporary files. Do not replay it on a shared machine.
 
@@ -196,19 +394,19 @@ The terminal confirms that the new crontab was installed. `apt install at -y` re
 
 ### Partitioning and mounting an ext4 volume
 
-**Partition table and ext4 filesystem**
+#### 1. Partition table and ext4 filesystem
 
 The VM reports a new 20 GiB partition. After `fdisk` writes the table, `mkfs.ext4 /dev/sdb1` creates a fresh filesystem. Formatting replaces the contents of the selected partition.
 
 ![Partition table and ext4 filesystem](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/partition-table-and-ext4-filesystem.png)
 
-**A file written to the mounted volume**
+#### 2. A file written to the mounted volume
 
 `mount /dev/sdb1 ~/DiscoAdrian` attaches the disk. After `touch AdrianAlcantara.txt`, the listing shows the new file next to `lost+found`.
 
 ![A file written to the mounted volume](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/a-file-written-to-the-mounted-volume.png)
 
-**The correct unmount command**
+#### 3. The correct unmount command
 
 The history preserves a useful typo. `unmount` failed and `umount ~/DiscoAdrian` was used instead. The last two checks were `mount /dev/sdb1 /mnt` and `ls /mnt`.
 
@@ -222,25 +420,25 @@ The history preserves a useful typo. `unmount` failed and `umount ~/DiscoAdrian`
 
 ### GRUB boot menu and timeout
 
-**Initial boot settings**
+#### 1. Initial boot settings
 
 The starting file `/etc/default/grub` shows `GRUB_DEFAULT=0`, `GRUB_TIMEOUT_STYLE=hidden` and `GRUB_TIMEOUT=0`.
 
 ![Initial boot settings](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/initial-boot-settings.png)
 
-**Kernel detection and the os-prober warning**
+#### 2. Kernel detection and the os-prober warning
 
 `update-grub` locates the kernel and initrd. It warns that `os-prober` will not search for other operating systems. Configuration generation still reaches `done`.
 
 ![Kernel detection and the os-prober warning](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/kernel-detection-and-the-os-prober-warning.png)
 
-**A twenty-second timeout**
+#### 3. A twenty-second timeout
 
 The file now shows a timeout of 20 seconds. The timeout value and the menu visibility setting are different fields.
 
 ![A twenty-second timeout](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/a-twenty-second-timeout.png)
 
-**Boot menu after restart**
+#### 4. Boot menu after restart
 
 The GRUB menu on the next boot lists the standard kernel entry and the recovery entry for comparison.
 
@@ -250,19 +448,19 @@ The GRUB menu on the next boot lists the standard kernel entry and the recovery 
 
 ### Bash backups and network reports
 
-**Script permissions**
+#### 1. Script permissions
 
 The shell rejects `LS`, while `ls` works. `./back.sh` returns `Permission denied` before `chmod +x back.sh` changes the executable bit.
 
 ![Script permissions](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/images/script-permissions.png)
 
-**The archive listing fails**
+#### 2. The archive listing fails
 
 The backup script reports a file, but `tar -tzvf bak_11-06-2025:19:09.tar.gz` fails with `Cannot connect` and status 128. The colon in the name coincides with the point where tar splits the string. This attempt does not verify the archive.
 
 ![The archive listing fails](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/images/the-archive-listing-fails.png)
 
-**A network report on the desktop**
+#### 3. A network report on the desktop
 
 The second script also starts with a permissions error. After `chmod +x ifconfig1.sh`, `./ifconfig1.sh` accepts the name `AdrianSo3` and reports a text file on the desktop.
 
@@ -272,25 +470,25 @@ The second script also starts with a permissions error. After `chmod +x ifconfig
 
 ### Remote administration with OpenSSH
 
-**OpenSSH listening on port 22**
+#### 1. OpenSSH listening on port 22
 
 `systemctl enable ssh`, `systemctl start ssh` and `systemctl status ssh` show the difference between enabling a service and starting it. The status reports `active (running)` and port 22.
 
 ![OpenSSH listening on port 22](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/openssh-listening-on-port-22.png)
 
-**The hidden .ssh directory**
+#### 2. The hidden .ssh directory
 
 `chmod` cannot find `~/ssh/authorized_keys`. The missing dot matters. The next attempt targets `~/.ssh/authorized_keys` and sets modes 700 for the directory and 600 for the file.
 
 ![The hidden .ssh directory](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/the-hidden-ssh-directory.png)
 
-**Identity file in PowerShell**
+#### 3. Identity file in PowerShell
 
 The Windows client selects the lab identity explicitly with `ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" michael20250845@10.0.0.154`.
 
 ![Identity file in PowerShell](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/identity-file-in-powershell.png)
 
-**Firewall rule and administrator privileges**
+#### 4. Firewall rule and administrator privileges
 
 In the remote session, `ufw allow ssh` first reports `You need to be root to run this script`. After `sudo su`, the same command returns `Rules updated` for IPv4 and IPv6.
 
@@ -304,31 +502,31 @@ In the remote session, `ufw allow ssh` first reports `You need to be root to run
 
 ### Apache and NGINX on the same server
 
-**Apache virtual host**
+#### 1. Apache virtual host
 
 `a2ensite michaelrobles.conf` enables the Apache virtual host. The change takes effect after `systemctl reload apache2`.
 
 ![Apache virtual host](labs/04-web-mail-and-print-services/apache-nginx/images/apache-virtual-host.png)
 
-**Missing semicolon in the NGINX server block**
+#### 2. Missing semicolon in the NGINX server block
 
 `nginx -t` points to line 9 in `/etc/nginx/sites-enabled/misitio`. The `root` directive is missing its final semicolon.
 
 ![Missing semicolon in the NGINX server block](labs/04-web-mail-and-print-services/apache-nginx/images/missing-semicolon-in-the-nginx-server-block.png)
 
-**Port 80 already in use**
+#### 3. Port 80 already in use
 
 The syntax check now passes. A reload still fails because NGINX is inactive. `systemctl status nginx` identifies the next problem with `bind() to 0.0.0.0:80 failed (98: Address already in use)`.
 
 ![Port 80 already in use](labs/04-web-mail-and-print-services/apache-nginx/images/port-80-already-in-use.png)
 
-**HTTP response in the Windows terminal**
+#### 4. HTTP response in the Windows terminal
 
 Windows does not recognize `telnet`. From the same terminal, `curl http://10.0.0.200:8080` returns the HTML from the NGINX site.
 
 ![HTTP response in the Windows terminal](labs/04-web-mail-and-print-services/apache-nginx/images/http-response-in-the-windows-terminal.png)
 
-**The NGINX site in the browser**
+#### 5. The NGINX site in the browser
 
 The browser renders the page served on port 8080.
 
@@ -338,25 +536,25 @@ The browser renders the page served on port 8080.
 
 ### Outgoing mail with Postfix and Gmail
 
-**SASL password table error**
+#### 1. SASL password table error
 
 Postfix stops because it cannot find the SASL password table. The log names the parameter it expects, `smtp_sasl_password_maps`.
 
 ![SASL password table error](labs/04-web-mail-and-print-services/postfix/images/sasl-password-table-error.png)
 
-**An extra letter in the parameter name**
+#### 2. An extra letter in the parameter name
 
 In `main.cf`, `smtp_sasl_passwords_maps` has an extra `s` after `password`. Postfix ignores that setting.
 
 ![An extra letter in the parameter name](labs/04-web-mail-and-print-services/postfix/images/an-extra-letter-in-the-parameter-name.png)
 
-**Corrected Postfix map**
+#### 3. Corrected Postfix map
 
 The corrected setting is `smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd`.
 
 ![Corrected Postfix map](labs/04-web-mail-and-print-services/postfix/images/corrected-postfix-map.png)
 
-**Relay acceptance**
+#### 4. Relay acceptance
 
 The relay accepts the message. Postfix records `dsn=2.0.0`, `status=sent` and an SMTP `250` response.
 
@@ -366,19 +564,19 @@ The relay accepts the message. Postfix records `dsn=2.0.0`, `status=sent` and an
 
 ### Printing to PDF from Windows with CUPS
 
-**Virtual printer connection**
+#### 1. Virtual printer connection
 
 The `PDFlol` queue points to `cups-pdf:/`, a virtual PDF printer on Ubuntu.
 
 ![Virtual printer connection](labs/04-web-mail-and-print-services/cups/images/virtual-printer-connection.png)
 
-**Two queues ready to print**
+#### 2. Two queues ready to print
 
 CUPS lists two queues, `PDF` and `PDFlol`, both in the `Idle` state.
 
 ![Two queues ready to print](labs/04-web-mail-and-print-services/cups/images/two-queues-ready-to-print.png)
 
-**PDF output on the server**
+#### 3. PDF output on the server
 
 `ls -l /var/spool/cups-pdf/ANONYMOUS` shows `Microsoft_Word_-_HOLA.docx.pdf`, the output from the Windows print job.
 
@@ -392,25 +590,25 @@ CUPS lists two queues, `PDF` and `PDFlol`, both in the `Idle` state.
 
 ### Directory replication with rsync
 
-**A set of 100 files**
+#### 1. A set of 100 files
 
 Inside `sync_folder`, `touch file{001..100}.txt` creates 100 files with consistent three-digit names.
 
 ![A set of 100 files](labs/05-file-replication-and-http-failover/rsync/images/a-set-of-100-files.png)
 
-**The rsync source and destination**
+#### 2. The rsync source and destination
 
 In `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` mirrors the contents of the source directory to `holi@10.0.0.201:/home/holi/sync_folder`. Files missing from the source are also removed at the destination.
 
 ![The rsync source and destination](labs/05-file-replication-and-http-failover/rsync/images/the-rsync-source-and-destination.png)
 
-**One synchronization per minute**
+#### 3. One synchronization per minute
 
 The entry `* * * * * /home/michael20250845/sync.sh` runs the script every minute.
 
 ![One synchronization per minute](labs/05-file-replication-and-http-failover/rsync/images/one-synchronization-per-minute.png)
 
-**New file on the replica**
+#### 4. New file on the replica
 
 A second `ls` on the destination shows `adrianmambru.txt` alongside the numbered files. The file had just been created on the source server.
 
@@ -420,25 +618,25 @@ A second `ls` on the destination shows `adrianmambru.txt` alongside the numbered
 
 ### A two-node Heartbeat cluster
 
-**Node names and heartbeat intervals**
+#### 1. Node names and heartbeat intervals
 
 In `/etc/ha.d/ha.cf`, `keepalive 2` sets a two-second heartbeat interval. The cluster declares a node unavailable after `deadtime 15`. Both nodes use `enp0s3` and automatic failback is off.
 
 ![Node names and heartbeat intervals](labs/05-file-replication-and-http-failover/heartbeat/images/node-names-and-heartbeat-intervals.png)
 
-**Shared IP address**
+#### 2. Shared IP address
 
 The `haresources` entry assigns `IPaddr2::10.0.0.101/24/enp0s3` to the preferred node.
 
 ![Shared IP address](labs/05-file-replication-and-http-failover/heartbeat/images/shared-ip-address.png)
 
-**Replies resume after an interruption**
+#### 3. Replies resume after an interruption
 
 On Windows, `ping -t 10.0.0.101` shows a run of timeouts followed by replies from the same address. The interruption is visible from the client.
 
 ![Replies resume after an interruption](labs/05-file-replication-and-http-failover/heartbeat/images/replies-resume-after-an-interruption.png)
 
-**An unreachable destination in a second test**
+#### 4. An unreachable destination in a second test
 
 In a later test, `10.0.0.92` returns `Destination host unreachable`. That address belongs to the system reporting the error. The shared IP remains `10.0.0.101`.
 
@@ -448,25 +646,25 @@ In a later test, `10.0.0.92` returns `Destination host unreachable`. That addres
 
 ### HTTP failover with Keepalived
 
-**Apache cannot bind its listening socket**
+#### 1. Apache cannot bind its listening socket
 
 `sudo systemctl start apache2` fails. The service log contains `Address already in use` and `no listening sockets available`. The listener conflict must be resolved before HTTP can be tested.
 
 ![Apache cannot bind its listening socket](labs/05-file-replication-and-http-failover/keepalived/images/apache-cannot-bind-its-listening-socket.png)
 
-**Address on the first host**
+#### 2. Address on the first host
 
 On the first node, `ip a` lists `10.0.0.200/24` and the secondary address `10.0.0.101/24` on `enp0s3`.
 
 ![Address on the first host](labs/05-file-replication-and-http-failover/keepalived/images/address-on-the-first-host.png)
 
-**A failed startup condition**
+#### 3. A failed startup condition
 
 The journal records earlier starts skipped because `ConditionFileNotEmpty=/etc/keepalived/keepalived.conf` was not met. That message concerns the configuration file.
 
 ![A failed startup condition](labs/05-file-replication-and-http-failover/keepalived/images/a-failed-startup-condition.png)
 
-**Virtual IP on the second host**
+#### 4. Virtual IP on the second host
 
 The second node at `10.0.0.201` now lists `10.0.0.101/24`. The two interface listings document the change in address ownership. An HTTP response would be needed to measure the application’s recovery time.
 
@@ -480,19 +678,19 @@ The second node at `10.0.0.201` now lists `10.0.0.101/24`. The two interface lis
 
 ### File encryption with GnuPG
 
-**Recipient missing from the keyring**
+#### 1. Recipient missing from the keyring
 
 The initial `gpg -e -r michael20250845 secreto.txt` attempt ends with `No public key`. GnuPG cannot select a recipient from that identifier in the local keyring.
 
 ![Recipient missing from the keyring](labs/06-file-protection-and-access-controls/gnupg/images/recipient-missing-from-the-keyring.png)
 
-**The output option in GnuPG**
+#### 2. The output option in GnuPG
 
 The terminal first rejects `pgp`. Then `gpg` rejects `-0`, the digit zero. The command that specifies an output file uses a lowercase letter o, `gpg -o secretodes.txt -d secreto.txt.gpg`.
 
 ![The output option in GnuPG](labs/06-file-protection-and-access-controls/gnupg/images/the-output-option-in-gnupg.png)
 
-**The recovered test file**
+#### 3. The recovered test file
 
 `ls` shows the input, its encrypted copy and `secretodes.txt`. Running `cat secretodes.txt` displays the recovered test message.
 
@@ -502,19 +700,19 @@ The terminal first rejects `pgp`. Then `gpg` rejects `-0`, the digit zero. The c
 
 ### Linux firewall rules with iptables and UFW
 
-**Rule numbers after deletion**
+#### 1. Rule numbers after deletion
 
 `sudo iptables -L INPUT -v -n --line-numbers` displays the rule positions. After `sudo iptables -D INPUT 6`, a deletion at position 7 returns `Index of deletion too big`. The next listing shows the updated chain.
 
 ![Rule numbers after deletion](labs/06-file-protection-and-access-controls/iptables-ufw/images/rule-numbers-after-deletion.png)
 
-**UFW rules for SSH and FTP**
+#### 2. UFW rules for SSH and FTP
 
 `sudo ufw enable` activates the firewall and enables it at boot. The terminal shows `sudo ufw deny 22/tcp` updating the IPv4 and IPv6 rules, followed by `sudo ufw deny 21/tcp`.
 
 ![UFW rules for SSH and FTP](labs/06-file-protection-and-access-controls/iptables-ufw/images/ufw-rules-for-ssh-and-ftp.png)
 
-**FTP connections from Windows**
+#### 3. FTP connections from Windows
 
 The Windows client runs `ftp 10.0.0.200` several times. The first connection receives a `220` banner, the next attempt times out and the last reaches vsFTPd again.
 
@@ -524,19 +722,19 @@ The Windows client runs `ftp 10.0.0.200` several times. The first connection rec
 
 ### Network alerts with Snort
 
-**Local protocol rules**
+#### 1. Local protocol rules
 
 The local rules distinguish ICMP from TCP traffic on ports 21, 22 and 80. Each rule has its own identifier so the console output can be matched to a protocol.
 
 ![Local protocol rules](labs/06-file-protection-and-access-controls/snort/images/local-protocol-rules.png)
 
-**Live ICMP alerts**
+#### 2. Live ICMP alerts
 
 `sudo snort -A console -q -i enp0s3 -c /etc/snort/snort.conf` sends alerts to the terminal. The first ICMP entries carry rule ID `1000001`, revision 2.
 
 ![Live ICMP alerts](labs/06-file-protection-and-access-controls/snort/images/live-icmp-alerts.png)
 
-**HTTP and FTP alerts**
+#### 3. HTTP and FTP alerts
 
 The HTTP and FTP tests trigger `1000004` for port 80 and `1000002` for port 21. The messages show which traffic Snort detected.
 
@@ -546,25 +744,25 @@ The HTTP and FTP tests trigger `1000004` for port 80 and `1000002` for port 21. 
 
 ### Two-factor authentication for SSH
 
-**PAM module for SSH**
+#### 1. PAM module for SSH
 
 The PAM stack for SSH includes `pam_google_authenticator.so` above `@include common-auth`. The recorded line still has `nullok`, so behavior can differ for accounts without a configured factor.
 
 ![PAM module for SSH](labs/06-file-protection-and-access-controls/ssh-mfa/images/pam-module-for-ssh.png)
 
-**Authentication methods in sshd_config**
+#### 2. Authentication methods in sshd_config
 
 The SSH daemon configuration shows `UsePAM yes` and `AuthenticationMethods password,keyboard-interactive`.
 
 ![Authentication methods in sshd_config](labs/06-file-protection-and-access-controls/ssh-mfa/images/authentication-methods-in-sshd-config.png)
 
-**Rejected sign-in**
+#### 3. Rejected sign-in
 
 An early sign-in attempt returns `Permission denied, please try again`. The message alone does not identify which check failed.
 
 ![Rejected sign-in](labs/06-file-protection-and-access-controls/ssh-mfa/images/rejected-sign-in.png)
 
-**Repeated verification prompt**
+#### 4. Repeated verification prompt
 
 The Windows SSH client now prompts for a verification code, a password and a code again. The repeated prompt is visible here. This attempt does not show a completed session.
 
@@ -578,19 +776,91 @@ The Windows SSH client now prompts for a verification code, a password and a cod
 
 ### NFS file sharing between Linux systems
 
-An Ubuntu server exports a directory over NFS. A second Linux host mounts the share in its local directory tree.
+#### 1. Brace expansion for test filenames
+
+Escaping the braces treats `Adrian{1..100}.txt` as one literal filename. After `No such file or directory`, `touch Adrian{1..100}.txt` expands the range into 100 names.
+
+![Brace expansion for test filenames](labs/07-nfs-samba-and-directory-services/nfs/images/brace-expansion-for-test-filenames.png)
+
+#### 2. NFS export restricted to one client
+
+The server exports `/home/michael20250845/OS3` to client `10.0.0.201` with `rw,sync,no_subtree_check`.
+
+![NFS export restricted to one client](labs/07-nfs-samba-and-directory-services/nfs/images/nfs-export-restricted-to-one-client.png)
+
+#### 3. Mounting the share
+
+The client mounts the export with `sudo mount 10.0.0.200:/home/michael20250845/OS3 /home/holi/mnt/OS3`.
+
+![Mounting the share](labs/07-nfs-samba-and-directory-services/nfs/images/mounting-the-share.png)
+
+#### 4. Persistent mount entry
+
+The entry in `/etc/fstab` uses the same remote directory and mount point with filesystem type `nfs`.
+
+![Persistent mount entry](labs/07-nfs-samba-and-directory-services/nfs/images/persistent-mount-entry.png)
+
+#### 5. Ownership on the client
+
+The client lists the numbered files. The displayed owner and group are `nobody` and `nogroup`, a detail that matters when comparing identities across hosts.
+
+![Ownership on the client](labs/07-nfs-samba-and-directory-services/nfs/images/ownership-on-the-client.png)
 
 [Video](https://youtu.be/EsyWZVW4ZCY) · [Commands](labs/07-nfs-samba-and-directory-services/nfs/commands.en.txt)
 
 ### Samba file server for Windows clients
 
-Samba exposes a Linux directory to Windows clients over SMB. Access depends on the share definition and the permissions of the underlying directory.
+#### 1. Access rules for OS3
+
+The `[OS3]` share maps to `/srv/samba/OS3`. The configuration limits access to `@sambashare`, permits writes and disallows guest access.
+
+![Access rules for OS3](labs/07-nfs-samba-and-directory-services/samba/images/access-rules-for-os3.png)
+
+#### 2. Windows network error
+
+Windows reports that it cannot reach `\\10.0.0.200\OS3`. The dialog identifies the failed path without isolating the cause.
+
+![Windows network error](labs/07-nfs-samba-and-directory-services/samba/images/windows-network-error.png)
+
+#### 3. The shared folder in File Explorer
+
+File Explorer later opens the share at `10.0.0.200` and lists the test documents, including `adrian81.txt` through `adrian87.txt`.
+
+![The shared folder in File Explorer](labs/07-nfs-samba-and-directory-services/samba/images/the-shared-folder-in-file-explorer.png)
+
+#### 4. Services advertised by Samba
+
+On Ubuntu, `smbclient -L localhost -U michael20250845` lists `OS3` as a disk share alongside `print$` and `IPC$`.
+
+![Services advertised by Samba](labs/07-nfs-samba-and-directory-services/samba/images/services-advertised-by-samba.png)
 
 [Video](https://youtu.be/TQyzKhZ2USY) · [Commands](labs/07-nfs-samba-and-directory-services/samba/commands.en.txt)
 
 ### A Samba domain controller for Windows
 
-The domain controller combines Samba, DNS and Kerberos. Windows clients use DNS to locate the domain services.
+#### 1. Domain identity
+
+Samba reports the server role as `active directory domain controller`, hostname `dc`, NetBIOS domain `SO3` and DNS domain `so3.inet`.
+
+![Domain identity](labs/07-nfs-samba-and-directory-services/domain-controller/images/domain-identity.png)
+
+#### 2. Samba configuration check
+
+`testparm` loads `/etc/samba/smb.conf` successfully and returns `ROLE_ACTIVE_DIRECTORY_DC`. The same output flags legacy cryptography in the compatibility settings.
+
+![Samba configuration check](labs/07-nfs-samba-and-directory-services/domain-controller/images/samba-configuration-check.png)
+
+#### 3. Account selection in Windows
+
+The Windows domain setup dialog shows the account field and the local account type selection.
+
+![Account selection in Windows](labs/07-nfs-samba-and-directory-services/domain-controller/images/account-selection-in-windows.png)
+
+#### 4. Domain session after restart
+
+After restart, `whoami` returns a name prefixed with `so3\`. The prefix identifies the domain of the Windows session.
+
+![Domain session after restart](labs/07-nfs-samba-and-directory-services/domain-controller/images/domain-session-after-restart.png)
 
 [Video](https://youtu.be/YQltBDej7a0) · [Commands](labs/07-nfs-samba-and-directory-services/domain-controller/commands.en.txt)
 
@@ -600,19 +870,79 @@ The domain controller combines Samba, DNS and Kerberos. Windows clients use DNS 
 
 ### Docker Engine on Ubuntu
 
-This Ubuntu host runs Docker Engine. The service and a test container provide two separate checks of the installation.
+#### 1. Docker service on Ubuntu
+
+`sudo systemctl enable --now docker` starts the daemon and enables it at boot. `sudo systemctl status docker` reports `active (running)`.
+
+![Docker service on Ubuntu](labs/08-containers-and-persistent-wordpress/docker-engine/images/docker-service-on-ubuntu.png)
+
+#### 2. Client and server versions
+
+`sudo docker version` reports Docker Engine Community `28.3.2` and API `1.51` on both the client and server.
+
+![Client and server versions](labs/08-containers-and-persistent-wordpress/docker-engine/images/client-and-server-versions.png)
+
+#### 3. NGINX on host port 8888
+
+The `mi-nginx` container uses `nginx:latest` with `-p 8888:80`. The host directory `/home/website` is mounted read-only at `/usr/share/nginx/html`. `sudo docker ps` confirms the running container and port mapping.
+
+![NGINX on host port 8888](labs/08-containers-and-persistent-wordpress/docker-engine/images/nginx-on-host-port-8888.png)
 
 [Video](https://youtu.be/NU4SpaCJSgE) · [Commands](labs/08-containers-and-persistent-wordpress/docker-engine/commands.en.txt)
 
 ### Container management with Portainer
 
-Portainer connects to the local Docker environment and manages a web container through its browser interface.
+#### 1. Persistent Portainer data
+
+`sudo docker volume create portainer_data` creates the persistent volume. The Portainer container mounts it at `/data` and connects to the local Docker socket.
+
+![Persistent Portainer data](labs/08-containers-and-persistent-wordpress/portainer/images/persistent-portainer-data.png)
+
+#### 2. Local Docker connection
+
+Portainer detects the local Docker environment. The setup screen offers direct access to that host or a connection to an additional environment.
+
+![Local Docker connection](labs/08-containers-and-persistent-wordpress/portainer/images/local-docker-connection.png)
+
+#### 3. Container states in Portainer
+
+Portainer is `running`. At this point `mi-nginx` is stopped with exit code `0`. The view distinguishes the management service from the application it manages.
+
+![Container states in Portainer](labs/08-containers-and-persistent-wordpress/portainer/images/container-states-in-portainer.png)
 
 [Video](https://youtu.be/HE86PGQovWc) · [Commands](labs/08-containers-and-persistent-wordpress/portainer/commands.en.txt)
 
 ### WordPress with Docker Compose
 
-The Compose project separates WordPress from its database and uses volumes for persistent data.
+#### 1. Permission denied by the Docker API
+
+Compose cannot read the Docker API version and reports `PermissionError(13, 'Permission denied')`.
+
+![Permission denied by the Docker API](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/permission-denied-by-the-docker-api.png)
+
+#### 2. Port conflict on 8000
+
+After `sudo docker-compose up`, the database container `wp_db` is current. WordPress fails to start because `0.0.0.0:8000` is already allocated.
+
+![Port conflict on 8000](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/port-conflict-on-8000.png)
+
+#### 3. Process ID and container ID
+
+`sudo lsof -i TCP:8000` returns process ID `39202`. Docker rejects `sudo docker stop 39202` with `No such container`. Filtering `docker ps` by `publish=8000` identifies Portainer. The next command, `sudo docker stop a8fa0e30b007`, uses its container ID.
+
+![Process ID and container ID](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/process-id-and-container-id.png)
+
+#### 4. WordPress installation in the browser
+
+The web server now responds with the WordPress language selector.
+
+![WordPress installation in the browser](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/wordpress-installation-in-the-browser.png)
+
+#### 5. The WordPress dashboard
+
+The administrator dashboard loads and identifies the installed version as WordPress `6.8.2`.
+
+![The WordPress dashboard](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/the-wordpress-dashboard.png)
 
 [Video](https://youtu.be/eQ6FjgvSb0M) · [Commands](labs/08-containers-and-persistent-wordpress/wordpress-compose/commands.en.txt)
 

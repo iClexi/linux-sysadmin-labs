@@ -2,19 +2,19 @@
 
 # Permisos de archivos y directorios personales
 
-**Permisos del propietario y del grupo**
+#### 1. Permisos del propietario y del grupo
 
 En la sesión se cambia `~/materia/estudiante.txt` primero con `chmod 700` y luego con `chmod 070`. El primer modo asigna todos los permisos al propietario y el segundo al grupo.
 
 ![Permisos del propietario y del grupo](images/owner-and-group-permission-bits.png)
 
-**Falta la virgulilla en la ruta de destino**
+#### 2. Falta la virgulilla en la ruta de destino
 
 La copia a `/materia2/` devuelve `Not a directory`. Se repite con `cp ~/materia/estudiante.txt ~/materia2/`. La virgulilla inicial cambia el destino.
 
 ![Falta la virgulilla en la ruta de destino](images/a-missing-tilde-in-the-copy-destination.png)
 
-**La ruta completa del directorio personal**
+#### 3. La ruta completa del directorio personal
 
 `ls -ld ~materia2` falla. Al reponer la barra, `ls -ld ~/materia2` resuelve a `/root/materia2`. El listado final comprueba el directorio, sin mostrar su contenido.
 

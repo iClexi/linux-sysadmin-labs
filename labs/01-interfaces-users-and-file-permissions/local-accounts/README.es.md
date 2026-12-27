@@ -2,19 +2,19 @@
 
 # Usuarios locales y pertenencia a grupos
 
-**Dos cuentas con grupos distintos**
+#### 1. Dos cuentas con grupos distintos
 
 Tras cancelar un comando incompleto, `usermod -aG sudo michael` e `id michael` muestran la nueva pertenencia al grupo. Siguen `groupadd guest` y `adduser --ingroup guest adrian`.
 
 ![Dos cuentas con grupos distintos](images/two-accounts-with-different-groups.png)
 
-**Nombre mal escrito y opción no válida**
+#### 2. Nombre mal escrito y opción no válida
 
 `id adrian` muestra `guest` como grupo principal. En el primer intento de limpieza se escribe `adrina`. Al corregir el nombre, se elimina la cuenta. Después, `--remove-hombre` produce `Unknown option`.
 
 ![Nombre mal escrito y opción no válida](images/a-transposed-username-and-an-invalid-option.png)
 
-**Eliminación de la cuenta temporal**
+#### 3. Eliminación de la cuenta temporal
 
 El último comando es `deluser --remove-home michael`. La consola confirma la eliminación de la cuenta de prueba, sus archivos y su crontab.
 

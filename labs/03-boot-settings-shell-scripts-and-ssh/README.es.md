@@ -4,25 +4,25 @@
 
 ## Menú de arranque y tiempo de espera de GRUB
 
-**Configuración inicial de arranque**
+#### 1. Configuración inicial de arranque
 
 El archivo inicial `/etc/default/grub` muestra `GRUB_DEFAULT=0`, `GRUB_TIMEOUT_STYLE=hidden` y `GRUB_TIMEOUT=0`.
 
 ![Configuración inicial de arranque](grub/images/initial-boot-settings.png)
 
-**Detección del kernel y aviso de os-prober**
+#### 2. Detección del kernel y aviso de os-prober
 
 `update-grub` encuentra el kernel y el initrd. Avisa que `os-prober` no buscará otros sistemas operativos. La generación de la configuración llega a `done`.
 
 ![Detección del kernel y aviso de os-prober](grub/images/kernel-detection-and-the-os-prober-warning.png)
 
-**Espera de veinte segundos**
+#### 3. Espera de veinte segundos
 
 El archivo muestra ahora un tiempo de espera de 20 segundos. El tiempo y la visibilidad del menú son campos distintos.
 
 ![Espera de veinte segundos](grub/images/a-twenty-second-timeout.png)
 
-**Menú tras el reinicio**
+#### 4. Menú tras el reinicio
 
 El menú de GRUB en el siguiente arranque permite comparar la entrada normal del kernel con la de recuperación.
 
@@ -32,19 +32,19 @@ El menú de GRUB en el siguiente arranque permite comparar la entrada normal del
 
 ## Respaldos e informes de red con Bash
 
-**Permisos del script**
+#### 1. Permisos del script
 
 La terminal rechaza `LS`, mientras que `ls` funciona. `./back.sh` devuelve `Permission denied` antes de aplicar el permiso de ejecución con `chmod +x back.sh`.
 
 ![Permisos del script](shell-scripts/images/script-permissions.png)
 
-**Fallo al listar el respaldo**
+#### 2. Fallo al listar el respaldo
 
 El script informa que creó un archivo, pero `tar -tzvf bak_11-06-2025:19:09.tar.gz` falla con `Cannot connect` y estado 128. Los dos puntos del nombre coinciden con el lugar donde tar divide la cadena. Este intento no permite validar el respaldo.
 
 ![Fallo al listar el respaldo](shell-scripts/images/the-archive-listing-fails.png)
 
-**Informe de red guardado en el escritorio**
+#### 3. Informe de red guardado en el escritorio
 
 El segundo script también empieza con un error de permisos. Tras `chmod +x ifconfig1.sh`, `./ifconfig1.sh` acepta el nombre `AdrianSo3` e indica que creó un archivo de texto en el escritorio.
 
@@ -54,25 +54,25 @@ El segundo script también empieza con un error de permisos. Tras `chmod +x ifco
 
 ## Administración remota con OpenSSH
 
-**OpenSSH escucha en el puerto 22**
+#### 1. OpenSSH escucha en el puerto 22
 
 `systemctl enable ssh`, `systemctl start ssh` y `systemctl status ssh` distinguen la activación al arrancar del inicio inmediato. El estado muestra `active (running)` y el puerto 22.
 
 ![OpenSSH escucha en el puerto 22](openssh/images/openssh-listening-on-port-22.png)
 
-**El directorio oculto .ssh**
+#### 2. El directorio oculto .ssh
 
 `chmod` no encuentra `~/ssh/authorized_keys`. Falta el punto del directorio oculto. El siguiente intento usa `~/.ssh/authorized_keys`, con permisos 700 para el directorio y 600 para el archivo.
 
 ![El directorio oculto .ssh](openssh/images/the-hidden-ssh-directory.png)
 
-**Archivo de identidad en PowerShell**
+#### 3. Archivo de identidad en PowerShell
 
 El cliente de Windows selecciona la identidad del laboratorio con `ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" michael20250845@10.0.0.154`.
 
 ![Archivo de identidad en PowerShell](openssh/images/identity-file-in-powershell.png)
 
-**Regla del cortafuegos y permisos de administración**
+#### 4. Regla del cortafuegos y permisos de administración
 
 En la sesión remota, `ufw allow ssh` devuelve primero `You need to be root to run this script`. Después de `sudo su`, el mismo comando responde `Rules updated` para IPv4 e IPv6.
 

@@ -2,6 +2,22 @@
 
 # Docker Engine on Ubuntu
 
-This Ubuntu host runs Docker Engine. The service and a test container provide two separate checks of the installation.
+#### 1. Docker service on Ubuntu
+
+`sudo systemctl enable --now docker` starts the daemon and enables it at boot. `sudo systemctl status docker` reports `active (running)`.
+
+![Docker service on Ubuntu](images/docker-service-on-ubuntu.png)
+
+#### 2. Client and server versions
+
+`sudo docker version` reports Docker Engine Community `28.3.2` and API `1.51` on both the client and server.
+
+![Client and server versions](images/client-and-server-versions.png)
+
+#### 3. NGINX on host port 8888
+
+The `mi-nginx` container uses `nginx:latest` with `-p 8888:80`. The host directory `/home/website` is mounted read-only at `/usr/share/nginx/html`. `sudo docker ps` confirms the running container and port mapping.
+
+![NGINX on host port 8888](images/nginx-on-host-port-8888.png)
 
 [Video](https://youtu.be/NU4SpaCJSgE) · [Commands](commands.en.txt)
