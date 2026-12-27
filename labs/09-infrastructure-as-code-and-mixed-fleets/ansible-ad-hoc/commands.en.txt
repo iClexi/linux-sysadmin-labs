@@ -1,26 +1,34 @@
-# --- 1. Copy file from Linux (Control Node) to Windows (clientwin) ---
-
-CREATE archivo1.txt ON ANSIBLE DESKTOP C:/Users/ansible/Desktop/
-THEN CONTINUE
-# Copy archivo1.txt from ansible2 desktop to Windows Documents
+# Copy within the Windows profile on clientwin
+# Run this command on the Linux controller. With remote_src=yes, both paths are on Windows.
+# The file in the recording is archivo3.txt.
 ansible clientwin \
-    -m win_copy \
-    -a "src=C:/Users/ansible/Desktop/archivo1.txt dest=C:/Users/ansible/Documents/archivo1.txt remote_src=yes"
+  -m win_copy \
+  -a "src=C:/Users/ansible/Desktop/archivo3.txt dest=C:/Users/ansible/Documents/archivo3.txt remote_src=yes"
 
+# Restart the managed Linux host
+ansible client01 \
+  -m reboot \
+  --become
 
-# --- 2. Restart the ansible1 VM (Linux client) ---
-ansible ansible01 -m reboot --become
+# Other inventory examples from the original notes
+# Replace the file and host with real entries for your environment.
+ansible clientwin \
+  -m win_copy \
+  -a "src=C:/Users/ansible/Desktop/archivo1.txt dest=C:/Users/ansible/Documents/archivo1.txt remote_src=yes"
+ansible ansible01 \
+  -m reboot \
+  --become
 
 # ===============================================
 # QUICK GUIDE: AD-HOC COMMANDS IN ANSIBLE
 # ===============================================
 
 # General syntax:
-# ansible <grupo_o_host> -m <modulo> -a "<argumentos>" [opciones]
+# ansible <group_or_host> -m <module> -a "<args>" [options]
 
 # Where:
-#   <grupo_o_host> = Name of the group or host in /etc/ansible/hosts
-#   -m <modulo>    = Module to use
+#   <group_or_host> = Name of the group or host in /etc/ansible/hosts
+#   -m <module>    = Module to use
 #   -a "<args>"    = Module parameters
 #   --become       = Run as sudo
 #   -u <user>      = Remote user
@@ -29,7 +37,7 @@ ansible ansible01 -m reboot --become
 ansible all -m ping                                   # Test connectivity
 ansible linux -m shell -a "ls -l /etc"                # List /etc in Linux
 ansible win -m win_file -a "path=C:\temp\a.txt state=touch"  # Create file in Windows
-ansible servidores -m reboot --become                 # Restart Linux
+ansible servers -m reboot --become                 # Restart Linux
 
 # ===============================================
 # MOST USED MODULES (Quick Summary)

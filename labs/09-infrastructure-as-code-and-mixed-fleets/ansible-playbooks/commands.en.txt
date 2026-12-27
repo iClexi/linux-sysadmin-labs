@@ -1,50 +1,52 @@
-# --- 1. Playbook to install Notepad++ on Windows (ansible2) ---
-# This playbook uses the win_chocolatey module to install Notepad++.
-# Chocolatey is a package manager for Windows (like apt in Linux).
-nano instalar_notepad_win.yml
-# --- Content ---
-- name: Install Notepad++ on Windows
-  hosts: win                      # Group defined in /etc/ansible/hosts
+# The two final playbooks as run on the control node.
+# Save each YAML block separately. Commands after each block run in the shell.
+mkdir -p ~/playbooks
+cd ~/playbooks
+
+# install_nginx.yml
+---
+- name: Install and start NGINX on Linux (client01)
+  hosts: linux
+  become: yes
   tasks:
-    - name: Install Notepad++ via Chocolatey
+    - name: Update the APT cache
+      ansible.builtin.apt:
+        update_cache: yes
+
+    - name: Install the NGINX package
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Start NGINX and enable it at boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: yes
+
+# On the controller
+ansible-playbook install_nginx.yml
+# On the Linux client
+sudo systemctl status nginx
+
+# install_notepadpp.yml
+---
+- name: Install Notepad++ on Windows (clientwin)
+  hosts: win
+  gather_facts: no
+  collections:
+    - ansible.windows
+
+  tasks:
+    - name: Install Notepad++ with Chocolatey
       win_chocolatey:
         name: notepadplusplus
-        state: present             # "present" = install if not present
+        state: present
 
-# Verify if Chocolatey is installed on Windows
-Set-ExecutionPolicy Bypass -Scope Process -Force; `
-[System.Net.ServicePointManager]::SecurityProtocol = `
-[System.Net.ServicePointManager]::SecurityProtocol -bor 3072; `
-iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
+# On the controller
+ansible-playbook install_notepadpp.yml
 
-
-# Run the playbook
-ansible-playbook instalar_notepad_win.yml
-
-
-# --- 2. Playbook to install NGINX on Linux (ansible1) ---
-# This playbook installs and enables NGINX on Linux hosts.
-nano instalar_nginx_linux.yml
-# --- Content ---
-- name: Install and enable NGINX on Linux
-  hosts: linux                     # Group defined in /etc/ansible/hosts
-  become: yes                      # Run with sudo privileges
-  tasks:
-    - name: Install NGINX
-      apt:
-        name: nginx
-        state: present              # "present" = install if not present
-        update_cache: yes           # Update package list before
-
-    - name: Start and enable NGINX service
-      service:
-        name: nginx
-        state: started              # Start the service
-        enabled: yes                # Enables it at boot
-
-#GRANT READ PERMISSION TO FOLDER
-sudo chown -R ansible:ansible /home/holi
-
-
-# Run the playbook
-ansible-playbook instalar_nginx_linux.yml
+# This controller resolved the short module name. Its fully qualified name in the Chocolatey collection is chocolatey.chocolatey.win_chocolatey.
+# Check the controller if Ansible cannot resolve the module.
+ansible-galaxy collection list
+ansible-doc chocolatey.chocolatey.win_chocolatey

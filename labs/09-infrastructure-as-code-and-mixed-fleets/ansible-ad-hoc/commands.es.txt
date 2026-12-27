@@ -1,15 +1,23 @@
-# --- 1. Copiar archivo desde Linux (Control Node) a Windows (clientwin) ---
-
-CREA archivo1.txt EN EL ESCRITORIO DE ANSIBLE C:/Users/ansible/Desktop/
-LUEGO CONTINUA
-# Copia archivo1.txt del escritorio de ansible2 a Documentos de Windows
+# Copia dentro del perfil de Windows en clientwin
+# Ejecuta el comando en el controlador Linux. Con remote_src=yes ambas rutas están en Windows.
+# El archivo que se ve en el video se llama archivo3.txt.
 ansible clientwin \
-    -m win_copy \
-    -a "src=C:/Users/ansible/Desktop/archivo1.txt dest=C:/Users/ansible/Documents/archivo1.txt remote_src=yes"
+  -m win_copy \
+  -a "src=C:/Users/ansible/Desktop/archivo3.txt dest=C:/Users/ansible/Documents/archivo3.txt remote_src=yes"
 
+# Reinicio del equipo Linux administrado
+ansible client01 \
+  -m reboot \
+  --become
 
-# --- 2. Reiniciar la VM ansible1 (Linux cliente) ---
-ansible ansible01 -m reboot --become
+# Otros ejemplos de inventario de las notas originales
+# Sustituye el archivo y el equipo por los que correspondan a tu entorno.
+ansible clientwin \
+  -m win_copy \
+  -a "src=C:/Users/ansible/Desktop/archivo1.txt dest=C:/Users/ansible/Documents/archivo1.txt remote_src=yes"
+ansible ansible01 \
+  -m reboot \
+  --become
 
 # ===============================================
 # GUÍA RÁPIDA: COMANDOS AD-HOC EN ANSIBLE
