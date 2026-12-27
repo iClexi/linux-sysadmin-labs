@@ -236,31 +236,127 @@ The session banner identifies Ubuntu 24.04.2 LTS and the running kernel.
 
 ## Static addressing with Netplan
 
-#### 1. YAML indentation error
+#### 1. Identify the two IPv4 addresses
+
+Run `ip a` in the VM console. The first listing shows `10.0.0.200/24` and the secondary DHCP address `10.0.0.154/24` on `enp0s3`. This is why the configuration needs a closer look.
+
+![Identify the two IPv4 addresses](netplan/images/identify-the-two-ipv4-addresses.png)
+
+#### 2. Clear the live interface in the VM
+
+The session runs `ip addr flush dev enp0s3` from the VirtualBox console. A new `ip a` shows the link up without an IPv4 address. This step interrupts connections using that interface.
+
+![Clear the live interface in the VM](netplan/images/clear-the-live-interface-in-the-vm.png)
+
+#### 3. Check the addresses again
+
+In the next listing both IPv4 addresses appear again. The live interface state and the settings stored in Netplan require separate checks.
+
+![Check the addresses again](netplan/images/check-the-addresses-again.png)
+
+#### 4. Specify the device when removing an address
+
+`ip addr del 10.0.0.200/24` returns `"dev" argument is required`. The full command is `ip addr del 10.0.0.200/24 dev enp0s3`.
+
+![Specify the device when removing an address](netplan/images/specify-the-device-when-removing-an-address.png)
+
+#### 5. Remove the remaining lease from the test interface
+
+After the first deletion, only the dynamic address remains. The next command is `ip addr del 10.0.0.154/24 dev enp0s3`. The listing below it has no `inet` line for this adapter.
+
+![Remove the remaining lease from the test interface](netplan/images/remove-the-remaining-lease-from-the-test-interface.png)
+
+#### 6. Inspect the static configuration
+
+Open `nano /etc/netplan/01-netcfg.yaml`. This file supplies `10.0.0.200/24`, gateway `10.0.0.1` and two DNS servers.
+
+![Inspect the static configuration](netplan/images/inspect-the-static-configuration.png)
+
+#### 7. Locate the cloud-init file
+
+The directory contains a second YAML file. Open it with `nano /etc/netplan/50-cloud-init.yaml` to check whether the same interface is configured twice.
+
+![Locate the cloud-init file](netplan/images/locate-the-cloud-init-file.png)
+
+#### 8. Find the missing network interface
+
+The draft puts `dhcp4` directly below `ethernets`. The interface name is missing, so the parser cannot associate the setting with `enp0s3`.
+
+![Find the missing network interface](netplan/images/find-the-missing-network-interface.png)
+
+#### 9. YAML indentation error
 
 `netplan apply` stops at `50-cloud-init.yaml:5:12` with `expected mapping (check indentation)`. The warnings about file permissions and `gateway4` are separate from this parsing error.
 
 ![YAML indentation error](netplan/images/yaml-indentation-error.png)
 
-#### 2. A misspelled DNS key
+#### 10. Add the interface block
+
+Insert `enp0s3:` under `ethernets:`. Align the interface properties at the same indentation level. Here the DNS line still starts too far to the right.
+
+![Add the interface block](netplan/images/add-the-interface-block.png)
+
+#### 11. Correct inconsistent indentation
+
+On the second run, `netplan apply` identifies line 7, column 21 with `Invalid YAML: inconsistent indentation`. Align the DNS key with `dhcp4`.
+
+![Correct inconsistent indentation](netplan/images/correct-inconsistent-indentation.png)
+
+#### 12. A misspelled DNS key
 
 After fixing the indentation, a second attempt reports `unknown key 'namerservers'` on line 7.
 
 ![A misspelled DNS key](netplan/images/a-misspelled-dns-key.png)
 
-#### 3. Corrected nameserver list
+#### 13. Corrected nameserver list
 
 The corrected key is `nameservers`. Its `addresses` list now contains `8.8.8.8` and `8.8.4.4`.
 
 ![Corrected nameserver list](netplan/images/corrected-nameserver-list.png)
 
-#### 4. Static IP and gateway
+#### 14. Check the result with DHCP enabled
+
+The YAML now parses, but `ip a` still lists both addresses. The static settings in one file coexist with `dhcp4: true` in the other.
+
+![Check the result with DHCP enabled](netplan/images/check-the-result-with-dhcp-enabled.png)
+
+#### 15. Disable DHCP in the second file
+
+Change `dhcp4` to `false` in `50-cloud-init.yaml`, save the file and run `netplan apply` again from the VM console.
+
+![Disable DHCP in the second file](netplan/images/disable-dhcp-in-the-second-file.png)
+
+#### 16. Verify the single address
+
+The listing now contains just `10.0.0.200/24` on `enp0s3`. The dynamic address no longer appears.
+
+![Verify the single address](netplan/images/verify-the-single-address.png)
+
+#### 17. Static IP and gateway
 
 A separate file, `01-netcfg.yaml`, sets `dhcp4: false` and assigns `192.168.1.100/24` with gateway `192.168.1.1`.
 
 ![Static IP and gateway](netplan/images/static-ip-and-gateway.png)
 
-#### 5. Address confirmed on enp0s3
+#### 18. Save the second addressing example
+
+The editor confirms the destination `/etc/netplan/01-netcfg.yaml`. The address in this second example belongs to a different subnet, so its gateway changes as well.
+
+![Save the second addressing example](netplan/images/save-the-second-addressing-example.png)
+
+#### 19. Review the gateway and DNS list
+
+The saved file contains `192.168.1.100/24`, `192.168.1.1` and the inline DNS list `[8.8.8.8, 8.8.4.4]`.
+
+![Review the gateway and DNS list](netplan/images/review-the-gateway-and-dns-list.png)
+
+#### 20. Separate the remaining warnings
+
+Netplan warns about permissions on `01-netcfg.yaml` and the deprecated `gateway4` setting. These warnings remain visible after the earlier YAML errors have been fixed.
+
+![Separate the remaining warnings](netplan/images/separate-the-remaining-warnings.png)
+
+#### 21. Address confirmed on enp0s3
 
 `ip a` shows the static address on `enp0s3`. The `gateway4` deprecation warning is still visible. The address alone does not confirm DNS or Internet access.
 
@@ -270,19 +366,55 @@ A separate file, `01-netcfg.yaml`, sets `dhcp4: false` and assigns `192.168.1.10
 
 ## Local users and group membership
 
-#### 1. Two accounts with different groups
+#### 1. Create a local test account
 
-After canceling an unfinished command, `usermod -aG sudo michael` and `id michael` show the new group membership. The next commands are `groupadd guest` and `adduser --ingroup guest adrian`.
+From the administrator shell, run `adduser michael`. Ubuntu creates group `michael`, assigns UID 1001 and prepares `/home/michael` from `/etc/skel`.
 
-![Two accounts with different groups](local-accounts/images/two-accounts-with-different-groups.png)
+![Create a local test account](local-accounts/images/create-a-local-test-account.png)
 
-#### 2. A transposed username and an invalid option
+#### 2. Complete the account profile
 
-`id adrian` shows `guest` as the primary group. The first cleanup attempt spells the account `adrina`. The corrected name works. Then `--remove-hombre` produces `Unknown option`.
+Enter the new password twice, review the optional profile fields and confirm with `y`. Ubuntu adds the new account to the supplementary group `users`.
 
-![A transposed username and an invalid option](local-accounts/images/a-transposed-username-and-an-invalid-option.png)
+![Complete the account profile](local-accounts/images/complete-the-account-profile.png)
 
-#### 3. Removing the temporary account
+#### 3. Add the user to sudo and check membership
+
+A trailing backslash leaves the shell waiting for another line. After Ctrl+C, `usermod -aG sudo michael` completes. `id michael` lists `27(sudo)` alongside the original groups.
+
+![Add the user to sudo and check membership](local-accounts/images/add-the-user-to-sudo-and-check-membership.png)
+
+#### 4. Create a group and set it as the primary group
+
+Run `groupadd guest` followed by `adduser --ingroup guest adrian`. The account gets UID 1002, primary group `guest` and home directory `/home/adrian`.
+
+![Create a group and set it as the primary group](local-accounts/images/create-a-group-and-set-it-as-the-primary-group.png)
+
+#### 5. Confirm the second account
+
+The second profile follows the same password and confirmation sequence. Ubuntu adds `adrian` to the supplementary group `users` as well.
+
+![Confirm the second account](local-accounts/images/confirm-the-second-account.png)
+
+#### 6. Inspect the guest account
+
+`id adrian` returns `gid=1002(guest)` and `100(users)`. This account does not appear in the `sudo` group.
+
+![Inspect the guest account](local-accounts/images/inspect-the-guest-account.png)
+
+#### 7. Correct a misspelled username
+
+During cleanup, `deluser --remove-home adrina` fails because the username is misspelled. The corrected `deluser --remove-home adrian` removes only the temporary account and its home directory.
+
+![Correct a misspelled username](local-accounts/images/correct-a-misspelled-username.png)
+
+#### 8. Remove the group and correct the option
+
+After `groupdel guest`, the next command contains `--remove-hombre`. The terminal replies `Unknown option` and lists `--remove-home` as the valid option.
+
+![Remove the group and correct the option](local-accounts/images/remove-the-group-and-correct-the-option.png)
+
+#### 9. Removing the temporary account
 
 The last command is `deluser --remove-home michael`. The terminal confirms removal of the test account, its files and its crontab.
 
@@ -292,19 +424,43 @@ The last command is `deluser --remove-home michael`. The terminal confirms remov
 
 ## File permissions and home directories
 
-#### 1. Owner and group permission bits
+#### 1. Create the directory and open the file
 
-The session changes `~/materia/estudiante.txt` first with `chmod 700` and then with `chmod 070`. The first mode grants all permissions to the owner, the second to the group.
+Run `mkdir ~/materia` and open `vi ~/materia/estudiante.txt`. The shell is running as root, so `~` resolves to `/root` in this session.
 
-![Owner and group permission bits](file-permissions/images/owner-and-group-permission-bits.png)
+![Create the directory and open the file](file-permissions/images/create-the-directory-and-open-the-file.png)
 
-#### 2. A missing tilde in the copy destination
+#### 2. Enter insert mode in vi
+
+Press `i` to edit the file. The lower left corner shows `-- INSERT --`.
+
+![Enter insert mode in vi](file-permissions/images/enter-insert-mode-in-vi.png)
+
+#### 3. Save the text and set owner permissions
+
+The editor reports two lines and 24 bytes written. The first permission change is `chmod 700 ~/materia/estudiante.txt`. The owner gets read, write and execute permissions.
+
+![Save the text and set owner permissions](file-permissions/images/save-the-text-and-set-owner-permissions.png)
+
+#### 4. Compare the group permissions
+
+`chmod 070 ~/materia/estudiante.txt` moves the three permissions to the group bits. The first and last digits are zero. Then `mkdir ~/materia2` prepares the copy destination.
+
+![Compare the group permissions](file-permissions/images/compare-the-group-permissions.png)
+
+#### 5. A missing tilde in the copy destination
 
 Copying to `/materia2/` returns `Not a directory`. The repeat uses `cp ~/materia/estudiante.txt ~/materia2/`. The leading tilde changes the destination.
 
 ![A missing tilde in the copy destination](file-permissions/images/a-missing-tilde-in-the-copy-destination.png)
 
-#### 3. The resolved home directory
+#### 6. Review cleanup and the first lookup
+
+The recording removes the original test directory. The command `ls -ls ~materia2` fails with `No such file or directory` because the path is missing its slash.
+
+![Review cleanup and the first lookup](file-permissions/images/review-cleanup-and-the-first-lookup.png)
+
+#### 7. The resolved home directory
 
 `ls -ld ~materia2` fails. With the slash restored, `ls -ld ~/materia2` resolves to `/root/materia2`. The final listing verifies the directory itself, not its contents.
 
