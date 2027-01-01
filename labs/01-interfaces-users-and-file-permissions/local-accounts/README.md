@@ -6,7 +6,7 @@
 
 ## 1. Create a local test account
 
-From the administrator shell, run `adduser michael`. Ubuntu creates group `michael`, assigns UID 1001 and prepares `/home/michael` from `/etc/skel`.
+From the administrator shell, run `adduser labadmin`. Ubuntu creates group `labadmin`, assigns UID 1001 and prepares `/home/labadmin` from `/etc/skel`.
 
 ![Create a local test account](images/create-a-local-test-account.png)
 
@@ -18,7 +18,7 @@ Enter the new password twice, review the optional profile fields and confirm wit
 
 ## 3. Add the user to sudo and check membership
 
-A trailing backslash leaves the shell waiting for another line. After Ctrl+C, `usermod -aG sudo michael` completes. `id michael` lists `27(sudo)` alongside the original groups.
+A trailing backslash leaves the shell waiting for another line. After Ctrl+C, `usermod -aG sudo labadmin` completes. `id labadmin` lists `27(sudo)` alongside the original groups.
 
 ![Add the user to sudo and check membership](images/add-the-user-to-sudo-and-check-membership.png)
 
@@ -54,7 +54,7 @@ After `groupdel guest`, the next command contains `--remove-hombre`. The termina
 
 ## 9. Removing the temporary account
 
-The last command is `deluser --remove-home michael`. The terminal confirms removal of the test account, its files and its crontab.
+The last command is `deluser --remove-home labadmin`. The terminal confirms removal of the test account, its files and its crontab.
 
 ![Removing the temporary account](images/removing-the-temporary-account.png)
 

@@ -370,7 +370,7 @@ Netplan advierte sobre los permisos de `01-netcfg.yaml` y el uso obsoleto de `ga
 
 ### 1. Crear una cuenta local de prueba
 
-Desde la consola de administración, ejecuta `adduser michael`. Ubuntu crea el grupo `michael`, asigna el UID 1001 y prepara `/home/michael` a partir de `/etc/skel`.
+Desde la consola de administración, ejecuta `adduser labadmin`. Ubuntu crea el grupo `labadmin`, asigna el UID 1001 y prepara `/home/labadmin` a partir de `/etc/skel`.
 
 ![Crear una cuenta local de prueba](local-accounts/images/create-a-local-test-account.png)
 
@@ -382,7 +382,7 @@ Escribe la nueva contraseña dos veces, revisa los campos opcionales del perfil 
 
 ### 3. Añadir el usuario a sudo y comprobar sus grupos
 
-Una barra invertida al final deja la consola a la espera de otra línea. Tras pulsar Ctrl+C, se completa `usermod -aG sudo michael`. La salida de `id michael` incluye `27(sudo)` junto con los grupos anteriores.
+Una barra invertida al final deja la consola a la espera de otra línea. Tras pulsar Ctrl+C, se completa `usermod -aG sudo labadmin`. La salida de `id labadmin` incluye `27(sudo)` junto con los grupos anteriores.
 
 ![Añadir el usuario a sudo y comprobar sus grupos](local-accounts/images/add-the-user-to-sudo-and-check-membership.png)
 
@@ -418,7 +418,7 @@ Tras `groupdel guest`, el siguiente comando lleva `--remove-hombre`. La terminal
 
 ### 9. Eliminación de la cuenta temporal
 
-El último comando es `deluser --remove-home michael`. La consola confirma la eliminación de la cuenta de prueba, sus archivos y su crontab.
+El último comando es `deluser --remove-home labadmin`. La consola confirma la eliminación de la cuenta de prueba, sus archivos y su crontab.
 
 ![Eliminación de la cuenta temporal](local-accounts/images/removing-the-temporary-account.png)
 

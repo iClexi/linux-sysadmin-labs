@@ -8,7 +8,7 @@ I checked syntax, the listening port and the response from a second machine in t
 
 ### 1. Apache virtual host
 
-`a2ensite michaelrobles.conf` enables the Apache virtual host. The change takes effect after `systemctl reload apache2`.
+In this example, `a2ensite sitio-lab.conf` enables the Apache virtual host. The change takes effect after `systemctl reload apache2`.
 
 ![Apache virtual host](apache-nginx/images/apache-virtual-host.png)
 

@@ -480,7 +480,7 @@ The credited Issabel Unified Communications frames retain their CC BY license. T
 
 ---
 
-Michael Robles · [MIT License](../../LICENSE)
+iClexi · [MIT License](../../LICENSE)
 
 ---
 

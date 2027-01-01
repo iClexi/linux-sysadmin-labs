@@ -8,7 +8,7 @@ Comprobé primero la sintaxis, luego el puerto de escucha y por último la respu
 
 ### 1. Sitio virtual de Apache
 
-`a2ensite michaelrobles.conf` habilita el sitio virtual en Apache. El cambio se aplica con `systemctl reload apache2`.
+En este ejemplo, `a2ensite sitio-lab.conf` habilita el sitio virtual en Apache. El cambio se aplica con `systemctl reload apache2`.
 
 ![Sitio virtual de Apache](apache-nginx/images/apache-virtual-host.png)
 

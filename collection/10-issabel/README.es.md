@@ -480,7 +480,7 @@ Los fotogramas atribuidos a Issabel Unified Communications conservan su licencia
 
 ---
 
-Michael Robles · [Licencia MIT](../../docs/LICENSE.es.md)
+iClexi · [Licencia MIT](../../docs/LICENSE.es.md)
 
 ---
 
