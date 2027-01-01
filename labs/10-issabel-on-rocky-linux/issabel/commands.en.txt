@@ -1,157 +1,61 @@
-ISSABEL 5 ON ROCKY LINUX (DIGITALOCEAN) – STEP BY STEP
-====================================================
+Issabel 5 on Rocky Linux 8.10
+1. Queries run inside the QEMU guest
 
-This file contains all the steps to install and test Issabel 5 on Rocky Linux,
-create SIP extensions and register a softphone. Replace the example values before testing it in your lab.
+Each block pairs the query with my interpretation of the result.
+The observed values are from the second virtual machine.
 
+rpm -q asterisk asterisk20 asterisk20-core issabel-framework issabelPBX
+rpm -qf /usr/sbin/asterisk
+asterisk -V
+  I expected to identify the package that provides the executable.
+  The generic query returned package asterisk is not installed.
+  The owner was asterisk20-core and the version was Asterisk 20.12.0.
 
-0) DATA YOU WILL USE
------------------------
-- Public IP of the server (Droplet): YOUR_PUBLIC_IP
-- Initial SSH user: root (or a user with sudo)
-- Extensions to create: 2221 and 2220
-- Secret (password for both extensions): <SIP_SECRET>
-- Default SIP port: 5060/UDP
-- Default RTP range: 10000–20000/UDP
+stat -c '%n %U %G %a %C' /run/asterisk
+matchpathcon -V /run/asterisk
+systemctl show asterisk -p ActiveState,SubState,NRestarts,Result
+  I expected a valid label and a stable service.
+  After the directory fix I saw /run/asterisk verified.
+  The auto-restart cycle continued. I reviewed the SELinux denials.
+  After the local fix the service stayed in running state.
 
+timeout 85 asterisk -rx 'core waitfullybooted'
+systemctl is-active asterisk
+systemctl show asterisk -p NRestarts
+  I expected to be able to query the console after startup.
+  After booting from disk I saw Asterisk has fully booted.
+  I got active and NRestarts=0. HTTPS returned 200 and the form.
+  I checked the local content without validating certificate trust.
 
-1) SSH CONNECTION AND SYSTEM PREPARATION
------------------------------------------
-# Connect via SSH
-ssh root@YOUR_PUBLIC_IP
+2. What the software test measured
 
-# Update packages
-yum update -y
+  Two temporary clients on the same VM used 127.0.0.1:15060/UDP.
+  I expected two registrations, a call answer, two-way PCMU audio
+  and confirmation at hangup. I measured the received tones.
+  REGISTER 2221 / 2220    200 / 200
+  INVITE 2221 -> 2220     200 OK
+  CDR 2221 2220 ANSWERED 4 billsec
+  RTP                    2220 -> 2221       2221 -> 2220
+  Frequency              950 Hz             600 Hz
+  Before restart         200/200            200/200
+  After restart          199/200            200/200
+  Each fraction gives received packets over sent packets.
+  The CDR measures call timing. Audio was verified separately.
 
-# Install basic utilities
-yum install -y wget curl
+3. Notes for a physical phone test, still to be performed
 
-# (Optional) If you use firewalld and it is not installed or running
-# yum install -y firewalld
-# systemctl enable --now firewalld
+  With PBX management working, create 2221 and 2220 with different
+  credentials. Set up one phone per extension on an isolated network
+  and confirm the actual ports before registering.
+  The notes suggest SIP 5060/UDP and RTP 10000–20000/UDP.
+  Keep access controls enabled. Redact registration details.
 
+  Open the Asterisk console and use the query for the active driver.
+  asterisk -rvvvvv
+  chan_sip     sip show peers
+  PJSIP        pjsip show endpoints
+               pjsip show contacts
 
-2) DOWNLOAD AND RUN ISSABEL 5 NETINSTALL
------------------------------------------------
-# Download the netinstall script
-# The historical URL uses HTTP. Confirm the source and integrity of any installer before execution.
-wget http://repo.issabel.org/issabel5-netinstall.sh
-
-# Give it permissions and run it
-chmod +x issabel5-netinstall.sh
-./issabel5-netinstall.sh
-
-During the installer:
-- Choose Asterisk 16 or 18 (both are valid).
-- Define a password for MariaDB (save it).
-- Create the username and password for the web portal (GUI of Issabel).
-At the end, the installer may reboot or ask you to reboot the server.
-
-
-3) STOP FAIL2BAN (TO AVOID BANS DURING TESTING)
---------------------------------------------------------
-# Re-enter via SSH if the system was rebooted
-ssh root@YOUR_PUBLIC_IP
-
-# Stop Fail2ban
-systemctl stop fail2ban
-
-# (Optional) Disable it at boot ONLY while testing
-systemctl disable fail2ban
-
-* Important: for security, remember to re-enable it once you finish testing:
-# systemctl enable --now fail2ban
-
-
-4) (RECOMMENDED) OPEN PORTS IN FIREWALLD FOR TESTING
---------------------------------------------------------
-# HTTP/HTTPS for the GUI
-firewall-cmd --add-service=http --permanent
-firewall-cmd --add-service=https --permanent
-
-# SIP and RTP (chan_sip by default)
-firewall-cmd --add-port=5060/udp --permanent
-firewall-cmd --add-port=10000-20000/udp --permanent
-
-# Apply changes
-firewall-cmd --reload
-
-* Note: Avoid leaving 5060/UDP and RTP exposed to the entire internet.
-  Ideally use a VPN or limit by IP while you are testing.
-
-
-5) ACCESS TO ISSABEL WEB GUI
----------------------------------
-From the browser on your PC/Host, open:
-http://YOUR_PUBLIC_IP
-or
-https://YOUR_PUBLIC_IP
-
-Log in with the username and password you defined in the installer.
-
-
-6) CREATE EXTENSIONS 2221 AND 2220 (GENERIC SIP DEVICE)
------------------------------------------------------
-Path in Issabel:
-PBX -> PBX Configuration -> Extensions
-
-- In “Add Extension”, choose: Generic SIP Device
-- Create the extension 2221 with:
-  User Extension: 2221
-  Display Name: Ext 2221
-  secret (password): <SIP_SECRET>
-  nat: yes (if the phone is behind NAT)
-  Submit and then Apply Config (above)
-
-- Repeat the process for the extension 2220:
-  User Extension: 2220
-  Display Name: Ext 2220
-  secret (password): <SIP_SECRET>
-  nat: yes
-  Submit and then Apply Config
-
-
-7) CONFIGURE SOFTPHONE (ZOIPER / MICROSIP / OTHER) ON MOBILE
---------------------------------------------------------------
-In the softphone app:
-- Protocol: SIP
-- User: 2221
-- Password: <SIP_SECRET>
-- Server/Domain/Host: YOUR_PUBLIC_IP
-- Port: 5060 (UDP)
-
-Save and register. You should see the registration in “green”.
-
-
-8) QUICK TESTS
-------------------
-- Call from 2221 to 2220 to verify registration and audio.
-- Press *43 (Echo Test) to test audio in both directions.
-
-If there are one-way audio issues,
-check the firewall and NAT.
-
-
-9) USEFUL COMMANDS (SSH)
-------------------------
-# Show IP
-ip addr show
-
-# Enter Asterisk console
-asterisk -rvvvvv
-
-# If you used “Generic SIP Device” (chan_sip)
-sip show peers
-
-# If you created PJSIP endpoints (does not apply to “Generic SIP Device”)
-pjsip show endpoints
-
-
-10) SECURITY NOTES
-----------------------
-- Do not leave Fail2ban disabled in production. Reactivate it when you're done:
-  systemctl enable --now fail2ban
-
-- Limit access to SIP/RTP by IP or use VPN to prevent brute force attacks.
-- Change the secret to a strong one if you're going to leave the system exposed.
-- Keep the system and packages updated.
+  Look for one reachable contact per phone. Call 2220 from 2221,
+  answer and take turns speaking. Check the CDR and the audio at
+  both ends. Try *43 only if the echo service is enabled.

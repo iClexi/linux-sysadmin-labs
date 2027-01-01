@@ -2,6 +2,8 @@
 
 # Referencia de comandos de Ubuntu
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 Estas capturas de consola proceden de una prueba nueva en máquinas virtuales aisladas con Ubuntu 24.04.5. El directorio de trabajo es `~/demo`. El volumen `demo` es un disco independiente de 128 MiB reservado para las pruebas.
 
 ## Identificar el sistema y su carga
@@ -647,3 +649,5 @@ apt-get -s purge net-tools | tail -n 8
 ![Comparar la retirada con la purga](ubuntu-terminal/images/compare-removal-with-purge.png)
 
 [Referencia de comandos](ubuntu-terminal/commands.es.txt)
+
+[Apuntes del módulo](notes/overview.es.md) · [Colección](../../README.es.md#ubuntu-terminal)

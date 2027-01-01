@@ -1,3 +1,5 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+
 # Install Snort
 sudo apt update
 sudo apt install -y snort
@@ -23,7 +25,7 @@ alert tcp any any -> any 80 (msg:"Tráfico TCP al puerto 80 detectado"; sid:1000
 # Test syntax
 sudo snort -T -c /etc/snort/snort.conf
 
-# Run Snort in console (change INTERFAZ to yours: ens33/enp0s3)
+# Replace the INTERFAZ placeholder with the interface name in your lab.
 sudo snort -A console -q -i INTERFAZ -c /etc/snort/snort.conf
 
 #TEST FROM ANOTHER MACHINE

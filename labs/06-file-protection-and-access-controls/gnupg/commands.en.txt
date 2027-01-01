@@ -1,3 +1,6 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# I used a test file. lab01 replaces the local recipient identifier in the command below.
+
 # Install GnuPG
 sudo apt update
 sudo apt install -y gnupg2
@@ -8,14 +11,14 @@ cd ~/cifrado
 echo "This is a confidential file for the GPG demonstration." > secreto.txt
 cat secreto.txt
 
-# Generate GPG key (choose type, size and email as 20250845@itla.edu.do)
+# Generate GPG key (choose type, size and email as lab@example.org)
 gpg --full-generate-key
 
 # View created keys
 gpg --list-keys
 
 # Encrypt file for the recipient (email of the key)
-gpg -e -r 20250845@itla.edu.do secreto.txt
+gpg -e -r lab@example.org secreto.txt
 
 # View encrypted file (binary)
 cat secreto.txt.gpg

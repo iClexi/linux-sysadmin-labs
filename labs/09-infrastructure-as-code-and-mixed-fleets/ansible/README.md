@@ -2,6 +2,8 @@
 
 # Ansible control node and inventory
 
+> Dark bars hide account or contact details in the screenshots.
+
 ## Controller packages and Python
 
 ### 1. Refresh the controller packages
@@ -982,3 +984,5 @@ ansible linux -m ping
 ![Confirm Linux still responds](images/confirm-linux-still-responds.png)
 
 [Video](https://youtu.be/V73lVDKVRG8) · [Commands](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#infrastructure-as-code-and-mixed-fleets)

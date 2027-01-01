@@ -1,3 +1,5 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+
 CONFIGURATION OF CUPS + PDF VIRTUAL PRINTER IN UBUNTU SERVER
 Ubuntu Server: 10.0.0.200
 
@@ -18,7 +20,7 @@ sudo cupsctl --remote-admin --remote-any --share-printers
 ------------------------------------------------------------
 3) GRANT USER AND ROOT PERMISSIONS TO ADMINISTER CUPS
 ------------------------------------------------------------
-sudo usermod -aG lpadmin michael20250845   # Add the user to the lpadmin group (CUPS administrators)
+sudo usermod -aG lpadmin lab01   # Add the user to the lpadmin group (CUPS administrators)
 sudo usermod -aG lpadmin root              # Also add root to the lpadmin group
 
 ------------------------------------------------------------
@@ -37,7 +39,7 @@ sudo systemctl status cups     # Verify that CUPS is active and running
 Administration → Add Printer
 → Continue in insecure mode (HTTPS optional)
 → Authentication:
-   User: michael20250845
+   User: lab01
    Password: <CUPS_PASSWORD>
 
 # Select the printer:

@@ -2,6 +2,8 @@
 
 # Ansible playbooks for Windows and Linux
 
+> Dark bars hide account or contact details in the screenshots.
+
 ## Draft the Windows and Linux plays
 
 ### 1. Open the first Windows playbook
@@ -299,3 +301,5 @@ On the Windows VM, open Notepad++. The title bar, editor toolbar and blank `new 
 ![Open Notepad++ on Windows](images/open-notepad-on-windows.png)
 
 [Video](https://youtu.be/0zCXljvg0AY) · [Commands](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#infrastructure-as-code-and-mixed-fleets)

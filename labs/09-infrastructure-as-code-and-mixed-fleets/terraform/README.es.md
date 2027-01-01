@@ -2,6 +2,8 @@
 
 # Creación de una VM en DigitalOcean con Terraform
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 ## Paquetes de Ubuntu y repositorio de HashiCorp
 
 ### 1. Actualizar los paquetes de Ubuntu
@@ -277,6 +279,8 @@ El reintento grabado usa `terraform apply -auto-approve`. Omite la confirmación
 
 ![Identificar el reintento con aprobación automática](images/identify-the-retry-with-automatic-approval.png)
 
+[Abrir la captura a tamaño completo](images/identify-the-retry-with-automatic-approval.png)
+
 ### 34. Observar la creación de la clave antes de la VM
 
 El primer mensaje de creación corresponde a `digitalocean_ssh_key.ansible_controller`. La definición del Droplet depende de la huella de esa clave.
@@ -398,3 +402,5 @@ El historial muestra `sudo nano jj` seguido del indicador `root@OS3vm`. La graba
 ![Volver a la consola remota](images/return-to-the-remote-shell.png)
 
 [Video](https://youtu.be/xD0Umh3cSxg) · [Variante con el ZIP de Terraform 1.9.8](commands.es.txt)
+
+[Guía del módulo](../README.es.md) · [Colección](../../../README.es.md#infrastructure-as-code-and-mixed-fleets)

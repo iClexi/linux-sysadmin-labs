@@ -1,57 +1,37 @@
-# -----------------------------------------
-# CRON AND AT IN LINUX
-# -----------------------------------------
-# CRON: Runs periodic tasks according to 5 fields:
-#   ┌──────── min (0-59)
-#   │ ┌────── hour (0-23)
-#   │ │ ┌──── day of the month (1-31)
-#   │ │ │ ┌── month (1-12)
-#   │ │ │ │ ┌─ day of the week (0-6) [0=Sunday]
-#   │ │ │ │ │
-#   * * * * * command
-#
-# Examples:
-#   0 23 * * * → at 23:00 every day
-#   30 8 * * 1 → Monday at 08:30
-#   */5 * * * * → every 5 minutes
-#
-# AT: Runs a task once in the future.
-#   Basic syntax:
-#     echo "comando" | at hora
-#     echo "comando" | at now + tiempo
-#   Examples:
-#     echo "ls" | at 15:00
-#     echo "ls" | at now + 2 minutes
-# -----------------------------------------
-
-# Be superuser
+# Recorded on a disposable Ubuntu VM. These are separate steps, not a script.
 sudo su
-
-# Edit root user's cron
 crontab -e
 
-# Every day at 23:00 update and upgrade packages
+# In nano, edit root's crontab. Preserve other entries.
+# Fields in order: minute, hour, day of month, month, day of week.
+# The line below belongs in crontab. It runs daily at 23:00 if installed.
 0 23 * * * apt update && apt upgrade -y
-# ^X → Enter → Enter to save and exit
-
-# Edit cron again
+# Save with Ctrl+X, confirm and press Enter. Reopen to check the line.
 crontab -e
 
-# Restart all Sundays at 03:00
+# Disposable VM only. A reboot interrupts users and services.
+# I corrected /sbin/rebootg before saving this second line for Sunday at 03:00.
 0 3 * * 0 /sbin/reboot
-# ^X → Enter → Enter
+# crontab: installing new crontab
+# The recording confirms the save. It ends before either scheduled run.
 
-# Install at (for one-time tasks)
+# Check at and request startup of atd now and at boot.
 apt install at -y
-
-# Enable and start atd service
 systemctl enable --now atd
-
-# List /tmp
 ls /tmp
 
-# Schedule deletion of /tmp in 1 minute from now
-echo "rm -rf /tmp/*" | at now + 1 minute
-
-# View /tmp later
+# Recorded only. Do not repeat this deletion. It can interrupt running services.
+# The shell expanded the unquoted wildcard at submission time.
+# echo rm -rf /tmp/* | at now + 1 minute
+# job 3 at Thu Jun  5 21:51:00 2025
+date
 ls /tmp
+# At 21:51:15 the clock was 15 seconds past the scheduled time.
+# The visible entries were gone. No job exit status was recorded.
+
+# Additional example, outside the recording. Use a regular test account.
+# Choose a new filename. Submit once, check the queue, then wait at least a minute.
+echo 'date > "$HOME/at-demo.txt"' | at now + 1 minute
+atq
+# After the scheduled time, check the date written by the job.
+cat "$HOME/at-demo.txt"

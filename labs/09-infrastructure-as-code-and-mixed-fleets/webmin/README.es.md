@@ -2,6 +2,8 @@
 
 # Administración de servidores con Webmin
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 ## Instalación del paquete y acceso
 
 ### 1. Revisar la actualización del kernel
@@ -385,3 +387,5 @@ La última pantalla muestra las versiones actuales y propuestas y ofrece **Insta
 ![Comparar las versiones actuales y las propuestas](images/compare-current-and-proposed-versions.png)
 
 [Video](https://youtu.be/iwKF5mHQSPQ) · [Comandos](commands.es.txt)
+
+[Guía del módulo](../README.es.md) · [Colección](../../../README.es.md#infrastructure-as-code-and-mixed-fleets)

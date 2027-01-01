@@ -2,6 +2,8 @@
 
 # Local users and group membership
 
+> This guide uses sample names for accounts, paths and files that contained personal details. The screenshots hide those details. Keep the same spelling and case throughout the steps.
+
 ## 1. Create a local test account
 
 From the administrator shell, run `adduser michael`. Ubuntu creates group `michael`, assigns UID 1001 and prepares `/home/michael` from `/etc/skel`.
@@ -22,25 +24,25 @@ A trailing backslash leaves the shell waiting for another line. After Ctrl+C, `u
 
 ## 4. Create a group and set it as the primary group
 
-Run `groupadd guest` followed by `adduser --ingroup guest adrian`. The account gets UID 1002, primary group `guest` and home directory `/home/adrian`.
+Run `groupadd guest` followed by `adduser --ingroup guest labguest`. The account gets UID 1002, primary group `guest` and home directory `/home/labguest`.
 
 ![Create a group and set it as the primary group](images/create-a-group-and-set-it-as-the-primary-group.png)
 
 ## 5. Confirm the second account
 
-The second profile follows the same password and confirmation sequence. Ubuntu adds `adrian` to the supplementary group `users` as well.
+The second profile follows the same password and confirmation sequence. Ubuntu adds `labguest` to the supplementary group `users` as well.
 
 ![Confirm the second account](images/confirm-the-second-account.png)
 
 ## 6. Inspect the guest account
 
-`id adrian` returns `gid=1002(guest)` and `100(users)`. This account does not appear in the `sudo` group.
+`id labguest` returns `gid=1002(guest)` and `100(users)`. This account does not appear in the `sudo` group.
 
 ![Inspect the guest account](images/inspect-the-guest-account.png)
 
 ## 7. Correct a misspelled username
 
-During cleanup, `deluser --remove-home adrina` fails because the username is misspelled. The corrected `deluser --remove-home adrian` removes only the temporary account and its home directory.
+During cleanup, `deluser --remove-home labguset` fails because the username is misspelled. The corrected `deluser --remove-home labguest` removes only the temporary account and its home directory.
 
 ![Correct a misspelled username](images/correct-a-misspelled-username.png)
 
@@ -57,3 +59,5 @@ The last command is `deluser --remove-home michael`. The terminal confirms remov
 ![Removing the temporary account](images/removing-the-temporary-account.png)
 
 [Video](https://youtu.be/iDIosMptXyA) · [Commands](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#interfaces-users-and-file-permissions)

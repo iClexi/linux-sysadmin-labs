@@ -2,6 +2,8 @@
 
 # Ubuntu Server, networking and local accounts
 
+> This guide uses sample names for accounts, paths and files that contained personal details. The screenshots hide those details. Keep the same spelling and case throughout the steps.
+
 ## Ubuntu Server in VirtualBox
 
 ### 1. Ubuntu Server installation media
@@ -12,7 +14,7 @@ Start with the [Ubuntu Server download](https://ubuntu.com/download/server). Thi
 
 ### 2. Create the virtual machine
 
-In VirtualBox, select `New` and name the VM. The name in this example is `Ubuntu Server Adrian Lab 1`. VirtualBox identifies Linux and Ubuntu (64-bit).
+In VirtualBox, select `New` and name the VM. The name in this example is `Ubuntu Server Lab 1`. VirtualBox identifies Linux and Ubuntu (64-bit).
 
 ![Create the virtual machine](ubuntu-server/images/create-the-virtual-machine.png)
 
@@ -232,7 +234,7 @@ The session banner identifies Ubuntu 24.04.2 LTS and the running kernel.
 
 ![Dynamic address on enp0s3](ubuntu-server/images/dynamic-address-on-enp0s3.png)
 
-[Video](https://youtu.be/eeVui2rOAEc)
+[Video](https://youtu.be/eeVui2rOAEc) · [Session notes](ubuntu-server/commands.en.txt)
 
 ## Static addressing with Netplan
 
@@ -386,25 +388,25 @@ A trailing backslash leaves the shell waiting for another line. After Ctrl+C, `u
 
 ### 4. Create a group and set it as the primary group
 
-Run `groupadd guest` followed by `adduser --ingroup guest adrian`. The account gets UID 1002, primary group `guest` and home directory `/home/adrian`.
+Run `groupadd guest` followed by `adduser --ingroup guest labguest`. The account gets UID 1002, primary group `guest` and home directory `/home/labguest`.
 
 ![Create a group and set it as the primary group](local-accounts/images/create-a-group-and-set-it-as-the-primary-group.png)
 
 ### 5. Confirm the second account
 
-The second profile follows the same password and confirmation sequence. Ubuntu adds `adrian` to the supplementary group `users` as well.
+The second profile follows the same password and confirmation sequence. Ubuntu adds `labguest` to the supplementary group `users` as well.
 
 ![Confirm the second account](local-accounts/images/confirm-the-second-account.png)
 
 ### 6. Inspect the guest account
 
-`id adrian` returns `gid=1002(guest)` and `100(users)`. This account does not appear in the `sudo` group.
+`id labguest` returns `gid=1002(guest)` and `100(users)`. This account does not appear in the `sudo` group.
 
 ![Inspect the guest account](local-accounts/images/inspect-the-guest-account.png)
 
 ### 7. Correct a misspelled username
 
-During cleanup, `deluser --remove-home adrina` fails because the username is misspelled. The corrected `deluser --remove-home adrian` removes only the temporary account and its home directory.
+During cleanup, `deluser --remove-home labguset` fails because the username is misspelled. The corrected `deluser --remove-home labguest` removes only the temporary account and its home directory.
 
 ![Correct a misspelled username](local-accounts/images/correct-a-misspelled-username.png)
 
@@ -467,3 +469,5 @@ The recording removes the original test directory. The command `ls -ls ~materia2
 ![The resolved home directory](file-permissions/images/the-resolved-home-directory.png)
 
 [Video](https://youtu.be/j5EJpazgL2g) · [Commands](file-permissions/commands.en.txt)
+
+[Module notes](notes/overview.en.md) · [Collection](../../README.md#interfaces-users-and-file-permissions)

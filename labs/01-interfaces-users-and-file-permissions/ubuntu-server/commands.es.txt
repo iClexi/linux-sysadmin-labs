@@ -1,4 +1,10 @@
-Configuración de parámetros de red
+# Los nombres de ejemplo sustituyen a los personales. Usa las mismas rutas y cuentas durante toda la prueba.
+# Apuntes de tres ejercicios posteriores a la instalación. No ejecutes el archivo como un script.
+# Usa una máquina de prueba y la consola local. Quitar una dirección interrumpe la conexión que la utiliza.
+# El segundo ejemplo usa 192.168.1.100/24. La guía de Netplan comprueba 10.0.0.200/24.
+# Las entradas con ^ representan combinaciones de teclado en nano.
+
+# 1. Configuración de red
 
 clear
 ip a
@@ -46,33 +52,29 @@ network:
 netplan apply
 ip a
 
-
-
-
-
-
-Gestion de usuarios
+# 2. Cuentas locales
+# La cuenta temporal michael ya debe existir. Usa solo cuentas desechables propias.
 
 sudo su
 usermod -aG sudo michael
 id michael
 groupadd guest
-adduser --ingroup guest adrian
-id adrian
-deluser --remove-home adrian
+adduser --ingroup guest labguest
+id labguest
+deluser --remove-home labguest
 groupdel guest
-deluser --remove-home Michael
+# En mis apuntes escribí el nombre con mayúscula. La consola confirma la eliminación con el nombre en minúscula.
+# deluser --remove-home Michael
+deluser --remove-home michael
 
-
-
-
-Gestion de Permisos de archivos
+# 3. Permisos de archivos
+# Entre i y esc aparecen las dos líneas de ejemplo que se escriben en vi.
 
 mkdir ~/materia
 vi ~/materia/estudiante.txt
 i
-Michael Robles
-20250845
+Equipo de laboratorio
+LAB-01
 esc
 :wq
 enter
@@ -80,5 +82,6 @@ chmod 700 ~/materia/estudiante.txt
 chmod 070 ~/materia/estudiante.txt
 mkdir ~/materia2
 cp ~/materia/estudiante.txt ~/materia2/
+# Antes de la limpieza, verifica que ~/materia contiene solo los archivos de este ejercicio.
 rm -rf ~/materia
 ls -ld ~/materia2

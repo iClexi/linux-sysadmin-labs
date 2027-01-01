@@ -1,3 +1,6 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# lab01 stands for the account hidden in the screenshots. Replace it with your VM login.
+
 # --- STEP 1: VM configuration in Bridge mode ---
 
 # (This step is in VirtualBox, no code is required, but we document it the same way)
@@ -28,7 +31,7 @@ sudo systemctl status ssh
 # --- STEP 4: Test initial SSH with password ---
 
 # From Windows (PowerShell or CMD):
-ssh michael20250845@10.0.0.154
+ssh lab01@10.0.0.154
 
 # It will ask for your Ubuntu Server user password.
 
@@ -46,10 +49,10 @@ ssh-keygen -t rsa -b 4096 -f $env:USERPROFILE\.ssh\id_rsa_vm
 
 # From PowerShell in Windows:
 type $env:USERPROFILE\.ssh\id_rsa_vm.pub |
-  ssh michael20250845@10.0.0.154 `
+  ssh lab01@10.0.0.154 `
     "mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys; chmod 700 ~/.ssh; chmod 600 ~/.ssh/authorized_keys"
 
-ssh -i $env:USERPROFILE\.ssh\id_rsa_vm michael20250845@10.0.0.154
+ssh -i $env:USERPROFILE\.ssh\id_rsa_vm lab01@10.0.0.154
 
 # --- STEP 7: Verify SSH configuration in Ubuntu ---
 
@@ -68,6 +71,6 @@ sudo systemctl restart ssh
 # --- STEP 8: Test SSH connection without password ---
 
 # From Windows:
-ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" michael20250845@10.0.0.154
+ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" lab01@10.0.0.154
 
 # If everything is fine: access without being prompted for a key

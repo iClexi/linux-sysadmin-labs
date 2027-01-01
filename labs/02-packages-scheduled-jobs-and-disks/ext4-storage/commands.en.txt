@@ -1,54 +1,41 @@
-# Be superuser
+# Sample names replace personal details. Use the same paths and accounts throughout the test.
+# Recording on a test VM with a separate blank 20 GB disk on SATA port 1.
+# Identify the target on your machine. Writing or formatting can destroy data.
 sudo su
-
-# View current disks and partitions
 lsblk
-fdisk -l
-
-# Create partition in /dev/sdb
+# Here sda contained /boot and the root volume. The empty test disk was sdb.
 fdisk /dev/sdb
-# n → new partition
-# p → primary
-# ENTER → default start
-# ENTER → default end
-# ENTER → confirm
-# w → save changes
+# Inside fdisk, press n, then p, then Enter for partition number 1.
+# Enter accepted first sector 2048. Typing w at Last sector repeated the prompt.
+# Enter accepted last sector 41943039. I checked the new 20 GiB partition.
+# At Command (m for help), w wrote the table to the test disk.
 
-# Verify new partition
-lsblk
-fdisk -l
-
-# Format as EXT4
+# Formatting erases data. I used only the new partition on the empty disk.
 mkfs.ext4 /dev/sdb1
+mkdir ~/DiscoLab
+mount /dev/sdb1 ~/DiscoLab
+cd ~/DiscoLab
+touch volume-test.txt
+ls
+# volume-test.txt  lost+found
 
-# Confirm file system type
-blkid /dev/sdb1
-
-# Create mount folder
-mkdir ~/DiscoAdrian
-
-# Mount disk in folder
-mount /dev/sdb1 ~/DiscoAdrian
-
-# View space usage
-df -h ~/DiscoAdrian
-
-# Enter and create file
-cd ~/DiscoAdrian
-touch AdrianAlcantara.txt
-
-# Return to home
+# Leave the mounted directory before unmounting.
+cd ~/DiscoLab
 cd ~
-
-# Unmount disk
-umount ~/DiscoAdrian
-
-# Mount in /mnt
+# unmount ~/DiscoLab  → Command 'unmount' not found
+umount ~/DiscoLab
+# Check that /mnt is available. Mount the same partition without formatting again.
 mount /dev/sdb1 /mnt
-
-# View content and usage
 ls /mnt
-df -h /mnt
+# volume-test.txt  lost+found
+history
 
-# Test file reading
-cat /mnt/AdrianAlcantara.txt
+# Additional checks from the notes. They do not appear in the recorded sequence.
+# Inspect the partition table and filesystem after creating them.
+fdisk -l
+blkid /dev/sdb1
+# Run each disk usage check while the corresponding mount point is active.
+df -h ~/DiscoLab
+df -h /mnt
+# A file created with touch can be empty, so cat may print nothing.
+cat /mnt/volume-test.txt

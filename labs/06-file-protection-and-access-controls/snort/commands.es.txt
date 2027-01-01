@@ -1,3 +1,5 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+
 # Instalar Snort
 sudo apt update
 sudo apt install -y snort

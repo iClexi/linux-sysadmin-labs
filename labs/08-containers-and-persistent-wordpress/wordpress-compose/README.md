@@ -2,11 +2,15 @@
 
 # WordPress with Docker Compose
 
+The database and the web application have separate startup checks. On a shared host, choose a free port for WordPress before interrupting another service.
+
 ## 1. Permission denied by the Docker API
 
 Compose cannot read the Docker API version and reports `PermissionError(13, 'Permission denied')`.
 
 ![Permission denied by the Docker API](images/permission-denied-by-the-docker-api.png)
+
+[Open the full-size screenshot](images/permission-denied-by-the-docker-api.png)
 
 ## 2. Port conflict on 8000
 
@@ -20,16 +24,24 @@ After `sudo docker-compose up`, the database container `wp_db` is current. WordP
 
 ![Process ID and container ID](images/process-id-and-container-id.png)
 
-## 4. WordPress installation in the browser
+## 4. Check the database before opening WordPress
+
+In the next Compose log, `wp_db` reports `mysqld: ready for connections.` This is the database check. I then opened WordPress in the browser to check the web service.
+
+![Check the database before opening WordPress](images/check-mysql-readiness.png)
+
+## 5. WordPress installation in the browser
 
 The web server now responds with the WordPress language selector.
 
 ![WordPress installation in the browser](images/wordpress-installation-in-the-browser.png)
 
-## 5. The WordPress dashboard
+## 6. The WordPress dashboard
 
-The administrator dashboard loads and identifies the installed version as WordPress `6.8.2`.
+I opened the dashboard and saw `Welcome to WordPress!`. The `Learn more about the 6.8.2 version.` link points to information about that release. Check the Updates screen in the dashboard to confirm the installed version.
 
 ![The WordPress dashboard](images/the-wordpress-dashboard.png)
 
-[Video](https://youtu.be/eQ6FjgvSb0M) · [Commands](commands.en.txt)
+[Video](https://youtu.be/eQ6FjgvSb0M) · [Notes and commands](commands.en.txt)
+
+[Containers and persistent storage](../README.md) · [Collection](../../../README.md#containers-and-persistent-wordpress)

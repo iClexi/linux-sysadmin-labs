@@ -4,6 +4,8 @@
 
 Usé Ubuntu Server y Rocky Linux para alojar servicios web, compartir almacenamiento y automatizar la administración de equipos Linux y Windows. Las guías siguen las configuraciones que grabé, con los errores que encontré y los resultados de cada prueba.
 
+> Para proteger los datos personales, esta guía usa nombres de ejemplo en las cuentas, rutas y archivos afectados. Las capturas ocultan esos datos. Conserva las mayúsculas y usa el mismo nombre en cada paso.
+
 - [Referencia de comandos de Ubuntu](#ubuntu-terminal)
 - [Ubuntu Server, redes y cuentas locales](#interfaces-users-and-file-permissions)
 - [Paquetes, programación de procesos y almacenamiento](#packages-scheduled-jobs-and-disks)
@@ -666,6 +668,8 @@ apt-get -s purge net-tools | tail -n 8
 
 [Referencia de comandos](labs/00-ubuntu-command-reference/ubuntu-terminal/commands.es.txt)
 
+[Guía del módulo](labs/00-ubuntu-command-reference/README.es.md)
+
 <a id="interfaces-users-and-file-permissions"></a>
 
 ## Ubuntu Server, redes y cuentas locales
@@ -680,7 +684,7 @@ El punto de partida es la [descarga de Ubuntu Server](https://ubuntu.com/downloa
 
 #### 2. Crear la máquina virtual
 
-En VirtualBox, elige `Nueva` y asigna un nombre a la máquina. En el video se llama `Ubuntu Server Adrian Lab 1`. VirtualBox identifica Linux y Ubuntu de 64 bits.
+En VirtualBox, elige `Nueva` y asigna un nombre a la máquina. En esta guía usaremos `Ubuntu Server Lab 1`. VirtualBox identifica Linux y Ubuntu de 64 bits.
 
 ![Crear la máquina virtual](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/create-the-virtual-machine.png)
 
@@ -900,7 +904,7 @@ La sesión identifica Ubuntu 24.04.2 LTS y la versión del kernel en uso.
 
 ![Dirección dinámica en enp0s3](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/dynamic-address-on-enp0s3.png)
 
-[Video](https://youtu.be/eeVui2rOAEc)
+[Video](https://youtu.be/eeVui2rOAEc) · [Apuntes de la sesión](labs/01-interfaces-users-and-file-permissions/ubuntu-server/commands.es.txt)
 
 ### Dirección IP estática con Netplan
 
@@ -1054,25 +1058,25 @@ Una barra invertida al final deja la consola a la espera de otra línea. Tras pu
 
 #### 4. Crear un grupo y asignarlo como principal
 
-Ejecuta `groupadd guest` y luego `adduser --ingroup guest adrian`. La cuenta recibe el UID 1002, el grupo principal `guest` y el directorio personal `/home/adrian`.
+Ejecuta `groupadd guest` y luego `adduser --ingroup guest labguest`. La cuenta recibe el UID 1002, el grupo principal `guest` y el directorio personal `/home/labguest`.
 
 ![Crear un grupo y asignarlo como principal](labs/01-interfaces-users-and-file-permissions/local-accounts/images/create-a-group-and-set-it-as-the-primary-group.png)
 
 #### 5. Confirmar la segunda cuenta
 
-La segunda cuenta sigue la misma secuencia de contraseña y confirmación. Ubuntu también añade a `adrian` al grupo suplementario `users`.
+La segunda cuenta sigue la misma secuencia de contraseña y confirmación. Ubuntu también añade a `labguest` al grupo suplementario `users`.
 
 ![Confirmar la segunda cuenta](labs/01-interfaces-users-and-file-permissions/local-accounts/images/confirm-the-second-account.png)
 
 #### 6. Consultar los grupos de la cuenta invitada
 
-`id adrian` devuelve `gid=1002(guest)` y `100(users)`. La cuenta no aparece en el grupo `sudo`.
+`id labguest` devuelve `gid=1002(guest)` y `100(users)`. La cuenta no aparece en el grupo `sudo`.
 
 ![Consultar los grupos de la cuenta invitada](labs/01-interfaces-users-and-file-permissions/local-accounts/images/inspect-the-guest-account.png)
 
 #### 7. Corregir el nombre de usuario
 
-Durante la limpieza, `deluser --remove-home adrina` falla porque el nombre está mal escrito. Al usar `deluser --remove-home adrian` se eliminan la cuenta temporal y su directorio personal.
+Durante la limpieza, `deluser --remove-home labguset` falla porque el nombre está mal escrito. Al usar `deluser --remove-home labguest` se eliminan la cuenta temporal y su directorio personal.
 
 ![Corregir el nombre de usuario](labs/01-interfaces-users-and-file-permissions/local-accounts/images/correct-a-misspelled-username.png)
 
@@ -1136,81 +1140,887 @@ En el video se elimina la carpeta original de prueba. El comando `ls -ls ~materi
 
 [Video](https://youtu.be/j5EJpazgL2g) · [Comandos](labs/01-interfaces-users-and-file-permissions/file-permissions/commands.es.txt)
 
+[Guía del módulo](labs/01-interfaces-users-and-file-permissions/README.es.md)
+
 <a id="packages-scheduled-jobs-and-disks"></a>
 
 ## Paquetes, programación de procesos y almacenamiento
 
+[Abrir el módulo 02](labs/02-packages-scheduled-jobs-and-disks/README.es.md) · [Apuntes del módulo](labs/02-packages-scheduled-jobs-and-disks/notes/overview.es.md)
+
 ### Repositorios de APT y actualización de paquetes
 
-#### 1. El repositorio de Noble devuelve HTTP 404
+#### Interpretar los dos avisos de APT
 
-`apt update` alcanza los repositorios de Ubuntu, pero el PPA de Bashtop devuelve `404 Not Found` para Noble. El fallo corresponde a una fuente concreta.
+##### 1. Abrir una consola de administrador
 
-![El repositorio de Noble devuelve HTTP 404](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/noble-repository-returns-http-404.png)
+Abrí una consola de administrador en una máquina virtual de prueba con Ubuntu Server. Comprueba el equipo y la cuenta antes de modificar paquetes u orígenes.
 
-#### 2. Búsqueda del paquete después de desinstalarlo
+```bash
+sudo su
+```
 
-`apt-cache search bashtop` todavía muestra el paquete aunque ejecutar `bashtop` devuelve `command not found`. Que el paquete aparezca en la búsqueda no demuestra que esté instalado.
+![Abrir una consola de administrador](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/open-a-root-shell.png)
 
-![Búsqueda del paquete después de desinstalarlo](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/package-search-after-removal.png)
+##### 2. Actualizar los índices de paquetes
 
-#### 3. Retirada del PPA de Bashtop
+Actualicé los índices. Los servidores de Ubuntu respondieron para `noble`, `noble-updates`, `noble-backports` y `noble-security`.
 
-Se ejecuta `add-apt-repository --remove ppa:bashtop-monitor/bashtop -y`. APT identifica la fuente de Noble y elimina la entrada correspondiente.
+```bash
+apt update
+```
 
-![Retirada del PPA de Bashtop](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/removal-of-the-bashtop-ppa.png)
+![Actualizar los índices de paquetes](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/refresh-the-package-indexes.png)
 
-#### 4. Ocho actualizaciones aplazadas por la distribución gradual
+##### 3. Localizar la URL que falla
 
-`apt list --upgradable` enumera ocho paquetes. Después, `apt upgrade` informa que se aplazaron por la distribución gradual. Es un resultado distinto del error del PPA.
+La línea `Err:6` identifica el PPA de Bashtop. La petición de `noble Release` devolvió `404 Not Found`.
 
-![Ocho actualizaciones aplazadas por la distribución gradual](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/eight-updates-deferred-by-phasing.png)
+![Localizar la URL que falla](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/noble-repository-returns-http-404.png)
 
-[Video](https://youtu.be/EKsQEwFZpT0) · [Comandos](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/commands.es.txt)
+##### 4. Ver por qué APT desactiva el origen
+
+APT indica que el repositorio carece del archivo `Release`. Por defecto desactiva las actualizaciones desde ese origen. Mantuve la verificación activa y busqué la entrada.
+
+![Ver por qué APT desactiva el origen](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-why-apt-disables-the-source.png)
+
+##### 5. Consultar la actualización propuesta
+
+Pedí la actualización con los índices disponibles. APT leyó las listas de paquetes y calculó las dependencias.
+
+```bash
+apt upgrade
+```
+
+![Consultar la actualización propuesta](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/check-the-proposed-upgrade.png)
+
+##### 6. Reconocer el despliegue gradual
+
+APT aplazó ocho paquetes, entre ellos `openssh-client`, por el despliegue gradual. Anoté la cifra para compararla con el resultado tras retirar el PPA.
+
+![Reconocer el despliegue gradual](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/spot-the-phased-rollout.png)
+
+#### Localizar el archivo de cada repositorio
+
+##### 7. Localizar el archivo de orígenes de Ubuntu
+
+En esta máquina, `/etc/apt/sources.list` remite a `/etc/apt/sources.list.d/ubuntu.sources`. Ese archivo contiene las entradas de Ubuntu.
+
+```bash
+cat /etc/apt/sources.list
+```
+
+![Localizar el archivo de orígenes de Ubuntu](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/locate-the-ubuntu-sources-file.png)
+
+##### 8. Reconocer el error de ruta
+
+Probé `cat /etc/apt/sources.list/*` y recibí `Not a directory`. Había tratado el archivo como directorio y faltaba la terminación `.d`.
+
+![Reconocer el error de ruta](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/recognize-a-file-path-error.png)
+
+##### 9. Identificar el PPA por su URI
+
+Añadí `.d` y leí los archivos del directorio. La URI de Launchpad, la distribución `noble` y el componente `main` identifican el origen de Bashtop que falló.
+
+```bash
+cat /etc/apt/sources.list.d/*
+```
+
+![Identificar el PPA por su URI](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/match-the-ppa-by-uri.png)
+
+##### 10. Revisar el repositorio principal de Ubuntu
+
+El archivo de Ubuntu incluye `noble`, `noble-updates` y `noble-backports`. El campo `Signed-By` apunta al llavero de Ubuntu.
+
+![Revisar el repositorio principal de Ubuntu](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-the-ubuntu-archive-entry.png)
+
+##### 11. Identificar el origen de seguridad
+
+La entrada `noble-security` usa `security.ubuntu.com`. Consérvala.
+
+![Identificar el origen de seguridad](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/locate-the-security-suite.png)
+
+##### 12. Interpretar el error de directorio
+
+Después probé `cat /etc/apt/sources.list.d/` sin indicar un archivo. Al ver `Is a directory`, cambié a `ls` para consultar los nombres.
+
+![Interpretar el error de directorio](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-the-directory-error.png)
+
+##### 13. Encontrar el archivo del PPA
+
+El PPA está en `bashtop-monitor-ubuntu-bashtop-noble.sources`. Ubuntu guarda sus propios orígenes por separado.
+
+```bash
+ls /etc/apt/sources.list.d/
+```
+
+![Encontrar el archivo del PPA](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/find-the-exact-ppa-filename.png)
+
+#### Quitar el paquete y revisar el origen
+
+##### 14. Purgar la copia instalada
+
+En la máquina de prueba purgué Bashtop con confirmación automática. APT mostró `Removing bashtop (0.9.25-1)` y calculó que liberaría 255 kB. Revisa la lista de paquetes antes de usar `-y` en otro equipo.
+
+```bash
+apt purge bashtop -y
+```
+
+![Purgar la copia instalada](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/purge-the-installed-copy.png)
+
+##### 15. Comprobar qué archivo permanece
+
+Volví a listar el directorio. El archivo `.sources` de Bashtop seguía allí tras la purga. La aplicación se había eliminado y el PPA seguía configurado.
+
+```bash
+ls /etc/apt/sources.list.d/
+```
+
+![Comprobar qué archivo permanece](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/check-which-file-remains.png)
+
+##### 16. Probar el comando eliminado
+
+La consola devuelve `Command 'bashtop' not found` y propone opciones de instalación.
+
+```bash
+bashtop
+```
+
+![Probar el comando eliminado](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/try-the-removed-command.png)
+
+##### 17. Confirmar el estado del paquete
+
+Repetí `apt purge bashtop`. APT indicó `Package 'bashtop' is not installed, so not removed` y siguió mostrando `python3-psutil` como dependencia en desuso.
+
+![Confirmar el estado del paquete](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/confirm-the-package-state.png)
+
+#### Instalar Bashtop desde Ubuntu
+
+##### 18. Buscar en la caché de paquetes
+
+La búsqueda aún devolvía `bashtop`, `bpytop` y `btop`. La caché muestra paquetes disponibles incluso después de desinstalarlos. Elegí `bashtop` para comprobar de dónde se descargaba.
+
+```bash
+apt-cache search bashtop
+```
+
+![Buscar en la caché de paquetes](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/package-search-after-removal.png)
+
+##### 19. Comprobar el origen de la descarga
+
+La línea `Get:1` muestra una descarga de 55,5 kB desde `do.archive.ubuntu.com`, sección `noble/universe`. Ubuntu ofrece la versión 0.9.25-1.
+
+```bash
+apt install bashtop
+```
+
+![Comprobar el origen de la descarga](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/check-the-download-source.png)
+
+##### 20. Seguir la configuración del paquete
+
+APT desempaquetó y configuró Bashtop. Las últimas líneas indican que el kernel estaba actualizado y que ningún servicio necesitaba reiniciarse.
+
+![Seguir la configuración del paquete](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/follow-package-configuration.png)
+
+#### Interpretar el monitor de recursos
+
+##### 21. Ejecutar el programa instalado
+
+Ejecuté la misma orden que había fallado tras la purga. Esta vez se abrió el monitor.
+
+```bash
+bashtop
+```
+
+![Ejecutar el programa instalado](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/run-the-installed-program.png)
+
+##### 22. Observar el inicio del monitor
+
+La pantalla de inicio muestra la creación del coproceso de `psutil`.
+
+![Observar el inicio del monitor](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/watch-the-monitor-initialize.png)
+
+##### 23. Consultar la carga por núcleo
+
+El panel superior separa los dos núcleos virtuales y muestra al lado los promedios de carga.
+
+![Consultar la carga por núcleo](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-cpu-load-by-core.png)
+
+##### 24. Comparar memoria y almacenamiento
+
+Bashtop muestra 1,92 GiB de RAM y un volumen raíz de 11,1 GiB. Las barras de cada disco indican el espacio usado y libre.
+
+![Comparar memoria y almacenamiento](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/compare-memory-and-storage.png)
+
+##### 25. Consultar el tráfico de red
+
+En `enp0s3` la descarga era de 1,00 KiB/s y el total recibido alcanzaba 5,25 MiB. Compara la velocidad del momento con el total acumulado.
+
+![Consultar el tráfico de red](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/inspect-network-traffic.png)
+
+##### 26. Leer la tabla de procesos
+
+El panel derecho muestra el PID, el programa, los argumentos, el usuario y el consumo de cada proceso.
+
+![Leer la tabla de procesos](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-the-process-table.png)
+
+##### 27. Abrir el proceso de Bashtop
+
+Seleccioné el PID 1841 de esta máquina. El panel de detalle muestra `bash /usr/bin/bashtop`, su proceso padre y el tiempo transcurrido. El PID puede variar en otra sesión.
+
+![Abrir el proceso de Bashtop](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/open-the-bashtop-process.png)
+
+##### 28. Desplazarse por la lista de procesos
+
+Me desplacé hasta los procesos del kernel. El panel de detalle seguía mostrando Bashtop y pude compararlo con los demás procesos.
+
+![Desplazarse por la lista de procesos](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/scroll-through-the-process-list.png)
+
+##### 29. Inspeccionar un proceso del kernel
+
+Al seleccionar el PID 427, el proceso padre cambia a `kthreadd` y se muestra el estado de ese proceso.
+
+![Inspeccionar un proceso del kernel](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/inspect-a-kernel-worker.png)
+
+##### 30. Revisar el progreso de inicio
+
+La pantalla de inicio muestra la comprobación de herramientas, la recogida de datos y el dibujo de la interfaz.
+
+![Revisar el progreso de inicio](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/check-startup-progress.png)
+
+##### 31. Volver a la consola
+
+Cierra el monitor. Vuelve a aparecer el indicador del administrador.
+
+![Volver a la consola](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/return-to-the-shell.png)
+
+#### Cancelar una purga y después confirmarla
+
+##### 32. Revisar la purga propuesta
+
+Omite `-y` para ver la lista de paquetes y la pregunta de confirmación antes de continuar.
+
+```bash
+apt purge bashtop
+```
+
+![Revisar la purga propuesta](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/review-the-proposed-purge.png)
+
+##### 33. Rechazar el cambio
+
+Responde `n`. APT muestra `Abort.` y conserva el paquete instalado.
+
+![Rechazar el cambio](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/decline-the-change.png)
+
+##### 34. Confirmar la purga automáticamente
+
+Tras revisar la lista, la segunda ejecución usa `-y`. Ahora la salida incluye `Removing bashtop`.
+
+```bash
+apt purge bashtop -y
+```
+
+![Confirmar la purga automáticamente](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/confirm-the-purge-automatically.png)
+
+##### 35. Eliminar la dependencia en desuso
+
+APT eliminó `python3-psutil`, la única dependencia en desuso que enumeró en esta máquina. Revisa la lista sin `-y` antes de aceptar la eliminación automática en otro equipo.
+
+```bash
+apt autoremove -y
+```
+
+![Eliminar la dependencia en desuso](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/remove-the-unused-dependency.png)
+
+#### Retirar el PPA y repetir las dos comprobaciones
+
+##### 36. Seleccionar el origen obsoleto
+
+Comprobé que la URI de Launchpad y la distribución `noble` coincidían con el error inicial. Después retiré el PPA de Bashtop por su nombre. Esta operación cambia los orígenes configurados.
+
+```bash
+add-apt-repository --remove ppa:bashtop-monitor/bashtop -y
+```
+
+![Seleccionar el origen obsoleto](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/target-the-obsolete-source.png)
+
+##### 37. Verificar la retirada de la entrada del PPA
+
+La salida indica `Removing entry from /etc/apt/sources.list.d/bashtop-monitor-ubuntu-bashtop-noble.sources`. La herramienta actualizó después los índices restantes.
+
+![Verificar la retirada de la entrada del PPA](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/removal-of-the-bashtop-ppa.png)
+
+##### 38. Repetir la actualización inicial
+
+Los cuatro orígenes de Ubuntu responden. Desaparecen la URL de Bashtop y el error del archivo Release.
+
+```bash
+apt update
+```
+
+![Repetir la actualización inicial](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/repeat-the-original-update.png)
+
+##### 39. Enumerar las versiones pendientes
+
+Compara cada versión candidata con la instalada. Ocho paquetes siguen teniendo versiones más recientes disponibles.
+
+```bash
+apt list --upgradable
+```
+
+![Enumerar las versiones pendientes](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/list-the-pending-versions.png)
+
+##### 40. Comprobar qué sigue aplazado
+
+El resultado sigue siendo `0 upgraded` y `8 not upgraded`. APT atribuye el aplazamiento al despliegue gradual. Al retirar el PPA desapareció el error 404 y las mismas ocho actualizaciones siguieron pendientes.
+
+```bash
+apt upgrade
+```
+
+![Comprobar qué sigue aplazado](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/eight-updates-deferred-by-phasing.png)
+
+[Video](https://youtu.be/EKsQEwFZpT0) · [Comandos](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/commands.es.txt) · [Abrir este tema](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/README.es.md)
 
 ### Programación de procesos con cron y at
 
-#### 1. Mantenimiento diario a las 23:00
+#### Programar una actualización diaria
 
-La entrada `0 23 * * * apt update && apt upgrade -y` programa la actualización diaria a las 23:00. El segundo comando depende de que el primero termine correctamente.
+##### 1. Comprobar la cuenta activa
 
-![Mantenimiento diario a las 23:00](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/daily-maintenance-at-23-00.png)
+Abrí una consola de administrador en una máquina virtual desechable con Ubuntu. El crontab pertenece a la cuenta que lo edita, por lo que estas tareas se ejecutarían con privilegios de administrador.
 
-#### 2. Crontab guardado y disponibilidad de at
+```bash
+sudo su
+```
 
-La terminal confirma que se instaló el nuevo crontab. `apt install at -y` informa que ya estaba instalada la versión disponible más reciente de `at`.
+![Comprobar la cuenta activa](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/check-the-active-account.png)
 
-![Crontab guardado y disponibilidad de at](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/crontab-saved-and-at-installed.png)
+##### 2. Abrir el editor de crontab
 
-#### 3. Proceso de una sola ejecución y hora programada
+Usa la opción de edición. En este equipo se abre GNU nano 7.2.
 
-`at now + 1 minute` acepta la tarea 3 y avisa que usará `/bin/sh`. Después se compara `date` con la hora programada y se ejecuta `ls /tmp`. La limpieza de esta VM borra archivos temporales. Evita repetirla en un equipo compartido.
+```bash
+crontab -e
+```
 
-![Proceso de una sola ejecución y hora programada](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/one-time-job-and-execution-time.png)
+![Abrir el editor de crontab](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/open-the-crontab-editor.png)
 
-[Video](https://youtu.be/sO5N1mu0BIA) · [Comandos](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/commands.es.txt)
+##### 3. Revisar las entradas existentes
+
+GNU nano 7.2 abrió un crontab que ya contenía los dos horarios. Volví a escribirlos uno por uno para esta prueba. Conserva las demás entradas cuando edites tu propio archivo.
+
+![Revisar las entradas existentes](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/inspect-the-existing-entries.png)
+
+##### 4. Identificar los cinco campos de tiempo
+
+De izquierda a derecha se indican los minutos, la hora, el día del mes, el mes y el día de la semana. Un asterisco admite cualquier valor en su campo.
+
+![Identificar los cinco campos de tiempo](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/identify-the-five-time-fields.png)
+
+##### 5. Preparar la secuencia de comandos
+
+El operador `&&` ejecuta la actualización de paquetes solo si se renuevan los índices correctamente. Con cinco asteriscos se ejecutaría cada minuto. Ajusta la hora antes de guardar.
+
+![Preparar la secuencia de comandos](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/draft-the-command-chain.png)
+
+##### 6. Fijar los minutos y la hora
+
+Escribí `0 23` para los minutos y la hora. La línea aún estaba incompleta. Después de la hora deben ir tres campos `*` para que la tarea sea diaria.
+
+![Fijar los minutos y la hora](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/set-the-minute-and-hour.png)
+
+##### 7. Revisar la entrada diaria completa
+
+Revisé los cinco campos y el espacio antes de `apt`. La entrada programa una actualización diaria a las 23:00 del servidor. La opción `-y` acepta la actualización automáticamente.
+
+```cron
+0 23 * * * apt update && apt upgrade -y
+```
+
+![Revisar la entrada diaria completa](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/daily-maintenance-at-23-00.png)
+
+##### 8. Guardar el archivo temporal
+
+En nano, pulsa Ctrl+X, confirma los cambios y acepta el nombre temporal con Intro. Comprobé la línea guardada al volver a abrir el editor.
+
+![Guardar el archivo temporal](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/save-the-temporary-file.png)
+
+#### Añadir un reinicio semanal
+
+##### 9. Volver a abrir el mismo crontab
+
+Abre de nuevo el editor con la misma cuenta para colocar el reinicio semanal debajo de la actualización diaria.
+
+```bash
+crontab -e
+```
+
+![Volver a abrir el mismo crontab](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/reopen-the-same-crontab.png)
+
+##### 10. Comprobar que se guardó la actualización
+
+La línea de la actualización sigue ahí. Pasa a la línea siguiente para añadir el segundo horario.
+
+![Comprobar que se guardó la actualización](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/verify-that-the-update-persisted.png)
+
+##### 11. Elegir la hora del reinicio
+
+Escribí `0 3` para las 03:00. Un reinicio interrumpe las sesiones y servicios activos. Limita este ejemplo a una máquina virtual desechable y reserva una ventana de mantenimiento antes de cualquier reinicio real.
+
+![Elegir la hora del reinicio](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/choose-an-early-restart-time.png)
+
+##### 12. Limitar el reinicio al domingo
+
+Escribe asteriscos para el día del mes y el mes. El último `0` selecciona el domingo.
+
+![Limitar el reinicio al domingo](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/limit-the-restart-to-sunday.png)
+
+##### 13. Detectar la letra sobrante
+
+El borrador termina en `/sbin/rebootg`. La `g` sobrante cambia el nombre del ejecutable.
+
+![Detectar la letra sobrante](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/spot-the-extra-letter.png)
+
+##### 14. Corregir la ruta del ejecutable
+
+Eliminé la `g` sobrante antes de guardar. Con `/sbin/reboot`, la segunda línea programa un reinicio cada domingo a las 03:00.
+
+```cron
+0 3 * * 0 /sbin/reboot
+```
+
+![Corregir la ruta del ejecutable](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/correct-the-executable-path.png)
+
+##### 15. Guardar ambos horarios
+
+Vuelve a confirmar el nombre del archivo. Nano usa otro archivo temporal en esta edición.
+
+![Guardar ambos horarios](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/save-both-schedules.png)
+
+#### Comprobar los horarios guardados y preparar at
+
+##### 16. Leer la confirmación de instalación
+
+El mensaje `crontab: installing new crontab` confirma la instalación. La grabación termina sin mostrar la ejecución de la actualización nocturna ni del reinicio del domingo.
+
+![Leer la confirmación de instalación](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/read-the-installation-confirmation.png)
+
+##### 17. Comprobar si at está instalado
+
+APT indica que `at` ya está en la versión 3.2.5-2.1ubuntu3. No hace falta instalar otro paquete.
+
+```bash
+apt install at -y
+```
+
+![Comprobar si at está instalado](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/crontab-saved-and-at-installed.png)
+
+##### 18. Habilitar e iniciar atd
+
+Pedí que el servicio se activara al arrancar y que se iniciara de inmediato con `--now`. La salida muestra que systemd sincroniza `atd.service` con el script de arranque.
+
+```bash
+systemctl enable --now atd
+```
+
+![Habilitar e iniciar atd](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/enable-and-start-atd.png)
+
+##### 19. Revisar primero el directorio temporal
+
+Antes de programar la tarea consulté `/tmp`. Contenía `snap-private-tmp` y varios directorios con el prefijo `systemd-private-`. Borrar archivos temporales puede interrumpir servicios activos.
+
+```bash
+ls /tmp
+```
+
+![Revisar primero el directorio temporal](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/inspect-the-temporary-directory-first.png)
+
+#### Contrastar una tarea puntual con el reloj
+
+##### 20. Enviar una orden para una sola ejecución
+
+**Solo en una máquina virtual desechable. No repitas esta limpieza.** Envié una orden de borrado a `at now + 1 minute`. La consola expandió el comodín `/tmp/*` sin comillas al enviar la orden. El ejemplo que sigue a la comprobación final guarda la hora en un archivo de prueba.
+
+![Enviar una orden para una sola ejecución](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/submit-a-one-time-job.png)
+
+##### 21. Identificar el número de tarea y el intérprete
+
+El aviso identifica `/bin/sh` como intérprete. La siguiente línea muestra `job 3 at Thu Jun  5 21:51:00 2025`. Así se comprueba que `at` aceptó la solicitud.
+
+![Identificar el número de tarea y el intérprete](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/one-time-job-and-execution-time.png)
+
+##### 22. Comparar el reloj del sistema
+
+Consulté el reloj del servidor. Marcaba `09:51:15 PM AST`, quince segundos después de la hora programada de las 21:51:00.
+
+```bash
+date
+```
+
+![Comparar el reloj del sistema](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/compare-the-system-clock.png)
+
+##### 23. Comparar el segundo listado del directorio
+
+El segundo `ls /tmp` devolvió el indicador sin listar entradas. Habían desaparecido los nombres visibles, un resultado compatible con la limpieza programada. `ls` sin opciones omite los archivos ocultos y la grabación no muestra el código de salida de la tarea.
+
+```bash
+ls /tmp
+```
+
+![Comparar el segundo listado del directorio](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/read-the-second-directory-listing.png)
+
+#### Prueba opcional con un archivo de fecha y hora
+
+Este ejemplo es independiente de la grabación. Usa una cuenta de prueba sin privilegios y un nombre de archivo nuevo. Envía la tarea y consulta la cola con `atq`.
+
+```bash
+echo 'date > "$HOME/at-demo.txt"' | at now + 1 minute
+atq
+```
+
+Pasada la hora programada, ejecuta `cat "$HOME/at-demo.txt"`. La fecha en el archivo permite comprobar que se ejecutó la orden.
+
+[Video](https://youtu.be/sO5N1mu0BIA) · [Comandos](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/commands.es.txt) · [Abrir este tema](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/README.es.md)
 
 ### Particiones y montaje de un volumen ext4
 
-#### 1. Tabla de particiones y sistema de archivos ext4
+#### Crear un disco virtual vacío
 
-La VM informa de una partición nueva de 20 GiB. Tras escribir la tabla con `fdisk`, `mkfs.ext4 /dev/sdb1` crea el sistema de archivos. El formateo sustituye el contenido de la partición elegida.
+##### 1. Identificar el disco del sistema
 
-![Tabla de particiones y sistema de archivos ext4](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/partition-table-and-ext4-filesystem.png)
+Usé una máquina virtual de VirtualBox apagada. El disco del sistema Ubuntu ocupaba el puerto SATA 0 y tenía 25 GB. Consérvalo intacto y usa otro disco vacío para esta prueba.
 
-#### 2. Escritura de un archivo en el volumen montado
+![Identificar el disco del sistema](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/identify-the-system-disk.png)
 
-`mount /dev/sdb1 ~/DiscoAdrian` monta el disco. Tras `touch AdrianAlcantara.txt`, el listado muestra el archivo nuevo junto a `lost+found`.
+##### 2. Abrir la configuración de la máquina virtual
 
-![Escritura de un archivo en el volumen montado](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/a-file-written-to-the-mounted-volume.png)
+Abre la configuración de la máquina virtual y entra en **Almacenamiento** en la columna izquierda. La máquina de la captura usa la vista de experto.
 
-#### 3. Corrección del comando de desmontaje
+![Abrir la configuración de la máquina virtual](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/open-the-vm-settings.png)
 
-El historial conserva un error útil. Falló `unmount` y se usó `umount ~/DiscoAdrian`. Las dos últimas comprobaciones fueron `mount /dev/sdb1 /mnt` y `ls /mnt`.
+##### 3. Localizar los controladores de almacenamiento
 
-![Corrección del comando de desmontaje](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/the-correct-unmount-command.png)
+El controlador IDE contiene la imagen de la unidad óptica. El VDI de Ubuntu está en SATA.
 
-[Video](https://youtu.be/UOFuyTB9POw) · [Comandos](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/commands.es.txt)
+![Localizar los controladores de almacenamiento](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/find-the-storage-controllers.png)
+
+##### 4. Elegir el tipo de unidad
+
+Seleccioné SATA y abrí el menú para añadir una unidad. Elige **Disco duro** para abrir el selector de discos.
+
+![Elegir el tipo de unidad](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/choose-hard-disk.png)
+
+##### 5. Iniciar el asistente de discos
+
+En el selector de discos, usa Crear para generar una imagen nueva. La opción Añadir registraría una que ya existe.
+
+![Iniciar el asistente de discos](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/start-the-disk-wizard.png)
+
+##### 6. Revisar el nombre y el tamaño propuestos
+
+El asistente propone inicialmente 25 GB. Abre el selector de carpetas para dar al disco nuevo un nombre propio.
+
+![Revisar el nombre y el tamaño propuestos](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/inspect-the-proposed-file-and-size.png)
+
+##### 7. Asignar nombre al nuevo VDI
+
+Guardé el archivo nuevo como `DATA LAB 2.vdi`. El nombre permite distinguirlo de la imagen del sistema y del archivo anterior `DATA.vdi` que aparece en el selector.
+
+![Asignar nombre al nuevo VDI](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/name-the-new-vdi.png)
+
+##### 8. Ajustar la capacidad virtual a 20 GB
+
+Elige VDI y deja desmarcada la reserva anticipada de todo el espacio. Al finalizar se crea una imagen de tamaño dinámico.
+
+![Ajustar la capacidad virtual a 20 GB](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/set-a-20-gb-virtual-capacity.png)
+
+##### 9. Verificar el medio recién creado
+
+En la lista de discos sin conectar, la entrada nueva muestra 20 GB de capacidad virtual y apenas 2 MB ocupados en el anfitrión.
+
+![Verificar el medio recién creado](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/verify-the-new-medium.png)
+
+#### Conectar el VDI al controlador correcto
+
+##### 10. Comprobar si el disco quedó conectado
+
+Al volver al almacenamiento, en SATA solo aparece la imagen de Ubuntu. El VDI ya existe, pero aún falta conectarlo a la máquina.
+
+![Comprobar si el disco quedó conectado](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/check-whether-the-disk-is-attached.png)
+
+##### 11. Detectar la primera conexión en IDE
+
+La primera vez conecté `DATA LAB 2.vdi` en IDE, encima de la imagen óptica. El disco del sistema seguía en SATA. Corregí la conexión antes de arrancar.
+
+![Detectar la primera conexión en IDE](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/notice-the-first-attachment-under-ide.png)
+
+##### 12. Confirmar la unidad seleccionada
+
+Los atributos muestran el dispositivo primario 0 de IDE y un VDI de 20 GB. Comprueba estos datos antes de desconectar una unidad.
+
+![Confirmar la unidad seleccionada](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/confirm-the-selected-device.png)
+
+##### 13. Desconectar la imagen nueva
+
+Usé la opción **Quitar conexión** en el VDI de 20 GB. Así lo desconecté de IDE y conservé la imagen para volver a utilizarla.
+
+![Desconectar la imagen nueva](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/detach-the-new-image.png)
+
+##### 14. Añadir el disco en SATA
+
+Selecciona primero SATA y elige el disco duro en el menú para añadir unidades.
+
+![Añadir el disco en SATA](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/add-a-disk-under-sata.png)
+
+##### 15. Seleccionar la imagen correcta
+
+Había dos imágenes de 20 GB. Seleccioné `DATA LAB 2.vdi` por su nombre y pulsé **Elegir**.
+
+![Seleccionar la imagen correcta](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/select-the-intended-image.png)
+
+##### 16. Guardar la configuración de dos discos
+
+Los dos VDI ya aparecen bajo SATA. Confirma con Aceptar para aplicar el cambio.
+
+![Guardar la configuración de dos discos](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/save-the-two-disk-layout.png)
+
+##### 17. Confirmar la asignación de los puertos
+
+El resumen muestra Ubuntu en el puerto SATA 0 y el disco nuevo de 20 GB en el puerto SATA 1. La unidad óptica sigue en IDE.
+
+![Confirmar la asignación de los puertos](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/verify-both-port-assignments.png)
+
+#### Identificar la nueva unidad en Ubuntu
+
+##### 18. Arrancar la máquina
+
+Inicia la máquina tras comprobar el orden de los discos. VirtualBox empieza a cargar el sistema existente.
+
+![Arrancar la máquina](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/boot-the-machine.png)
+
+##### 19. Iniciar sesión en Ubuntu Server
+
+Inicié sesión en la instalación existente. La consola identificó Ubuntu 24.04.2 LTS y el kernel `6.8.0-60-generic`.
+
+![Iniciar sesión en Ubuntu Server](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/sign-in-to-ubuntu-server.png)
+
+##### 20. Abrir la consola de administración
+
+Cambié a `root`. En esta consola `~` equivale a `/root`, así que `~/DiscoLab` quedará dentro del directorio personal del administrador.
+
+```bash
+sudo su
+```
+
+![Abrir la consola de administración](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/open-the-administrator-shell.png)
+
+##### 21. Comparar sda y sdb
+
+El disco `sda` de 25G contiene `/boot` y el volumen montado en `/`. El disco nuevo `sdb` de 20G aparece sin particiones. **Comprueba el dispositivo, el tamaño y los puntos de montaje en tu propia máquina antes de escribir.** Los nombres pueden variar.
+
+```bash
+lsblk
+```
+
+![Comparar sda y sdb](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/compare-sda-and-sdb.png)
+
+##### 22. Abrir el disco vacío en fdisk
+
+Abrí el disco de prueba completo, `/dev/sdb`. El mensaje inicial indica que los cambios permanecen en memoria hasta que escriba la tabla de particiones.
+
+```bash
+fdisk /dev/sdb
+```
+
+![Abrir el disco vacío en fdisk](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/open-the-empty-disk-in-fdisk.png)
+
+#### Particionar el disco de 20 GiB
+
+##### 23. Revisar la tabla de particiones propuesta
+
+Este disco no tiene una tabla de particiones reconocible. En esta máquina fdisk prepara una tabla de tipo DOS con MBR.
+
+![Revisar la tabla de particiones propuesta](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/inspect-the-proposed-disk-label.png)
+
+##### 24. Solicitar una partición nueva
+
+Escribe `n` en el indicador de órdenes. El menú ofrece particiones primarias y extendidas.
+
+![Solicitar una partición nueva](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/request-a-new-partition.png)
+
+##### 25. Elegir una partición primaria
+
+Escribe `p` y acepta el número de partición 1 con Intro. El dispositivo nuevo será `/dev/sdb1`.
+
+![Elegir una partición primaria](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/choose-a-primary-partition.png)
+
+##### 26. Aceptar el sector inicial
+
+Pulsa Intro para usar el sector inicial predeterminado, 2048.
+
+![Aceptar el sector inicial](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/accept-the-first-sector.png)
+
+##### 27. Corregir la respuesta al pedir el último sector
+
+Escribí `w` antes de tiempo, cuando `fdisk` aún pedía `Last sector`. La pregunta se repitió. Pulsé Intro para aceptar el último sector predeterminado, `41943039`, y reservé la orden de escritura para el indicador principal.
+
+![Corregir la respuesta al pedir el último sector](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/correct-the-last-sector-entry.png)
+
+##### 28. Comprobar el tamaño de la partición
+
+La partición Linux nueva ocupa 20 GiB. Comprueba el tamaño antes de guardar la tabla.
+
+![Comprobar el tamaño de la partición](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/check-the-partition-size.png)
+
+##### 29. Guardar la tabla
+
+Tras comprobar el disco y el tamaño, escribí `w` en `Command (m for help)`. La respuesta fue `The partition table has been altered.`
+
+![Guardar la tabla](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/write-the-table.png)
+
+##### 30. Esperar a que el kernel vuelva a leer la tabla
+
+La terminal informa de la relectura de la tabla y la sincronización del disco antes de devolver el control.
+
+![Esperar a que el kernel vuelva a leer la tabla](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/wait-for-the-kernel-to-reread-the-table.png)
+
+#### Crear el sistema de archivos ext4
+
+##### 31. Formatear la partición nueva
+
+**El formateo destruye los datos de la partición elegida.** Formateé la partición nueva `/dev/sdb1` del disco de prueba vacío. Comprueba el `1` final antes de continuar. La salida muestra el UUID del sistema de archivos.
+
+```bash
+mkfs.ext4 /dev/sdb1
+```
+
+![Formatear la partición nueva](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/partition-table-and-ext4-filesystem.png)
+
+##### 32. Localizar las copias del superbloque
+
+El formateador enumera los bloques que contienen copias del superbloque de ext4.
+
+![Localizar las copias del superbloque](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/locate-backup-superblocks.png)
+
+##### 33. Confirmar el fin del formateo
+
+La escritura de las tablas de grupos, inodos, diario y metadatos debe finalizar. Cada línea termina en `done`.
+
+![Confirmar el fin del formateo](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/confirm-that-formatting-completed.png)
+
+#### Montar la partición y crear un archivo
+
+##### 34. Crear el punto de montaje
+
+Crea `DiscoLab` en el directorio personal de root. Conserva las mayúsculas en todos los comandos.
+
+```bash
+mkdir ~/DiscoLab
+```
+
+![Crear el punto de montaje](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/create-the-mount-point.png)
+
+##### 35. Montar el sistema de archivos
+
+Indica primero la partición y después el directorio existente.
+
+```bash
+mount /dev/sdb1 ~/DiscoLab
+```
+
+![Montar el sistema de archivos](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/attach-the-filesystem.png)
+
+##### 36. Entrar en el directorio de montaje
+
+Entra en el directorio antes de crear el archivo de prueba.
+
+```bash
+cd ~/DiscoLab
+```
+
+![Entrar en el directorio de montaje](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/enter-the-mounted-directory.png)
+
+##### 37. Crear un archivo de prueba vacío
+
+El indicador ya muestra `~/DiscoLab`. Crea allí `volume-test.txt`.
+
+```bash
+touch volume-test.txt
+```
+
+![Crear un archivo de prueba vacío](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/a-file-written-to-the-mounted-volume.png)
+
+##### 38. Identificar el archivo junto a lost+found
+
+El listado mostró `volume-test.txt` y `lost+found`, el directorio de recuperación creado por ext4. Usé esos dos nombres para la comparación posterior.
+
+```bash
+ls
+```
+
+![Identificar el archivo junto a lost+found](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/identify-the-file-beside-lost-found.png)
+
+#### Cambiar el punto de montaje y comprobar la persistencia
+
+##### 39. Salir del directorio montado
+
+Después de repetir `cd ~/DiscoLab`, ejecuté `cd ~` para salir del volumen. Así evité que el directorio de trabajo de la consola impidiera el desmontaje.
+
+```bash
+cd ~/DiscoLab
+cd ~
+```
+
+![Salir del directorio montado](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/leave-the-mounted-directory.png)
+
+##### 40. Detectar el error al escribir unmount
+
+Probé `unmount ~/DiscoLab`. Ubuntu devolvió `Command 'unmount' not found` y sugirió `umount`.
+
+![Detectar el error al escribir unmount](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/find-the-typo-in-unmount.png)
+
+##### 41. Desmontar con el comando corregido
+
+Usé `umount` sin la primera `n`. La orden devolvió el control a la consola sin mostrar errores.
+
+```bash
+umount ~/DiscoLab
+```
+
+![Desmontar con el comando corregido](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/the-correct-unmount-command.png)
+
+##### 42. Montar la partición en otra ruta
+
+Monté la misma partición `/dev/sdb1` en `/mnt` sin volver a formatearla. Comprueba que `/mnt` esté disponible antes de usarlo.
+
+```bash
+mount /dev/sdb1 /mnt
+```
+
+![Montar la partición en otra ruta](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/mount-the-partition-at-a-second-path.png)
+
+##### 43. Verificar el archivo tras volver a montar
+
+Al listar `/mnt` volvieron a aparecer `volume-test.txt` y `lost+found`. El archivo de prueba se conservó al cambiar de punto de montaje. Comprobé su presencia por el nombre.
+
+```bash
+ls /mnt
+```
+
+![Verificar el archivo tras volver a montar](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/verify-the-file-after-remounting.png)
+
+##### 44. Consultar el orden de los comandos
+
+El historial recoge el intento fallido con `unmount` y la corrección con `umount`. Las dos órdenes de montaje usan `/dev/sdb1`. La salida anterior de `ls /mnt` confirma el resultado.
+
+```bash
+history
+```
+
+![Consultar el orden de los comandos](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/review-the-recorded-command-order.png)
+
+[Video](https://youtu.be/UOFuyTB9POw) · [Comandos](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/commands.es.txt) · [Abrir este tema](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/README.es.md)
 
 <a id="boot-settings-shell-scripts-and-ssh"></a>
 
@@ -1230,21 +2040,29 @@ El archivo inicial `/etc/default/grub` muestra `GRUB_DEFAULT=0`, `GRUB_TIMEOUT_S
 
 ![Detección del kernel y aviso de os-prober](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/kernel-detection-and-the-os-prober-warning.png)
 
-#### 3. Espera de veinte segundos
+#### 3. Comprobar el kernel tras el arranque
+
+Tras el primer reinicio, la pantalla de acceso muestra Ubuntu 24.04.2 LTS con el kernel `6.8.0-60-generic`. Compara esa versión con la imagen que detectó `update-grub`. El menú aparece en un arranque posterior.
+
+![Comprobar el kernel tras el arranque](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/confirm-ubuntu-kernel.png)
+
+#### 4. Espera de veinte segundos
 
 El archivo muestra ahora un tiempo de espera de 20 segundos. El tiempo y la visibilidad del menú son campos distintos.
 
 ![Espera de veinte segundos](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/a-twenty-second-timeout.png)
 
-#### 4. Menú tras el reinicio
+#### 5. Menú tras el reinicio
 
-El menú de GRUB en el siguiente arranque permite comparar la entrada normal del kernel con la de recuperación.
+El menú de GRUB en un arranque posterior permite comparar la entrada normal del kernel con la de recuperación.
 
 ![Menú tras el reinicio](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/boot-menu-after-restart.png)
 
-[Video](https://youtu.be/GGjDnubMXc8) · [Comandos](labs/03-boot-settings-shell-scripts-and-ssh/grub/commands.es.txt)
+[Video](https://youtu.be/GGjDnubMXc8) · [Apuntes y comandos](labs/03-boot-settings-shell-scripts-and-ssh/grub/commands.es.txt) · [Guía del tema](labs/03-boot-settings-shell-scripts-and-ssh/grub/README.es.md)
 
 ### Respaldos e informes de red con Bash
+
+El informe y el respaldo son archivos distintos. El listado posterior solo comprueba el informe.
 
 #### 1. Permisos del script
 
@@ -1260,13 +2078,21 @@ El script informa que creó un archivo, pero `tar -tzvf bak_11-06-2025:19:09.tar
 
 #### 3. Informe de red guardado en el escritorio
 
-El segundo script también empieza con un error de permisos. Tras `chmod +x ifconfig1.sh`, `./ifconfig1.sh` acepta el nombre `AdrianSo3` e indica que creó un archivo de texto en el escritorio.
+El segundo script también empieza con un error de permisos. Tras `chmod +x ifconfig1.sh`, `./ifconfig1.sh` acepta el nombre `reportSo3` e indica que creó un archivo de texto en el escritorio.
 
 ![Informe de red guardado en el escritorio](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/images/a-network-report-on-the-desktop.png)
 
-[Video](https://youtu.be/fGu3YiPTCR0) · [Comandos](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/commands.es.txt)
+#### 4. Localizar el informe en la carpeta de destino
+
+Ejecuta `ls` en `~/Desktop`. El listado incluye `reportSo3.txt`, el nombre elegido al ejecutar el script. Así se comprueba que existe el archivo. Para revisar el contenido hay que abrirlo.
+
+![Localizar el informe en la carpeta de destino](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/images/list-the-saved-report.png)
+
+[Video](https://youtu.be/fGu3YiPTCR0) · [Apuntes y comandos](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/commands.es.txt) · [Guía del tema](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/README.es.md)
 
 ### Administración remota con OpenSSH
+
+`lab01` representa la cuenta oculta en las capturas. Sustitúyela por tu usuario de la máquina virtual.
 
 #### 1. OpenSSH escucha en el puerto 22
 
@@ -1274,31 +2100,41 @@ El segundo script también empieza con un error de permisos. Tras `chmod +x ifco
 
 ![OpenSSH escucha en el puerto 22](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/openssh-listening-on-port-22.png)
 
-#### 2. El directorio oculto .ssh
+#### 2. Comprobar el paquete de OpenSSH
+
+Más adelante, `apt install -y openssh-server` indica que la versión `1:9.6p1-3ubuntu13.12` ya está al día. Esta consulta comprueba la versión del paquete. La anterior, `systemctl status ssh`, mostraba el servicio en ejecución.
+
+![Comprobar el paquete de OpenSSH](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/check-openssh-package.png)
+
+#### 3. El directorio oculto .ssh
 
 `chmod` no encuentra `~/ssh/authorized_keys`. Falta el punto del directorio oculto. El siguiente intento usa `~/.ssh/authorized_keys`, con permisos 700 para el directorio y 600 para el archivo.
 
 ![El directorio oculto .ssh](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/the-hidden-ssh-directory.png)
 
-#### 3. Archivo de identidad en PowerShell
+#### 4. Archivo de identidad en PowerShell
 
-El cliente de Windows selecciona la identidad del laboratorio con `ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" michael20250845@10.0.0.154`.
+El cliente de Windows selecciona la identidad del laboratorio con `ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" lab01@10.0.0.154`.
 
 ![Archivo de identidad en PowerShell](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/identity-file-in-powershell.png)
 
-#### 4. Regla del cortafuegos y permisos de administración
+#### 5. Regla del cortafuegos y permisos de administración
 
 En la sesión remota, `ufw allow ssh` devuelve primero `You need to be root to run this script`. Después de `sudo su`, el mismo comando responde `Rules updated` para IPv4 e IPv6.
 
 ![Regla del cortafuegos y permisos de administración](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/firewall-rule-and-administrator-privileges.png)
 
-[Video](https://youtu.be/AWlR5x99_SU) · [Comandos](labs/03-boot-settings-shell-scripts-and-ssh/openssh/commands.es.txt)
+[Video](https://youtu.be/AWlR5x99_SU) · [Apuntes y comandos](labs/03-boot-settings-shell-scripts-and-ssh/openssh/commands.es.txt) · [Guía del tema](labs/03-boot-settings-shell-scripts-and-ssh/openssh/README.es.md)
+
+[Guía del módulo](labs/03-boot-settings-shell-scripts-and-ssh/README.es.md)
 
 <a id="web-mail-and-print-services"></a>
 
 ## Servicios web, correo e impresión
 
 ### Apache y NGINX en el mismo servidor
+
+Comprobé primero la sintaxis, luego el puerto de escucha y por último la respuesta desde otro equipo. El sitio puede seguir sin responder aunque pase la prueba de sintaxis.
 
 #### 1. Sitio virtual de Apache
 
@@ -1318,75 +2154,101 @@ La sintaxis ya es válida. La recarga falla porque NGINX está inactivo. `system
 
 ![El puerto 80 está ocupado](labs/04-web-mail-and-print-services/apache-nginx/images/port-80-already-in-use.png)
 
-#### 4. Respuesta HTTP en la consola de Windows
+#### 4. Revisar el segundo puerto en el registro de NGINX
+
+Tras cambiar el puerto de escucha, el registro vuelve a mostrar `Address already in use`, esta vez para `0.0.0.0:8080`. Revisa el puerto de cada error antes de probar el sitio desde Windows. Estas líneas no identifican qué proceso lo ocupaba.
+
+![Revisar el segundo puerto en el registro de NGINX](labs/04-web-mail-and-print-services/apache-nginx/images/check-the-second-port.png)
+
+#### 5. Respuesta HTTP en la consola de Windows
 
 Windows no reconoce `telnet`. Desde la misma consola, `curl http://10.0.0.200:8080` devuelve el HTML del sitio de NGINX.
 
 ![Respuesta HTTP en la consola de Windows](labs/04-web-mail-and-print-services/apache-nginx/images/http-response-in-the-windows-terminal.png)
 
-#### 5. El sitio de NGINX en el navegador
+#### 6. El sitio de NGINX en el navegador
 
 El navegador presenta la página servida por el puerto 8080.
 
 ![El sitio de NGINX en el navegador](labs/04-web-mail-and-print-services/apache-nginx/images/the-nginx-site-in-the-browser.png)
 
-[Video](https://youtu.be/WX8tEPQS_rg) · [Comandos](labs/04-web-mail-and-print-services/apache-nginx/commands.es.txt)
+[Video](https://youtu.be/WX8tEPQS_rg) · [Apuntes y comandos](labs/04-web-mail-and-print-services/apache-nginx/commands.es.txt) · [Guía del tema](labs/04-web-mail-and-print-services/apache-nginx/README.es.md)
 
 ### Correo saliente con Postfix y Gmail
 
-#### 1. Error de la tabla de contraseñas SASL
+Omití las credenciales de las capturas. La respuesta SMTP final confirma la aceptación por el servidor de retransmisión. Para acreditar la entrega habría que comprobar el buzón de destino.
+
+#### 1. Revisar la configuración inicial de Postfix
+
+El instalador resalta `Internet Site`. Esa pantalla describe la entrega directa por SMTP. Para usar después el servidor de retransmisión hay que configurar otros parámetros en `main.cf`, entre ellos la tabla SASL.
+
+![Revisar la configuración inicial de Postfix](labs/04-web-mail-and-print-services/postfix/images/postfix-configuration-type.png)
+
+#### 2. Error de la tabla de contraseñas SASL
 
 Postfix se detiene al no encontrar la tabla de contraseñas de SASL. El registro indica el nombre del parámetro que espera, `smtp_sasl_password_maps`.
 
 ![Error de la tabla de contraseñas SASL](labs/04-web-mail-and-print-services/postfix/images/sasl-password-table-error.png)
 
-#### 2. Una letra de más en el nombre del parámetro
+#### 3. Una letra de más en el nombre del parámetro
 
 En `main.cf`, `smtp_sasl_passwords_maps` tiene una `s` de más al final de `password`. Postfix no reconoce esa opción.
 
 ![Una letra de más en el nombre del parámetro](labs/04-web-mail-and-print-services/postfix/images/an-extra-letter-in-the-parameter-name.png)
 
-#### 3. Ruta corregida de la tabla en Postfix
+#### 4. Ruta corregida de la tabla en Postfix
 
 El parámetro queda como `smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd`.
 
 ![Ruta corregida de la tabla en Postfix](labs/04-web-mail-and-print-services/postfix/images/corrected-postfix-map.png)
 
-#### 4. Aceptación del mensaje
+#### 5. Aceptación del mensaje
 
 El servidor de retransmisión acepta el mensaje. Postfix registra `dsn=2.0.0`, `status=sent` y una respuesta SMTP `250`.
 
 ![Aceptación del mensaje](labs/04-web-mail-and-print-services/postfix/images/relay-acceptance.png)
 
-[Video](https://youtu.be/3D6ZiT-LnDs) · [Comandos](labs/04-web-mail-and-print-services/postfix/commands.es.txt)
+[Abrir la captura a tamaño completo](labs/04-web-mail-and-print-services/postfix/images/relay-acceptance.png)
+
+[Video](https://youtu.be/3D6ZiT-LnDs) · [Apuntes y comandos](labs/04-web-mail-and-print-services/postfix/commands.es.txt) · [Guía del tema](labs/04-web-mail-and-print-services/postfix/README.es.md)
 
 ### Impresión en PDF desde Windows con CUPS
 
-#### 1. Conexión de la impresora virtual
+#### 1. Identificar el controlador de impresión PDF
+
+Ejecuta `apt install cups cups-pdf -y`. APT selecciona `printer-driver-cups-pdf` para satisfacer la solicitud de `cups-pdf`. Usa el nombre que eligió APT al consultar los paquetes instalados.
+
+![Identificar el controlador de impresión PDF](labs/04-web-mail-and-print-services/cups/images/resolve-cups-pdf-driver.png)
+
+#### 2. Conexión de la impresora virtual
 
 La cola `PDFlol` usa `cups-pdf:/` como destino de impresión virtual en Ubuntu.
 
 ![Conexión de la impresora virtual](labs/04-web-mail-and-print-services/cups/images/virtual-printer-connection.png)
 
-#### 2. Dos colas disponibles para imprimir
+#### 3. Dos colas disponibles para imprimir
 
 CUPS muestra las colas `PDF` y `PDFlol`, ambas en estado `Idle`.
 
 ![Dos colas disponibles para imprimir](labs/04-web-mail-and-print-services/cups/images/two-queues-ready-to-print.png)
 
-#### 3. Archivo PDF en el servidor
+#### 4. Archivo PDF en el servidor
 
 `ls -l /var/spool/cups-pdf/ANONYMOUS` muestra `Microsoft_Word_-_HOLA.docx.pdf`, el archivo generado por la impresión desde Windows.
 
 ![Archivo PDF en el servidor](labs/04-web-mail-and-print-services/cups/images/pdf-output-on-the-server.png)
 
-[Video](https://youtu.be/5o1l3VROgRs) · [Comandos](labs/04-web-mail-and-print-services/cups/commands.es.txt)
+[Video](https://youtu.be/5o1l3VROgRs) · [Apuntes y comandos](labs/04-web-mail-and-print-services/cups/commands.es.txt) · [Guía del tema](labs/04-web-mail-and-print-services/cups/README.es.md)
+
+[Guía del módulo](labs/04-web-mail-and-print-services/README.es.md)
 
 <a id="file-replication-and-http-failover"></a>
 
 ## Replicación y disponibilidad de servicios
 
 ### Replicación de directorios con rsync
+
+`lab01` y `lab02` representan las dos cuentas de prueba. Usa carpetas desechables. Simula la copia con `--dry-run` y comprueba la dirección antes de usar `--delete`.
 
 #### 1. Conjunto de 100 archivos
 
@@ -1396,25 +2258,33 @@ Dentro de `sync_folder`, `touch file{001..100}.txt` crea 100 archivos con nombre
 
 #### 2. Origen y destino de rsync
 
-En `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` replica el contenido de la carpeta de origen en `holi@10.0.0.201:/home/holi/sync_folder`. También elimina del destino los archivos que faltan en el origen.
+En `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` replica el contenido de la carpeta de origen en `lab02@10.0.0.201:/home/lab02/sync_folder`. También elimina del destino los archivos que faltan en el origen.
 
 ![Origen y destino de rsync](labs/05-file-replication-and-http-failover/rsync/images/the-rsync-source-and-destination.png)
 
-#### 3. Una sincronización por minuto
+#### 3. Elegir el editor de la cuenta de sincronización
 
-La entrada `* * * * * /home/michael20250845/sync.sh` ejecuta el script cada minuto.
+La primera edición abre un crontab vacío para la cuenta que ejecutará rsync. El menú `Choose 1-4 [1]` ofrece `/bin/nano` como primera opción. Comprueba el nombre de la cuenta antes de guardar el horario.
+
+![Elegir el editor de la cuenta de sincronización](labs/05-file-replication-and-http-failover/rsync/images/choose-crontab-editor.png)
+
+#### 4. Una sincronización por minuto
+
+La entrada `* * * * * /home/lab01/sync.sh` programa el script cada minuto. La entrada por sí sola no demuestra que se haya ejecutado.
 
 ![Una sincronización por minuto](labs/05-file-replication-and-http-failover/rsync/images/one-synchronization-per-minute.png)
 
-#### 4. Archivo nuevo en la réplica
+#### 5. Archivo nuevo en la réplica
 
-El segundo `ls` en el destino muestra `adrianmambru.txt` junto a los archivos numerados. El archivo se acababa de crear en el servidor de origen.
+El segundo `ls` en el destino muestra `replica-test.txt` junto a los archivos numerados. El archivo se acababa de crear en el servidor de origen.
 
 ![Archivo nuevo en la réplica](labs/05-file-replication-and-http-failover/rsync/images/new-file-on-the-replica.png)
 
-[Video](https://youtu.be/Kh-dhhee4X4) · [Comandos](labs/05-file-replication-and-http-failover/rsync/commands.es.txt)
+[Video](https://youtu.be/Kh-dhhee4X4) · [Apuntes y comandos](labs/05-file-replication-and-http-failover/rsync/commands.es.txt) · [Guía del tema](labs/05-file-replication-and-http-failover/rsync/README.es.md)
 
 ### Clúster de dos nodos con Heartbeat
+
+Compara las dos direcciones fijas con la compartida. Una respuesta de la dirección compartida por sí sola no indica qué nodo contestó.
 
 #### 1. Nodos e intervalos de supervisión
 
@@ -1422,53 +2292,69 @@ En `/etc/ha.d/ha.cf`, `keepalive 2` establece un intervalo de dos segundos. El c
 
 ![Nodos e intervalos de supervisión](labs/05-file-replication-and-http-failover/heartbeat/images/node-names-and-heartbeat-intervals.png)
 
-#### 2. Dirección IP compartida
+#### 2. Relacionar los nombres de los nodos con sus direcciones
+
+En `/etc/hosts`, `10.0.0.201` corresponde al clon y `10.0.0.200` al primer nodo. Compara los nombres locales con las dos entradas `node` de Heartbeat. Oculté los nombres en las capturas.
+
+![Relacionar los nombres de los nodos con sus direcciones](labs/05-file-replication-and-http-failover/heartbeat/images/map-heartbeat-nodes.png)
+
+#### 3. Dirección IP compartida
 
 La entrada de `haresources` asigna el recurso `IPaddr2::10.0.0.101/24/enp0s3` al nodo preferido.
 
 ![Dirección IP compartida](labs/05-file-replication-and-http-failover/heartbeat/images/shared-ip-address.png)
 
-#### 3. Recuperación de la conectividad
+#### 4. Recuperación de la conectividad
 
 En Windows, `ping -t 10.0.0.101` registra varios tiempos de espera agotados antes de volver a recibir respuestas de la misma IP. La interrupción se aprecia desde el cliente.
 
 ![Recuperación de la conectividad](labs/05-file-replication-and-http-failover/heartbeat/images/replies-resume-after-an-interruption.png)
 
-#### 4. Destino inalcanzable en una segunda prueba
+#### 5. Destino inalcanzable en una segunda prueba
 
 En otra prueba, `10.0.0.92` devuelve `Destination host unreachable`. Esa dirección pertenece al equipo que informa del error. La IP compartida sigue siendo `10.0.0.101`.
 
 ![Destino inalcanzable en una segunda prueba](labs/05-file-replication-and-http-failover/heartbeat/images/an-unreachable-destination-in-a-second-test.png)
 
-[Video](https://youtu.be/NeWZ7Mn8Fic) · [Comandos](labs/05-file-replication-and-http-failover/heartbeat/commands.es.txt)
+[Video](https://youtu.be/NeWZ7Mn8Fic) · [Apuntes y comandos](labs/05-file-replication-and-http-failover/heartbeat/commands.es.txt) · [Guía del tema](labs/05-file-replication-and-http-failover/heartbeat/README.es.md)
 
 ### Conmutación de HTTP con Keepalived
 
-#### 1. Apache no consigue abrir el puerto
+#### 1. Comprobar los dos paquetes del nodo
+
+Ejecuta `sudo apt install -y apache2 keepalived`. Ambos paquetes ya están al día en la máquina virtual. Si el servidor web sigue sin arrancar, revisa el registro del servicio antes de reinstalarlo.
+
+![Comprobar los dos paquetes del nodo](labs/05-file-replication-and-http-failover/keepalived/images/check-apache-keepalived.png)
+
+#### 2. Apache no consigue abrir el puerto
 
 `sudo systemctl start apache2` falla. El registro muestra `Address already in use` y `no listening sockets available`. El conflicto de puertos impide probar HTTP en ese momento.
 
 ![Apache no consigue abrir el puerto](labs/05-file-replication-and-http-failover/keepalived/images/apache-cannot-bind-its-listening-socket.png)
 
-#### 2. Dirección del primer equipo
+#### 3. Dirección del primer equipo
 
 En el primer nodo, `ip a` muestra `10.0.0.200/24` y la dirección secundaria `10.0.0.101/24` en `enp0s3`.
 
 ![Dirección del primer equipo](labs/05-file-replication-and-http-failover/keepalived/images/address-on-the-first-host.png)
 
-#### 3. Condición de arranque incumplida
+#### 4. Condición de arranque incumplida
 
 El diario registra arranques anteriores omitidos al no cumplirse `ConditionFileNotEmpty=/etc/keepalived/keepalived.conf`. El mensaje identifica el archivo de configuración.
 
 ![Condición de arranque incumplida](labs/05-file-replication-and-http-failover/keepalived/images/a-failed-startup-condition.png)
 
-#### 4. IP virtual en el segundo equipo
+[Abrir la captura a tamaño completo](labs/05-file-replication-and-http-failover/keepalived/images/a-failed-startup-condition.png)
+
+#### 5. IP virtual en el segundo equipo
 
 En el segundo nodo, `10.0.0.201`, ya aparece `10.0.0.101/24`. Los dos listados muestran que la dirección cambió de nodo. Medir la recuperación de la aplicación requeriría además la respuesta HTTP.
 
 ![IP virtual en el segundo equipo](labs/05-file-replication-and-http-failover/keepalived/images/virtual-ip-on-the-second-host.png)
 
-[Video](https://youtu.be/yE9frwjjyFg) · [Comandos](labs/05-file-replication-and-http-failover/keepalived/commands.es.txt)
+[Video](https://youtu.be/yE9frwjjyFg) · [Apuntes y comandos](labs/05-file-replication-and-http-failover/keepalived/commands.es.txt) · [Guía del tema](labs/05-file-replication-and-http-failover/keepalived/README.es.md)
+
+[Guía del módulo](labs/05-file-replication-and-http-failover/README.es.md)
 
 <a id="file-protection-and-access-controls"></a>
 
@@ -1476,71 +2362,95 @@ En el segundo nodo, `10.0.0.201`, ya aparece `10.0.0.101/24`. Los dos listados m
 
 ### Cifrado de archivos con GnuPG
 
-#### 1. Destinatario ausente del llavero
+Usé un archivo de prueba. `lab01` sustituye al identificador local del destinatario en el comando.
 
-El primer intento con `gpg -e -r michael20250845 secreto.txt` termina con `No public key`. GnuPG no encuentra una clave pública para ese identificador en el llavero local.
+#### 1. Instalar las herramientas de GnuPG
+
+Ejecuta `sudo apt install gnupg2 -y`. APT selecciona el paquete y llega a `Setting up gnupg2`. El paso siguiente comprueba la clave del destinatario en el llavero de la cuenta actual.
+
+![Instalar las herramientas de GnuPG](labs/06-file-protection-and-access-controls/gnupg/images/install-gnupg-tools.png)
+
+#### 2. Destinatario ausente del llavero
+
+El primer intento con `gpg -e -r lab01 secreto.txt` termina con `No public key`. GnuPG no encuentra una clave pública para ese identificador en el llavero local.
 
 ![Destinatario ausente del llavero](labs/06-file-protection-and-access-controls/gnupg/images/recipient-missing-from-the-keyring.png)
 
-#### 2. Opción de salida en GnuPG
+#### 3. Opción de salida en GnuPG
 
 La terminal primero rechaza `pgp`. Luego `gpg` rechaza `-0`, escrito con el número cero. La opción que indica el archivo de salida lleva una o minúscula, `gpg -o secretodes.txt -d secreto.txt.gpg`.
 
 ![Opción de salida en GnuPG](labs/06-file-protection-and-access-controls/gnupg/images/the-output-option-in-gnupg.png)
 
-#### 3. Archivo de prueba recuperado
+#### 4. Archivo de prueba recuperado
 
 `ls` muestra el archivo de entrada, la copia cifrada y `secretodes.txt`. Al ejecutar `cat secretodes.txt` se lee el mensaje de prueba recuperado.
 
 ![Archivo de prueba recuperado](labs/06-file-protection-and-access-controls/gnupg/images/the-recovered-test-file.png)
 
-[Video](https://youtu.be/L_KQGVYKEIA) · [Comandos](labs/06-file-protection-and-access-controls/gnupg/commands.es.txt)
+[Video](https://youtu.be/L_KQGVYKEIA) · [Apuntes y comandos](labs/06-file-protection-and-access-controls/gnupg/commands.es.txt) · [Guía del tema](labs/06-file-protection-and-access-controls/gnupg/README.es.md)
 
 ### Reglas de cortafuegos con iptables y UFW
 
-#### 1. Numeración de las reglas después de una eliminación
+Usa la consola de la máquina virtual. Bloquear el puerto 22 puede interrumpir el acceso remoto. Los números de regla solo corresponden a las tablas de las capturas.
+
+#### 1. Leer los números de regla antes de hacer cambios
+
+En la consola de la máquina virtual, ejecuta `sudo iptables -L INPUT -v -n --line-numbers`. La regla 7 descarta tráfico TCP al puerto 80 y el contador de paquetes está a cero. Consulta de nuevo la lista tras cada eliminación porque las posiciones cambian.
+
+![Leer los números de regla antes de hacer cambios](labs/06-file-protection-and-access-controls/iptables-ufw/images/inspect-input-before-deletion.png)
+
+#### 2. Numeración de las reglas después de una eliminación
 
 `sudo iptables -L INPUT -v -n --line-numbers` muestra las posiciones de las reglas. Tras `sudo iptables -D INPUT 6`, el intento de borrar la posición 7 devuelve `Index of deletion too big`. La siguiente consulta muestra la cadena actualizada.
 
 ![Numeración de las reglas después de una eliminación](labs/06-file-protection-and-access-controls/iptables-ufw/images/rule-numbers-after-deletion.png)
 
-#### 2. Reglas de UFW para SSH y FTP
+#### 3. Reglas de UFW para SSH y FTP
 
-`sudo ufw enable` activa el cortafuegos y configura su inicio con el sistema. La terminal muestra cómo `sudo ufw deny 22/tcp` actualiza las reglas para IPv4 e IPv6. A continuación aparece `sudo ufw deny 21/tcp`.
+Desde la consola de la máquina virtual, `sudo ufw enable` activa el cortafuegos y configura su inicio con el sistema. La terminal muestra cómo `sudo ufw deny 22/tcp` actualiza las reglas para IPv4 e IPv6. A continuación aparece `sudo ufw deny 21/tcp`.
 
 ![Reglas de UFW para SSH y FTP](labs/06-file-protection-and-access-controls/iptables-ufw/images/ufw-rules-for-ssh-and-ftp.png)
 
-#### 3. Conexiones FTP desde Windows
+#### 4. Conexiones FTP desde Windows
 
 El cliente Windows ejecuta `ftp 10.0.0.200` varias veces. La primera conexión recibe un saludo `220`, la siguiente agota el tiempo de espera y la última vuelve a llegar a vsFTPd.
 
 ![Conexiones FTP desde Windows](labs/06-file-protection-and-access-controls/iptables-ufw/images/ftp-connections-from-windows.png)
 
-[Video](https://youtu.be/rWNp0gQYzog) · [Comandos](labs/06-file-protection-and-access-controls/iptables-ufw/commands.es.txt)
+[Video](https://youtu.be/rWNp0gQYzog) · [Apuntes y comandos](labs/06-file-protection-and-access-controls/iptables-ufw/commands.es.txt) · [Guía del tema](labs/06-file-protection-and-access-controls/iptables-ufw/README.es.md)
 
 ### Alertas de red con Snort
 
-#### 1. Reglas locales por protocolo
+#### 1. Comprobar el inicio de Snort
+
+La salida llega a `Initialization Complete` e identifica Snort `2.9.20 GRE (Build 82)`. A continuación compara los identificadores de las reglas locales con las alertas de consola.
+
+![Comprobar el inicio de Snort](labs/06-file-protection-and-access-controls/snort/images/snort-initialization.png)
+
+#### 2. Reglas locales por protocolo
 
 Las reglas locales distinguen ICMP del tráfico TCP de los puertos 21, 22 y 80. Cada regla tiene su propio identificador para relacionar las alertas con el protocolo.
 
 ![Reglas locales por protocolo](labs/06-file-protection-and-access-controls/snort/images/local-protocol-rules.png)
 
-#### 2. Alertas ICMP en tiempo real
+#### 3. Alertas ICMP en tiempo real
 
 `sudo snort -A console -q -i enp0s3 -c /etc/snort/snort.conf` envía las alertas a la consola. Las primeras entradas ICMP corresponden a la regla `1000001`, revisión 2.
 
 ![Alertas ICMP en tiempo real](labs/06-file-protection-and-access-controls/snort/images/live-icmp-alerts.png)
 
-#### 3. Alertas de HTTP y FTP
+#### 4. Alertas de HTTP y FTP
 
 Las pruebas de HTTP y FTP activan la regla `1000004` para el puerto 80 y la `1000002` para el 21. Los mensajes identifican el tráfico que detectó Snort.
 
 ![Alertas de HTTP y FTP](labs/06-file-protection-and-access-controls/snort/images/http-and-ftp-alerts.png)
 
-[Video](https://youtu.be/IR3yOwuf90I) · [Comandos](labs/06-file-protection-and-access-controls/snort/commands.es.txt)
+[Video](https://youtu.be/IR3yOwuf90I) · [Apuntes y comandos](labs/06-file-protection-and-access-controls/snort/commands.es.txt) · [Guía del tema](labs/06-file-protection-and-access-controls/snort/README.es.md)
 
 ### Autenticación de dos factores para SSH
+
+Mantén disponible una consola. Como precaución, valida la configuración con `sudo sshd -t` antes de reiniciar el servicio. Esta comprobación no aparece en la grabación.
 
 #### 1. Módulo PAM de SSH
 
@@ -1560,13 +2470,21 @@ Un primer intento devuelve `Permission denied, please try again`. El mensaje por
 
 ![Intento de acceso rechazado](labs/06-file-protection-and-access-controls/ssh-mfa/images/rejected-sign-in.png)
 
-#### 4. Solicitud repetida de verificación
+#### 4. Reiniciar SSH desde la consola de la máquina
+
+Tras el primer rechazo volví a editar `/etc/ssh/sshd_config` y `/etc/pam.d/sshd` y ejecuté `sudo systemctl restart sshd`. Conviene conservar abierta la consola para probar otra sesión.
+
+![Reiniciar SSH desde la consola de la máquina](labs/06-file-protection-and-access-controls/ssh-mfa/images/restart-sshd-from-console.png)
+
+#### 5. Solicitud repetida de verificación
 
 El cliente SSH de Windows ya solicita un código de verificación, una contraseña y otro código. En este intento se repite la solicitud y no se llega a mostrar una sesión iniciada.
 
 ![Solicitud repetida de verificación](labs/06-file-protection-and-access-controls/ssh-mfa/images/repeated-verification-prompt.png)
 
-[Video](https://youtu.be/b1b7la-8czM) · [Comandos](labs/06-file-protection-and-access-controls/ssh-mfa/commands.es.txt)
+[Video](https://youtu.be/b1b7la-8czM) · [Apuntes y comandos](labs/06-file-protection-and-access-controls/ssh-mfa/commands.es.txt) · [Guía del tema](labs/06-file-protection-and-access-controls/ssh-mfa/README.es.md)
+
+[Guía del módulo](labs/06-file-protection-and-access-controls/README.es.md)
 
 <a id="nfs-samba-and-directory-services"></a>
 
@@ -1574,93 +2492,117 @@ El cliente SSH de Windows ya solicita un código de verificación, una contrase�
 
 ### Archivos compartidos entre equipos Linux con NFS
 
+El vídeo usa directorios personales. `lab01` y `lab02` sustituyen a las cuentas del servidor y del cliente. El ejemplo alternativo de los apuntes usa `/srv/nfs/OS3`. Mantén la misma ruta de exportación durante cada prueba.
+
 #### 1. Expansión de nombres mediante llaves
 
-Al escapar las llaves, la terminal interpreta `Adrian{1..100}.txt` como un solo nombre. Tras el error `No such file or directory`, `touch Adrian{1..100}.txt` expande el intervalo en 100 nombres.
+Al escapar las llaves, la terminal interpreta `sample{1..100}.txt` como un solo nombre. Tras el error `No such file or directory`, `touch sample{1..100}.txt` expande el intervalo en 100 nombres.
 
 ![Expansión de nombres mediante llaves](labs/07-nfs-samba-and-directory-services/nfs/images/brace-expansion-for-test-filenames.png)
 
 #### 2. Exportación NFS para un cliente
 
-El servidor exporta `/home/michael20250845/OS3` al cliente `10.0.0.201` con las opciones `rw,sync,no_subtree_check`.
+El servidor exporta `/home/lab01/OS3` al cliente `10.0.0.201` con las opciones `rw,sync,no_subtree_check`.
 
 ![Exportación NFS para un cliente](labs/07-nfs-samba-and-directory-services/nfs/images/nfs-export-restricted-to-one-client.png)
 
-#### 3. Montaje del recurso
+#### 3. Aplicar la exportación NFS con el comando correcto
 
-El cliente monta el recurso con `sudo mount 10.0.0.200:/home/michael20250845/OS3 /home/holi/mnt/OS3`.
+`sudo exports -a` devuelve `command not found`. El archivo se llama `exports` y la orden es `sudo exportfs -a`. Después de `sudo systemctl restart nfs-kernel-server`, la consulta `sudo systemctl status nfs-kernel-server` muestra `active (exited)` con `status=0/SUCCESS`. Comprueba ahora el montaje desde el cliente.
+
+![Aplicar la exportación NFS con el comando correcto](labs/07-nfs-samba-and-directory-services/nfs/images/correct-exportfs.png)
+
+#### 4. Montaje del recurso
+
+El cliente monta el recurso con `sudo mount 10.0.0.200:/home/lab01/OS3 /home/lab02/mnt/OS3`.
 
 ![Montaje del recurso](labs/07-nfs-samba-and-directory-services/nfs/images/mounting-the-share.png)
 
-#### 4. Montaje persistente
+#### 5. Montaje persistente
 
 La entrada de `/etc/fstab` conserva la misma ruta remota y el mismo punto de montaje con el tipo de sistema de archivos `nfs`.
 
 ![Montaje persistente](labs/07-nfs-samba-and-directory-services/nfs/images/persistent-mount-entry.png)
 
-#### 5. Propiedad de los archivos en el cliente
+#### 6. Propiedad de los archivos en el cliente
 
 El cliente enumera los archivos. El propietario y el grupo aparecen como `nobody` y `nogroup`, un detalle importante al comparar identidades entre equipos.
 
 ![Propiedad de los archivos en el cliente](labs/07-nfs-samba-and-directory-services/nfs/images/ownership-on-the-client.png)
 
-[Video](https://youtu.be/EsyWZVW4ZCY) · [Comandos](labs/07-nfs-samba-and-directory-services/nfs/commands.es.txt)
+[Video](https://youtu.be/EsyWZVW4ZCY) · [Apuntes y comandos](labs/07-nfs-samba-and-directory-services/nfs/commands.es.txt) · [Guía del tema](labs/07-nfs-samba-and-directory-services/nfs/README.es.md)
 
 ### Servidor Samba para clientes Windows
 
-#### 1. Reglas de acceso a OS3
+Comprobé el recurso `OS3`. `lab01` sustituye a la cuenta local. Los apuntes también incluyen un ejemplo con otro nombre de recurso.
+
+#### 1. Habilitar el arranque de los servicios de Samba
+
+Ejecuta `sudo systemctl enable smbd nmbd`. Los dos mensajes muestran cómo systemd sincroniza la configuración de arranque de cada servicio. Comprueba el acceso desde Windows después de configurar el recurso.
+
+![Habilitar el arranque de los servicios de Samba](labs/07-nfs-samba-and-directory-services/samba/images/enable-samba-services.png)
+
+#### 2. Reglas de acceso a OS3
 
 El recurso `[OS3]` corresponde a `/srv/samba/OS3`. La configuración limita el acceso a `@sambashare`, permite escritura y excluye el acceso de invitados.
 
 ![Reglas de acceso a OS3](labs/07-nfs-samba-and-directory-services/samba/images/access-rules-for-os3.png)
 
-#### 2. Error de red en Windows
+#### 3. Error de red en Windows
 
 Windows informa que no puede acceder a `\\10.0.0.200\OS3`. El cuadro de diálogo identifica la ruta afectada sin precisar la causa.
 
 ![Error de red en Windows](labs/07-nfs-samba-and-directory-services/samba/images/windows-network-error.png)
 
-#### 3. Carpeta compartida en el Explorador
+#### 4. Carpeta compartida en el Explorador
 
-Más adelante, el Explorador de archivos abre el recurso de `10.0.0.200` y muestra, entre otros, los documentos de prueba desde `adrian81.txt` hasta `adrian87.txt`.
+Más adelante, el Explorador de archivos abre el recurso de `10.0.0.200` y muestra, entre otros, los documentos de prueba desde `sample81.txt` hasta `sample87.txt`.
 
 ![Carpeta compartida en el Explorador](labs/07-nfs-samba-and-directory-services/samba/images/the-shared-folder-in-file-explorer.png)
 
-#### 4. Recursos anunciados por Samba
+#### 5. Recursos anunciados por Samba
 
-En Ubuntu, `smbclient -L localhost -U michael20250845` enumera `OS3` como recurso de disco junto a `print$` e `IPC$`.
+En Ubuntu, `smbclient -L localhost -U lab01` enumera `OS3` como recurso de disco junto a `print$` e `IPC$`.
 
 ![Recursos anunciados por Samba](labs/07-nfs-samba-and-directory-services/samba/images/services-advertised-by-samba.png)
 
-[Video](https://youtu.be/TQyzKhZ2USY) · [Comandos](labs/07-nfs-samba-and-directory-services/samba/commands.es.txt)
+[Video](https://youtu.be/TQyzKhZ2USY) · [Apuntes y comandos](labs/07-nfs-samba-and-directory-services/samba/commands.es.txt) · [Guía del tema](labs/07-nfs-samba-and-directory-services/samba/README.es.md)
 
 ### Controlador de dominio Samba para Windows
 
-#### 1. Identidad del dominio
+#### 1. Habilitar el servicio del controlador de dominio
+
+En el equipo dedicado al controlador de dominio, ejecuta `sudo systemctl unmask samba-ad-dc` y después `sudo systemctl enable --now samba-ad-dc`. La salida muestra la configuración de arranque. Las siguientes comprobaciones identifican el dominio configurado y la función del servidor.
+
+![Habilitar el servicio del controlador de dominio](labs/07-nfs-samba-and-directory-services/domain-controller/images/enable-samba-ad-dc.png)
+
+#### 2. Identidad del dominio
 
 Samba indica el rol `active directory domain controller`, el nombre de equipo `dc`, el dominio NetBIOS `SO3` y el dominio DNS `so3.inet`.
 
 ![Identidad del dominio](labs/07-nfs-samba-and-directory-services/domain-controller/images/domain-identity.png)
 
-#### 2. Comprobación de la configuración de Samba
+#### 3. Comprobación de la configuración de Samba
 
 `testparm` carga `/etc/samba/smb.conf` y devuelve `ROLE_ACTIVE_DIRECTORY_DC`. La misma salida advierte que la configuración de compatibilidad admite criptografía antigua.
 
 ![Comprobación de la configuración de Samba](labs/07-nfs-samba-and-directory-services/domain-controller/images/samba-configuration-check.png)
 
-#### 3. Selección de cuenta en Windows
+#### 4. Selección de cuenta en Windows
 
 El asistente de Windows muestra la cuenta del dominio y el tipo de cuenta local seleccionado.
 
 ![Selección de cuenta en Windows](labs/07-nfs-samba-and-directory-services/domain-controller/images/account-selection-in-windows.png)
 
-#### 4. Sesión del dominio después del reinicio
+#### 5. Sesión del dominio después del reinicio
 
 Después del reinicio, `whoami` devuelve un nombre con el prefijo `so3\`. Ese prefijo identifica el dominio de la sesión de Windows.
 
 ![Sesión del dominio después del reinicio](labs/07-nfs-samba-and-directory-services/domain-controller/images/domain-session-after-restart.png)
 
-[Video](https://youtu.be/YQltBDej7a0) · [Comandos](labs/07-nfs-samba-and-directory-services/domain-controller/commands.es.txt)
+[Video](https://youtu.be/YQltBDej7a0) · [Apuntes y comandos](labs/07-nfs-samba-and-directory-services/domain-controller/commands.es.txt) · [Guía del tema](labs/07-nfs-samba-and-directory-services/domain-controller/README.es.md)
+
+[Guía del módulo](labs/07-nfs-samba-and-directory-services/README.es.md)
 
 <a id="containers-and-persistent-wordpress"></a>
 
@@ -1680,43 +2622,61 @@ Después del reinicio, `whoami` devuelve un nombre con el prefijo `so3\`. Ese pr
 
 ![Versiones del cliente y del servidor](labs/08-containers-and-persistent-wordpress/docker-engine/images/client-and-server-versions.png)
 
-#### 3. NGINX en el puerto 8888 del servidor
+#### 3. Descargar la imagen de NGINX
+
+Ejecuta `sudo docker pull nginx:latest`. El mensaje `Downloaded newer image for nginx:latest` identifica la imagen que descargó Docker. El puerto web se publica al crear el contenedor en el siguiente paso.
+
+![Descargar la imagen de NGINX](labs/08-containers-and-persistent-wordpress/docker-engine/images/download-nginx-image.png)
+
+#### 4. NGINX en el puerto 8888 del servidor
 
 El contenedor `mi-nginx` usa `nginx:latest` y la publicación de puertos `-p 8888:80`. El directorio `/home/website` se monta en modo de solo lectura en `/usr/share/nginx/html`. `sudo docker ps` confirma que el contenedor está activo y muestra los puertos.
 
 ![NGINX en el puerto 8888 del servidor](labs/08-containers-and-persistent-wordpress/docker-engine/images/nginx-on-host-port-8888.png)
 
-[Video](https://youtu.be/NU4SpaCJSgE) · [Comandos](labs/08-containers-and-persistent-wordpress/docker-engine/commands.es.txt)
+[Video](https://youtu.be/NU4SpaCJSgE) · [Apuntes y comandos](labs/08-containers-and-persistent-wordpress/docker-engine/commands.es.txt) · [Guía del tema](labs/08-containers-and-persistent-wordpress/docker-engine/README.es.md)
 
 ### Administración de contenedores con Portainer
 
-#### 1. Datos persistentes de Portainer
+Antes de iniciar el contenedor, revisa qué puertos publica en el servidor. La asignación `8000:8000` será importante en la prueba de WordPress.
+
+#### 1. Identificar la imagen de Portainer
+
+Revisa la última línea de la descarga. Docker resuelve `portainer/portainer-ce:latest` como `docker.io/portainer/portainer-ce:latest`. La siguiente orden crea un volumen independiente para los datos de la aplicación.
+
+![Identificar la imagen de Portainer](labs/08-containers-and-persistent-wordpress/portainer/images/download-portainer-image.png)
+
+#### 2. Datos persistentes de Portainer
 
 `sudo docker volume create portainer_data` crea el volumen persistente. El contenedor de Portainer lo monta en `/data` y se conecta al socket local de Docker.
 
 ![Datos persistentes de Portainer](labs/08-containers-and-persistent-wordpress/portainer/images/persistent-portainer-data.png)
 
-#### 2. Conexión local a Docker
+#### 3. Conexión local a Docker
 
 Portainer detecta el entorno local de Docker. La pantalla inicial permite abrir ese equipo o conectar un entorno adicional.
 
 ![Conexión local a Docker](labs/08-containers-and-persistent-wordpress/portainer/images/local-docker-connection.png)
 
-#### 3. Estados de los contenedores en Portainer
+#### 4. Estados de los contenedores en Portainer
 
 Portainer figura como `running`. En este momento `mi-nginx` está detenido con código de salida `0`. La vista distingue el servicio de administración de la aplicación que administra.
 
 ![Estados de los contenedores en Portainer](labs/08-containers-and-persistent-wordpress/portainer/images/container-states-in-portainer.png)
 
-[Video](https://youtu.be/HE86PGQovWc) · [Comandos](labs/08-containers-and-persistent-wordpress/portainer/commands.es.txt)
+[Video](https://youtu.be/HE86PGQovWc) · [Apuntes y comandos](labs/08-containers-and-persistent-wordpress/portainer/commands.es.txt) · [Guía del tema](labs/08-containers-and-persistent-wordpress/portainer/README.es.md)
 
 ### WordPress con Docker Compose
+
+La base de datos y la aplicación web se comprueban por separado. En un equipo compartido, elige un puerto libre para WordPress antes de interrumpir otro servicio.
 
 #### 1. Acceso denegado a la API de Docker
 
 Compose no puede consultar la versión de la API de Docker y devuelve `PermissionError(13, 'Permission denied')`.
 
 ![Acceso denegado a la API de Docker](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/permission-denied-by-the-docker-api.png)
+
+[Abrir la captura a tamaño completo](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/permission-denied-by-the-docker-api.png)
 
 #### 2. Conflicto en el puerto 8000
 
@@ -1730,19 +2690,27 @@ Después de `sudo docker-compose up`, el contenedor de base de datos `wp_db` est
 
 ![Identificador de proceso e identificador de contenedor](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/process-id-and-container-id.png)
 
-#### 4. Instalación de WordPress en el navegador
+#### 4. Comprobar la base de datos antes de abrir WordPress
+
+En el siguiente registro de Compose, `wp_db` muestra `mysqld: ready for connections.` Es la comprobación de la base de datos. Después abrí WordPress en el navegador para comprobar el servicio web.
+
+![Comprobar la base de datos antes de abrir WordPress](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/check-mysql-readiness.png)
+
+#### 5. Instalación de WordPress en el navegador
 
 El servidor web ya responde con el selector de idioma de WordPress.
 
 ![Instalación de WordPress en el navegador](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/wordpress-installation-in-the-browser.png)
 
-#### 5. Panel de WordPress
+#### 6. Panel de WordPress
 
-El panel de administración carga y muestra la versión instalada, WordPress `6.8.2`.
+Abrí el panel de administración y vi el mensaje `Welcome to WordPress!`. El enlace `Learn more about the 6.8.2 version.` ofrece información sobre esa versión. Para confirmar cuál está instalada, consulta la sección de actualizaciones del panel.
 
 ![Panel de WordPress](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/the-wordpress-dashboard.png)
 
-[Video](https://youtu.be/eQ6FjgvSb0M) · [Comandos](labs/08-containers-and-persistent-wordpress/wordpress-compose/commands.es.txt)
+[Video](https://youtu.be/eQ6FjgvSb0M) · [Apuntes y comandos](labs/08-containers-and-persistent-wordpress/wordpress-compose/commands.es.txt) · [Guía del tema](labs/08-containers-and-persistent-wordpress/wordpress-compose/README.es.md)
+
+[Guía del módulo](labs/08-containers-and-persistent-wordpress/README.es.md)
 
 <a id="infrastructure-as-code-and-mixed-fleets"></a>
 
@@ -2410,6 +3378,8 @@ La sesión recibe `^C` en la confirmación. Terraform detiene el proceso y muest
 El reintento grabado usa `terraform apply -auto-approve`. Omite la confirmación y puede crear recursos con coste. Revisa primero el plan.
 
 ![Identificar el reintento con aprobación automática](labs/09-infrastructure-as-code-and-mixed-fleets/terraform/images/identify-the-retry-with-automatic-approval.png)
+
+[Abrir la captura a tamaño completo](labs/09-infrastructure-as-code-and-mixed-fleets/terraform/images/identify-the-retry-with-automatic-approval.png)
 
 ##### 34. Observar la creación de la clave antes de la VM
 
@@ -3958,13 +4928,229 @@ Abre Notepad++ en la máquina virtual de Windows. La barra de título, las herra
 
 [Video](https://youtu.be/0zCXljvg0AY) · [Comandos](labs/09-infrastructure-as-code-and-mixed-fleets/ansible-playbooks/commands.es.txt)
 
+[Guía del módulo](labs/09-infrastructure-as-code-and-mixed-fleets/README.es.md)
+
 <a id="issabel"></a>
 
 ## Telefonía IP con Issabel
 
-La configuración de Issabel 5 en Rocky Linux conecta las extensiones SIP `2221` y `2220`. La señalización SIP usa el puerto UDP `5060`. El audio viaja por RTP en los puertos UDP `10000–20000`. La consola de Asterisk se abre con `asterisk -rvvvvv`. Los registros se consultan con `sip show peers` en chan_sip o `pjsip show endpoints` en PJSIP. Una llamada entre las extensiones prueba el enrutamiento. El servicio de eco `*43` permite comprobar el audio en ambos sentidos.
+Dos arranques se detuvieron en el temporizador. Con `noapic` pude abrir el instalador de Issabel 5. En otra máquina QEMU instalé el sistema, comprobé el acceso al formulario web y verifiqué una llamada con audio en ambos sentidos en una instancia temporal de Asterisk. La administración de extensiones desde Issabel quedó pendiente en esa instalación.
 
-[Configuración y comandos](labs/10-issabel-on-rocky-linux/issabel/commands.es.txt)
+### 1. Localizar el fallo de arranque en Q35
+
+Al arrancar la ISO de Issabel 5 en QEMU, el kernel se detuvo antes de presentar el instalador. La consola identifica `Q35 + ICH9` y muestra `8254 timer not connected to IO-APIC`. Guardé esa línea para compararla con el segundo arranque.
+
+![Localizar el fallo de arranque en Q35](labs/10-issabel-on-rocky-linux/issabel/images/q35-timer-panic.png)
+
+### 2. Repetir el arranque con otro chipset virtual
+
+Probé el tipo de máquina `pc`. La línea de hardware cambió a `i440FX + PIIX` y volvió a aparecer `IO-APIC + timer doesn't work!`. Cambiar únicamente el chipset virtual no permitió superar ese punto.
+
+![Repetir el arranque con otro chipset virtual](labs/10-issabel-on-rocky-linux/issabel/images/pc-timer-panic.png)
+
+### 3. Cambiar los parámetros para un solo arranque
+
+El mensaje del kernel sugería probar `noapic`. En el menú de la ISO edité la entrada seleccionada, añadí un espacio y `noapic` después de `quiet` y arranqué con esa entrada. La última línea muestra el parámetro temporal. La prueba no modificó el gestor de arranque de un sistema instalado.
+
+![Cambiar los parámetros para un solo arranque](labs/10-issabel-on-rocky-linux/issabel/images/one-time-noapic.png)
+
+### 4. Leer el registro del instalador
+
+Esta vez arrancó Anaconda y ejecutó los scripts previos a la instalación. Avisó de un dispositivo de red ya definido en Kickstart. Conviene revisar el adaptador seleccionado antes de configurar la red. El aviso no permite atribuirle el fallo anterior.
+
+![Leer el registro del instalador](labs/10-issabel-on-rocky-linux/issabel/images/anaconda-kickstart-warning.png)
+
+### 5. Abrir el selector de idioma
+
+Anaconda llegó a `WELCOME TO ISSABEL 5.` y ofreció el selector de idioma. Aquí terminó la prueba gráfica. Las dos pantallas siguientes de VirtualBox sirven de referencia para reconocer las opciones del instalador. La instalación en mi segundo disco virtual empieza en el paso 8.
+
+![Abrir el selector de idioma](labs/10-issabel-on-rocky-linux/issabel/images/issabel-language-selection.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/issabel-language-selection.png)
+
+### 6. Distinguir los discos del ejemplo y del laboratorio
+
+En el [tutorial de instalación de Issabel](https://www.youtube.com/watch?v=1Rp6VzMY4fw), el autor marca `ATA VBOX HARDDISK` y la opción `Custom`. El disco de 12,22 GiB pertenece a su máquina de VirtualBox. Antes de confirmar una instalación, comprueba el modelo y la capacidad del destino. En mi segunda prueba usé otro disco vacío.
+
+![Distinguir los discos del ejemplo y del laboratorio](labs/10-issabel-on-rocky-linux/issabel/images/virtualbox-installation-destination.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/virtualbox-installation-destination.png) · Fotograma recortado de [Issabel 5 Installation](https://www.youtube.com/watch?v=1Rp6VzMY4fw) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 7. Comprobar qué versión ofrece la ISO
+
+En la pantalla `SOFTWARE SELECTION` del vídeo está marcado Asterisk 18. El instalador de mi prueba permitía elegir Asterisk 20. Para saber qué versión acabó en el disco consulté el paquete y el ejecutable tras arrancar.
+
+![Comprobar qué versión ofrece la ISO](labs/10-issabel-on-rocky-linux/issabel/images/virtualbox-asterisk-selection.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/virtualbox-asterisk-selection.png) · Fotograma recortado de [Issabel 5 Installation](https://www.youtube.com/watch?v=1Rp6VzMY4fw) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 8. Instalar desde el medio local en un disco vacío
+
+Abrí una segunda máquina QEMU con dos CPU virtuales, 3056 MiB de RAM y un disco de 26 GiB. Arranqué el núcleo y la imagen inicial de la ISO con `inst.text`, `noapic` y un archivo Kickstart separado. Limité el destino al disco virtual `vda`. Anaconda indica `Local media`, conecta `ens3` y crea sistemas ext4.
+
+![Instalar desde el medio local en un disco vacío](labs/10-issabel-on-rocky-linux/issabel/images/isolated-installation-target.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/isolated-installation-target.png)
+
+### 9. Localizar los paquetes de telefonía
+
+Seleccioné el entorno `@^issabelast20`. En la lista aparecen `asterisk20`, `asterisk20-core` e `issabelPBX`. La última línea de la captura corresponde al paquete 904 de 1140. Todavía faltaba verificar el arranque del servicio.
+
+![Localizar los paquetes de telefonía](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-and-issabel-packages.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-and-issabel-packages.png)
+
+### 10. Esperar a que termine la verificación
+
+Anaconda verificó el paquete 1140 de 1140, pasó al gestor de arranque y ejecutó la posinstalación. La máquina se apagó al terminar. Para el siguiente arranque retiré la ISO y el medio de Kickstart.
+
+![Esperar a que termine la verificación](labs/10-issabel-on-rocky-linux/issabel/images/boot-loader-and-final-checks.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/boot-loader-and-final-checks.png)
+
+### 11. Resolver la aparente ausencia de Asterisk
+
+El sistema del disco arrancó con `noapic`. La raíz estaba en `/dev/vda5` y `ens3` aparecía conectada. La consulta `rpm -q asterisk` devolvió `package asterisk is not installed`. Busqué el paquete dueño del ejecutable con `rpm -qf /usr/sbin/asterisk` y obtuve `asterisk20-core`. Después `asterisk -V` confirmó la versión 20.12.0.
+
+![Resolver la aparente ausencia de Asterisk](labs/10-issabel-on-rocky-linux/issabel/images/rocky-linux-package-provider.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/rocky-linux-package-provider.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 12. Identificar la cuenta que pide el asistente
+
+La pantalla 1 de 4 pide configurar la cuenta de administración de MariaDB. Es la contraseña de la base de datos. Guardé la imagen con el campo vacío y utilicé un valor temporal exclusivo de la máquina de prueba.
+
+![Identificar la cuenta que pide el asistente](labs/10-issabel-on-rocky-linux/issabel/images/mariadb-first-boot.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/mariadb-first-boot.png)
+
+### 13. Repetir una confirmación que quedó a medias
+
+Al retomar el asistente en la segunda pantalla, introduje una confirmación diferente. Apareció `Password and confirmation do not match!`. Acepté el aviso, volví al primer campo y escribí el mismo valor nuevo en ambas pantallas. El asistente avanzó al paso 3.
+
+![Repetir una confirmación que quedó a medias](labs/10-issabel-on-rocky-linux/issabel/images/mariadb-confirmation-mismatch.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/mariadb-confirmation-mismatch.png)
+
+### 14. Separar el acceso web del acceso a la base
+
+En el paso 3 configuré una contraseña distinta para `admin` de Issabel y la confirmé en el paso 4. Terminar los diálogos solo indica que el asistente aceptó los campos. A continuación comprobé qué servicios habían arrancado.
+
+![Separar el acceso web del acceso a la base](labs/10-issabel-on-rocky-linux/issabel/images/issabel-web-admin-setup.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/issabel-web-admin-setup.png)
+
+### 15. Distinguir el servidor web de la aplicación
+
+Consulté cada servicio con `systemctl is-active`. MariaDB y Apache estaban activos. Asterisk seguía en `activating` y la consola no conectaba. La petición HTTP recibió una redirección 302 y la petición HTTPS devolvió 500. La unidad `issabel-firstboot` también figuraba como fallida.
+
+![Distinguir el servidor web de la aplicación](labs/10-issabel-on-rocky-linux/issabel/images/first-boot-and-web-failure.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/first-boot-and-web-failure.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 16. Comprobar el directorio de ejecución
+
+Al comparar `rpm -V asterisk20-core` con `stat /run/asterisk` vi diferencias de propietario, grupo y modo. Usé `systemd-tmpfiles` para crear el directorio con los atributos del paquete y `restorecon` para recuperar la etiqueta esperada. `matchpathcon -V /run/asterisk` ya lo reconocía, pero la unidad volvía a `auto-restart`.
+
+![Comprobar el directorio de ejecución](labs/10-issabel-on-rocky-linux/issabel/images/runtime-verified-still-restarting.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/runtime-verified-still-restarting.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 17. Seguir la denegación hasta la base local
+
+El registro de auditoría mostraba denegaciones de `map` para `astdb.sqlite3-shm` incluso con la etiqueta correcta. En esta VM añadí una regla local para esa operación de `asterisk_t` sobre archivos del tipo `asterisk_var_lib_t`. El permiso se aplica a ese tipo de archivo. Comprobé que Asterisk permanecía en `running` con SELinux en `Enforcing`. El contador acumulado dejó de aumentar en 204.
+
+![Seguir la denegación hasta la base local](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-service-running.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-service-running.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 18. Comprobar la respuesta del formulario
+
+PHP-FPM registró denegaciones de escritura en el directorio de plantillas y las bases `settings.db` y `acl.db`. Ajusté las etiquetas de esas rutas y sus archivos auxiliares con `semanage` y `restorecon`. Repetí la consulta local. El título `Issabel - Login page` y el código 200 identifican la página de entrada. La consulta `pjsip show endpoints` todavía devolvía `No objects found.`
+
+![Comprobar la respuesta del formulario](labs/10-issabel-on-rocky-linux/issabel/images/web-login-response.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/web-login-response.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 19. Reconocer la entrada de Issabel
+
+Esta imagen del [tutorial de instalación por terminal](https://www.youtube.com/watch?v=5e3jHq2TEPs) muestra el formulario vacío. Busca los campos de usuario y contraseña. En mi comprobación anterior consulté el HTML desde la máquina de prueba. La imagen de referencia procede del vídeo.
+
+![Reconocer la entrada de Issabel](labs/10-issabel-on-rocky-linux/issabel/images/issabel-login-reference.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/issabel-login-reference.png) · Fotograma recortado de [Instalación de Issabel 5 en Rocky Linux 8 \| Guía Completa con Script en Terminal](https://www.youtube.com/watch?v=5e3jHq2TEPs) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 20. Diferenciar el idioma de la central
+
+El vídeo de instalación con VirtualBox muestra `Select PBX language` con `English` marcado. Este menú corresponde a la central. La pantalla de idioma del paso 5 pertenecía al instalador del sistema operativo.
+
+![Diferenciar el idioma de la central](labs/10-issabel-on-rocky-linux/issabel/images/pbx-language-reference.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/pbx-language-reference.png) · Fotograma recortado de [Issabel 5 Installation](https://www.youtube.com/watch?v=1Rp6VzMY4fw) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 21. Leer qué controlador SIP está marcado
+
+En el segundo tutorial, la fila resaltada es `chan_sip`, pero el asterisco de selección está junto a `chan_pjsip`. El cuadro indica los puertos 5060 y 5066. En la prueba de software usé PJSIP y un puerto local separado para no interferir con el servicio principal.
+
+![Leer qué controlador SIP está marcado](labs/10-issabel-on-rocky-linux/issabel/images/sip-driver-reference.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/sip-driver-reference.png) · Fotograma recortado de [Instalación de Issabel 5 en Rocky Linux 8 \| Guía Completa con Script en Terminal](https://www.youtube.com/watch?v=5e3jHq2TEPs) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 22. Corregir el inicio de la instancia temporal
+
+Probé el binario instalado con un directorio temporal y una configuración separada. Aunque estaban presentes los módulos solicitados, apareció `Stasis initialization failed.  ASTERISK EXITING!`. El registro también indicaba que faltaba documentación XML. Al enlazar el directorio instalado `/var/lib/asterisk/documentation` en los datos de la prueba, la instancia terminó de arrancar.
+
+![Corregir el inicio de la instancia temporal](labs/10-issabel-on-rocky-linux/issabel/images/stasis-startup-failure.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/stasis-startup-failure.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 23. Registrar dos terminales de software
+
+Creé las extensiones temporales 2221 y 2220 con credenciales distintas. Ambos clientes se registraron por UDP en `127.0.0.1:15060` dentro de la máquina. Cada registro recibió 200. La extensión 2221 llamó a la 2220, recibió `200 OK` y al colgar se confirmó `BYE` en ambos canales.
+
+![Registrar dos terminales de software](labs/10-issabel-on-rocky-linux/issabel/images/sip-registration-and-dialog.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/sip-registration-and-dialog.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 24. Comprobar el audio en las dos direcciones
+
+El registro de llamada (CDR) indica `ANSWERED` y cuatro segundos desde que se contestó. Para verificar el audio envié un tono diferente desde cada extensión. La 2221 recibió los 200 paquetes de 950 Hz y la 2220 recibió los 200 de 600 Hz. Se decodificó el audio PCMU y en cada extremo se midió el tono del otro.
+
+![Comprobar el audio en las dos direcciones](labs/10-issabel-on-rocky-linux/issabel/images/rtp-tones-and-call-record.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/rtp-tones-and-call-record.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 25. Esperar a que termine el arranque desde el disco
+
+Apagué la máquina y volví a arrancar sin la ISO. Aunque la unidad ya aparecía activa, algunas consultas de consola todavía devolvían `No such command`. Esperé a `asterisk -rx 'core waitfullybooted'` y repetí la comprobación. El servicio respondió con `NRestarts=0`, la etiqueta del directorio seguía siendo correcta y HTTPS volvió a responder con 200.
+
+![Esperar a que termine el arranque desde el disco](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-after-restart.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-after-restart.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 26. Comparar la llamada después del reinicio
+
+Volví a crear los dos terminales temporales. De 2220 a 2221 recibí 199 de 200 paquetes. En sentido inverso recibí 200 de 200. El audio llegó a ambos lados y el registro volvió a marcar cuatro segundos. El recuento por sí solo no identifica por qué faltó un paquete. Al terminar se cerró la instancia de prueba y se retiró su configuración temporal.
+
+![Comparar la llamada después del reinicio](labs/10-issabel-on-rocky-linux/issabel/images/call-after-restart.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/call-after-restart.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 27. Delimitar lo que funcionó en esta instalación
+
+En el servicio principal seguían faltando los archivos de gestión de la PBX. Las unidades `issabel-firstboot`, `amportal-reload` y `fail2ban` aparecían fallidas. La llamada anterior prueba el motor de telefonía con dos clientes de software dentro de una VM. Quedan por comprobar el alta desde la interfaz de Issabel, la red entre equipos y los teléfonos físicos.
+
+![Delimitar lo que funcionó en esta instalación](labs/10-issabel-on-rocky-linux/issabel/images/management-still-incomplete.png)
+
+[Abrir la imagen a tamaño completo](labs/10-issabel-on-rocky-linux/issabel/images/management-still-incomplete.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+Consulté la [especificación de registros de llamada de Asterisk](https://docs.asterisk.org/Configuration/Reporting/Call-Detail-Records-CDR/CDR-Specification/) para distinguir el tiempo desde la respuesta (`billsec`) de la duración total. Para interpretar las denegaciones usé la [guía de diagnóstico de SELinux de Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/using_selinux/troubleshooting-problems-related-to-selinux_using-selinux). Los cambios de política corresponden a esta VM.
+
+Los fotogramas atribuidos a Issabel Unified Communications conservan su licencia CC BY. La licencia MIT del repositorio se aplica al material propio.
+
+[Comandos, resultados y pruebas con teléfonos pendientes](labs/10-issabel-on-rocky-linux/issabel/commands.es.txt) · [Guía del tema](labs/10-issabel-on-rocky-linux/issabel/README.es.md)
+
+[Guía del módulo](labs/10-issabel-on-rocky-linux/README.es.md)
 
 ---
 

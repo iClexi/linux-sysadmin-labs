@@ -2,6 +2,8 @@
 
 # Ubuntu Server in VirtualBox
 
+> This guide uses sample names for accounts, paths and files that contained personal details. The screenshots hide those details. Keep the same spelling and case throughout the steps.
+
 ## 1. Ubuntu Server installation media
 
 Start with the [Ubuntu Server download](https://ubuntu.com/download/server). This VM uses the AMD64 live server ISO for Ubuntu 24.04.2 LTS.
@@ -10,7 +12,7 @@ Start with the [Ubuntu Server download](https://ubuntu.com/download/server). Thi
 
 ## 2. Create the virtual machine
 
-In VirtualBox, select `New` and name the VM. The name in this example is `Ubuntu Server Adrian Lab 1`. VirtualBox identifies Linux and Ubuntu (64-bit).
+In VirtualBox, select `New` and name the VM. The name in this example is `Ubuntu Server Lab 1`. VirtualBox identifies Linux and Ubuntu (64-bit).
 
 ![Create the virtual machine](images/create-the-virtual-machine.png)
 
@@ -230,4 +232,6 @@ The session banner identifies Ubuntu 24.04.2 LTS and the running kernel.
 
 ![Dynamic address on enp0s3](images/dynamic-address-on-enp0s3.png)
 
-[Video](https://youtu.be/eeVui2rOAEc)
+[Video](https://youtu.be/eeVui2rOAEc) · [Session notes](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#interfaces-users-and-file-permissions)

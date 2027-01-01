@@ -1,3 +1,6 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# Antes de iniciar el contenedor, revisa qué puertos publica en el servidor. La asignación 8000:8000 será importante en la prueba de WordPress.
+
 # ===============================================
 # INSTALACIÓN DE DOCKER + NGINX + PORTAINER
 # ===============================================
@@ -39,7 +42,6 @@ sudo nano /home/website/index.html
 # <html>
 #   <body>
 #     <h1>Michael</h1>
-#     <h2>Matrícula: 20250845</h2>
 #   </body>
 # </html>
 

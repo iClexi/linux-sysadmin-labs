@@ -2,6 +2,8 @@
 
 # Ansible ad hoc commands
 
+> Dark bars hide account or contact details in the screenshots.
+
 ## Prepare the Windows test file
 
 ### 1. Open the Windows user profile
@@ -141,3 +143,5 @@ The `root@OS3vm` prompt appears again. The console is available after the manage
 ![Check the shell after the restart](images/check-the-shell-after-the-restart.png)
 
 [Video](https://youtu.be/0vhrG8fQkJ0) · [Commands](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#infrastructure-as-code-and-mixed-fleets)

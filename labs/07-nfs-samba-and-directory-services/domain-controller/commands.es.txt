@@ -1,3 +1,5 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+
 # ===========================================
 # 1) CONFIGURACIÓN DEL SERVIDOR UBUNTU PARA SAMBA AD DC
 # ===========================================
@@ -143,10 +145,11 @@ sudo samba-tool group removemembers <grupo> <usuario>
 
 # Listar y eliminar equipos unidos al dominio
 sudo samba-tool computer list
+# En el comando original, <equipo> representa el nombre del equipo.
 sudo samba-tool computer delete <equipo>
 
-#TROUBLESHOOT WINDOWS
-# Troubleshooting unión de Windows a Samba AD DC
+# Diagnóstico en Windows
+# Diagnóstico de la unión de Windows a Samba AD DC
 
 Este documento describe los pasos completos de diagnóstico, solución de problemas y configuración
 para unir un cliente Windows a un dominio Active Directory controlado por Samba AD DC.

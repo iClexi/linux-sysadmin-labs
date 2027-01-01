@@ -1,3 +1,6 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# The report and the archive are separate outputs. A later directory listing only checks the report.
+
 # -----------------------------------------
 # BASIC SYNTAX OF A BASH SCRIPT
 # -----------------------------------------
@@ -9,13 +12,13 @@
 #    VAR=$(command)
 #
 # 3. Request data:
-#    read -p "Mensaje: " VAR
+#    read -p "Prompt: " VAR
 #
 # 4. Print data:
-#    echo "texto"
+#    echo "text"
 #
 # 5. Save script:
-#    nano script.sh → write contenido
+#    nano script.sh → enter the script contents
 #    CTRL+O → ENTER → CTRL+X
 #
 # 6. Give execution permissions:

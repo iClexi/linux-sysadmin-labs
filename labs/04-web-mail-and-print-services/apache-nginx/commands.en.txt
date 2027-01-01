@@ -1,3 +1,6 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# I checked syntax, the listening port and the response from a second machine in that order. A successful syntax check can still leave the site offline.
+
 # ------------------ INSTALL AND CONFIGURE APACHE ------------------
 
 sudo apt update                                # Update the system's package list
@@ -13,7 +16,7 @@ sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-availab
 sudo nano /etc/apache2/sites-available/michaelrobles.conf
 # --- Content inside the file ---
 # <VirtualHost *:80>
-#     ServerAdmin michael20250845@localhost   # Admin email
+#     ServerAdmin lab01@localhost   # Admin email
 #     DocumentRoot /var/www/html              # Root folder of the site
 #     ServerName michaelrobles.local          # Site name
 # </VirtualHost>
@@ -41,7 +44,6 @@ sudo nano /var/www/misitio_nginx/index.html
 # <html>
 #   <body>
 #     <h1>Michael Robles</h1>
-#     <h2>Student ID: 2025 0845</h2>
 #     <h2>Course: Operating Systems 3</h2>
 #     <p>NGINX server on port 8080</p>
 #   </body>

@@ -1,3 +1,6 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# La base de datos y la aplicación web se comprueban por separado. En un equipo compartido, elige un puerto libre para WordPress antes de interrumpir otro servicio.
+
 # ===============================================
 # DESPLIEGUE DE WORDPRESS CON DOCKER COMPOSE
 # ===============================================

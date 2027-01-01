@@ -1,4 +1,10 @@
-Network Parameter Configuration
+# Sample names replace personal details. Use the same paths and accounts throughout the test.
+# Notes from three exercises after installation. Do not run this file as a script.
+# Work at the local console of a disposable VM. Removing an address interrupts connections that use it.
+# The second example uses 192.168.1.100/24. The Netplan guide verifies 10.0.0.200/24.
+# Entries with ^ represent keyboard shortcuts in nano.
+
+# 1. Network configuration
 
 clear
 ip a
@@ -46,33 +52,29 @@ network:
 netplan apply
 ip a
 
-
-
-
-
-
-User Management
+# 2. Local accounts
+# The temporary michael account must already exist. Use only disposable accounts you control.
 
 sudo su
 usermod -aG sudo michael
 id michael
 groupadd guest
-adduser --ingroup guest adrian
-id adrian
-deluser --remove-home adrian
+adduser --ingroup guest labguest
+id labguest
+deluser --remove-home labguest
 groupdel guest
-deluser --remove-home Michael
+# My notes used an uppercase initial. The recording confirms removal with the lowercase account name.
+# deluser --remove-home Michael
+deluser --remove-home michael
 
-
-
-
-File Permission Management
+# 3. File permissions
+# The two lines between i and esc are example text to enter in vi.
 
 mkdir ~/materia
 vi ~/materia/estudiante.txt
 i
-Michael Robles
-20250845
+Lab team
+LAB-01
 esc
 :wq
 enter
@@ -80,5 +82,6 @@ chmod 700 ~/materia/estudiante.txt
 chmod 070 ~/materia/estudiante.txt
 mkdir ~/materia2
 cp ~/materia/estudiante.txt ~/materia2/
+# Before cleanup, verify that ~/materia contains only files from this exercise.
 rm -rf ~/materia
 ls -ld ~/materia2

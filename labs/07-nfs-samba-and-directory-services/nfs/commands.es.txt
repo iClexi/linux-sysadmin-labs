@@ -1,3 +1,7 @@
+# Los nombres de ejemplo sustituyen a los personales. Usa las mismas rutas y cuentas durante toda la prueba.
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# El vídeo usa directorios personales. lab01 y lab02 sustituyen a las cuentas del servidor y del cliente. El ejemplo alternativo de los apuntes usa /srv/nfs/OS3. Mantén la misma ruta de exportación durante cada prueba.
+
 # --- Servidor NFS (10.0.0.200) ---
 sudo apt update && sudo apt install -y nfs-kernel-server
 
@@ -7,7 +11,7 @@ sudo chown nobody:nogroup /srv/nfs/OS3
 sudo chmod 755 /srv/nfs/OS3
 
 # Crear 100 archivos de prueba
-for i in {1..100}; do sudo touch "/srv/nfs/OS3/Adrian $i.txt"; done
+for i in {1..100}; do sudo touch "/srv/nfs/OS3/sample $i.txt"; done
 
 # Configurar export para el cliente específico (10.0.0.201)
 echo "/srv/nfs/OS3 10.0.0.201(rw,sync,no_subtree_check)" | sudo tee -a /etc/exports
@@ -36,17 +40,3 @@ ls -1 /mnt/OS3
 # Reiniciar para comprobar que monta automáticamente
 sudo reboot
 ls -1 /mnt/OS3
-
-
-# --- OPCIÓN: Compartir con toda la red 10.0.0.0/24 ---
-# Editar exports
-sudo nano /etc/exports
-# Contenido para permitir a toda la subred:
-# /srv/nfs/OS3 10.0.0.0/24(rw,sync,no_subtree_check)
-
-# Aplicar cambios
-sudo exportfs -ra
-sudo systemctl restart nfs-kernel-server
-
-# Ahora cualquier equipo de la red puede montar:
-# sudo mount 10.0.0.200:/srv/nfs/OS3 /mnt/OS3

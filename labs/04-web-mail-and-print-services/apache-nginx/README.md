@@ -2,6 +2,8 @@
 
 # Apache and NGINX on the same server
 
+I checked syntax, the listening port and the response from a second machine in that order. A successful syntax check can still leave the site offline.
+
 ## 1. Apache virtual host
 
 `a2ensite michaelrobles.conf` enables the Apache virtual host. The change takes effect after `systemctl reload apache2`.
@@ -20,16 +22,24 @@ The syntax check now passes. A reload still fails because NGINX is inactive. `sy
 
 ![Port 80 already in use](images/port-80-already-in-use.png)
 
-## 4. HTTP response in the Windows terminal
+## 4. Check the second port in the NGINX log
+
+After changing the listener, the log still reports `Address already in use`, this time for `0.0.0.0:8080`. Check the port in each error before testing the site from Windows. These lines do not identify the process that held it.
+
+![Check the second port in the NGINX log](images/check-the-second-port.png)
+
+## 5. HTTP response in the Windows terminal
 
 Windows does not recognize `telnet`. From the same terminal, `curl http://10.0.0.200:8080` returns the HTML from the NGINX site.
 
 ![HTTP response in the Windows terminal](images/http-response-in-the-windows-terminal.png)
 
-## 5. The NGINX site in the browser
+## 6. The NGINX site in the browser
 
 The browser renders the page served on port 8080.
 
 ![The NGINX site in the browser](images/the-nginx-site-in-the-browser.png)
 
-[Video](https://youtu.be/WX8tEPQS_rg) · [Commands](commands.en.txt)
+[Video](https://youtu.be/WX8tEPQS_rg) · [Notes and commands](commands.en.txt)
+
+[Web, mail and print services](../README.md) · [Collection](../../../README.md#web-mail-and-print-services)

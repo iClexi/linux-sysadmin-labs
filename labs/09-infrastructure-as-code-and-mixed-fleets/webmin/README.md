@@ -2,6 +2,8 @@
 
 # Server administration with Webmin
 
+> Dark bars hide account or contact details in the screenshots.
+
 ## Package installation and access
 
 ### 1. Check the kernel update
@@ -385,3 +387,5 @@ The final screen lists each current and proposed version and offers **Install No
 ![Compare current and proposed versions](images/compare-current-and-proposed-versions.png)
 
 [Video](https://youtu.be/iwKF5mHQSPQ) · [Commands](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#infrastructure-as-code-and-mixed-fleets)

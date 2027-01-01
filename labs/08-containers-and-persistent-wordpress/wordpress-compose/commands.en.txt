@@ -1,3 +1,6 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# The database and the web application have separate startup checks. On a shared host, choose a free port for WordPress before interrupting another service.
+
 # ===============================================
 # DEPLOYING WORDPRESS WITH DOCKER COMPOSE
 # ===============================================

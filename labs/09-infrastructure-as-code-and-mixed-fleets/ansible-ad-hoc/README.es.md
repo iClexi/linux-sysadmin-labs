@@ -2,6 +2,8 @@
 
 # Comandos ad hoc de Ansible
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 ## Preparación del archivo de prueba en Windows
 
 ### 1. Abrir el perfil de Windows
@@ -141,3 +143,5 @@ Vuelve a aparecer el indicador `root@OS3vm`. La consola está disponible tras el
 ![Comprobar la consola tras el reinicio](images/check-the-shell-after-the-restart.png)
 
 [Video](https://youtu.be/0vhrG8fQkJ0) · [Comandos](commands.es.txt)
+
+[Guía del módulo](../README.es.md) · [Colección](../../../README.es.md#infrastructure-as-code-and-mixed-fleets)

@@ -1,3 +1,7 @@
+# Sample names replace personal details. Use the same paths and accounts throughout the test.
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# The video uses home directories. lab01 and lab02 replace the server and client account names. The alternative example in the notes uses /srv/nfs/OS3. Keep the same export path throughout each test.
+
 # --- NFS Server (10.0.0.200) ---
 sudo apt update && sudo apt install -y nfs-kernel-server
 
@@ -7,7 +11,7 @@ sudo chown nobody:nogroup /srv/nfs/OS3
 sudo chmod 755 /srv/nfs/OS3
 
 # Create 100 test files
-for i in {1..100}; do sudo touch "/srv/nfs/OS3/Adrian $i.txt"; done
+for i in {1..100}; do sudo touch "/srv/nfs/OS3/sample $i.txt"; done
 
 # Configure export for the specific client (10.0.0.201)
 echo "/srv/nfs/OS3 10.0.0.201(rw,sync,no_subtree_check)" | sudo tee -a /etc/exports
@@ -36,17 +40,3 @@ ls -1 /mnt/OS3
 # Restart to verify automatic mounting
 sudo reboot
 ls -1 /mnt/OS3
-
-
-# --- OPTION: Share with the entire network 10.0.0.0/24 ---
-# Edit exports
-sudo nano /etc/exports
-# Content to allow the entire subnet:
-# /srv/nfs/OS3 10.0.0.0/24(rw,sync,no_subtree_check)
-
-# Apply changes
-sudo exportfs -ra
-sudo systemctl restart nfs-kernel-server
-
-# Now any device on the network can mount:
-# sudo mount 10.0.0.200:/srv/nfs/OS3 /mnt/OS3

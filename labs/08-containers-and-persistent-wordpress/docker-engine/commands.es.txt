@@ -1,3 +1,5 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+
 # ===============================================
 # INSTALACIÓN Y CONFIGURACIÓN DE DOCKER + NGINX
 # ===============================================
@@ -32,8 +34,8 @@ sudo docker version
 # 7. Crear carpeta para los archivos web
 sudo mkdir -p /home/website
 
-# Cambiar permisos para que el usuario actual y el grupo 'holi' tengan acceso
-sudo chown $USER:holi /home/website
+# Cambiar permisos para que el usuario actual y el grupo 'lab02' tengan acceso
+sudo chown $USER:lab02 /home/website
 
 # 8. Crear el archivo HTML principal
 sudo nano /home/website/index.html
@@ -41,7 +43,6 @@ sudo nano /home/website/index.html
 # <html>
 #   <body>
 #     <h1>Michael</h1>
-#     <h2>Matrícula: 20250845</h2>
 #   </body>
 # </html>
 

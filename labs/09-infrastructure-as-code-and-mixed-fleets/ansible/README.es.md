@@ -2,6 +2,8 @@
 
 # Nodo de control e inventario de Ansible
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 ## Paquetes del controlador y Python
 
 ### 1. Actualizar los paquetes del controlador
@@ -982,3 +984,5 @@ ansible linux -m ping
 ![Confirmar que Linux sigue respondiendo](images/confirm-linux-still-responds.png)
 
 [Video](https://youtu.be/V73lVDKVRG8) · [Comandos](commands.es.txt)
+
+[Guía del módulo](../README.es.md) · [Colección](../../../README.es.md#infrastructure-as-code-and-mixed-fleets)

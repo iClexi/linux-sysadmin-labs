@@ -1,44 +1,12 @@
-# Install Apache, FTP and SSH
-sudo apt update
-sudo apt install -y apache2 vsftpd openssh-server
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# Use the VM console. Blocking port 22 can interrupt remote access. Rule numbers below belong only to the captured tables.
 
-# Enable and start services
-sudo systemctl enable --now apache2 vsftpd ssh
-
-# Verify that they are listening on ports 80, 21 and 22
-sudo ss -tlnp | grep -E ':80 |:21 |:22 '
-
-# --- Rules with iptables ---
-# Clean previous rules
-sudo iptables -F INPUT
-
-# Block HTTP (80), FTP (21) and SSH (22)
-sudo iptables -A INPUT -p tcp --dport 80 -j DROP
-sudo iptables -A INPUT -p tcp --dport 21 -j DROP
-sudo iptables -I INPUT 1 -p tcp --dport 22 -j DROP
-
-# View active rules with line number
+# Inspect from a VM console with a second way to recover access.
 sudo iptables -L INPUT -v -n --line-numbers
+sudo ufw status verbose
 
-# Delete the 3 rules (one by one from line 1)
-sudo iptables -D INPUT 1
-sudo iptables -D INPUT 1
-sudo iptables -D INPUT 1
-
-# Clean all chains and rules
-sudo iptables -F INPUT
-sudo iptables -F FORWARD
-sudo iptables -F OUTPUT
-sudo iptables -X
-
-# --- Rules with UFW ---
-sudo ufw reset
-sudo ufw enable
-
-# Deny HTTP, FTP and SSH
-sudo ufw deny 80/tcp
-sudo ufw deny 21/tcp
-sudo ufw deny 22/tcp
-
-# Check status and rules with numbers
-sudo ufw status numbered
+# Read the chain, action, traffic counters and destination port together.
+# After each change, list the chain again. The recording shows the error
+# Index of deletion too big when a previous position is reused.
+# Compare the FTP greeting with the timed-out test from the same client.
+# Check server logs before attributing a timeout to a particular rule.

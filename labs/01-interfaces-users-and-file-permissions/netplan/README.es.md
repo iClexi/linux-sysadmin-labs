@@ -2,6 +2,8 @@
 
 # Dirección IP estática con Netplan
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 ## 1. Identificar las dos direcciones IPv4
 
 Ejecuta `ip a` en la consola de la máquina virtual. La misma interfaz `enp0s3` tiene `10.0.0.200/24` y una segunda dirección obtenida por DHCP, `10.0.0.154/24`. Esta combinación explica por qué hay que revisar la configuración.
@@ -129,3 +131,5 @@ Netplan advierte sobre los permisos de `01-netcfg.yaml` y el uso obsoleto de `ga
 ![Dirección confirmada en enp0s3](images/address-confirmed-on-enp0s3.png)
 
 [Video](https://youtu.be/d91AZTRsiFU) · [Comandos](commands.es.txt)
+
+[Guía del módulo](../README.es.md) · [Colección](../../../README.es.md#interfaces-users-and-file-permissions)

@@ -1,3 +1,6 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# Before starting the container, check which host ports it publishes. The mapping 8000:8000 matters in the WordPress exercise.
+
 # ===============================================
 # INSTALL DOCKER + NGINX + PORTAINER
 # ===============================================
@@ -39,7 +42,6 @@ sudo nano /home/website/index.html
 # <html>
 #   <body>
 #     <h1>Michael</h1>
-#     <h2>Student ID: 20250845</h2>
 #   </body>
 # </html>
 

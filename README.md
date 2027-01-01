@@ -4,6 +4,8 @@
 
 I used Ubuntu Server and Rocky Linux to run web services, share storage and automate administration across Linux and Windows. The guides follow the configurations I recorded, including errors and the results of each check.
 
+> This guide uses sample names for accounts, paths and files that contained personal details. The screenshots hide those details. Keep the same spelling and case throughout the steps.
+
 - [Ubuntu command reference](#ubuntu-terminal)
 - [Ubuntu Server, networking and local accounts](#interfaces-users-and-file-permissions)
 - [Package management, scheduling and storage](#packages-scheduled-jobs-and-disks)
@@ -666,6 +668,8 @@ apt-get -s purge net-tools | tail -n 8
 
 [Command reference](labs/00-ubuntu-command-reference/ubuntu-terminal/commands.en.txt)
 
+[Module guide](labs/00-ubuntu-command-reference/README.md)
+
 <a id="interfaces-users-and-file-permissions"></a>
 
 ## Ubuntu Server, networking and local accounts
@@ -680,7 +684,7 @@ Start with the [Ubuntu Server download](https://ubuntu.com/download/server). Thi
 
 #### 2. Create the virtual machine
 
-In VirtualBox, select `New` and name the VM. The name in this example is `Ubuntu Server Adrian Lab 1`. VirtualBox identifies Linux and Ubuntu (64-bit).
+In VirtualBox, select `New` and name the VM. The name in this example is `Ubuntu Server Lab 1`. VirtualBox identifies Linux and Ubuntu (64-bit).
 
 ![Create the virtual machine](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/create-the-virtual-machine.png)
 
@@ -900,7 +904,7 @@ The session banner identifies Ubuntu 24.04.2 LTS and the running kernel.
 
 ![Dynamic address on enp0s3](labs/01-interfaces-users-and-file-permissions/ubuntu-server/images/dynamic-address-on-enp0s3.png)
 
-[Video](https://youtu.be/eeVui2rOAEc)
+[Video](https://youtu.be/eeVui2rOAEc) · [Session notes](labs/01-interfaces-users-and-file-permissions/ubuntu-server/commands.en.txt)
 
 ### Static addressing with Netplan
 
@@ -1054,25 +1058,25 @@ A trailing backslash leaves the shell waiting for another line. After Ctrl+C, `u
 
 #### 4. Create a group and set it as the primary group
 
-Run `groupadd guest` followed by `adduser --ingroup guest adrian`. The account gets UID 1002, primary group `guest` and home directory `/home/adrian`.
+Run `groupadd guest` followed by `adduser --ingroup guest labguest`. The account gets UID 1002, primary group `guest` and home directory `/home/labguest`.
 
 ![Create a group and set it as the primary group](labs/01-interfaces-users-and-file-permissions/local-accounts/images/create-a-group-and-set-it-as-the-primary-group.png)
 
 #### 5. Confirm the second account
 
-The second profile follows the same password and confirmation sequence. Ubuntu adds `adrian` to the supplementary group `users` as well.
+The second profile follows the same password and confirmation sequence. Ubuntu adds `labguest` to the supplementary group `users` as well.
 
 ![Confirm the second account](labs/01-interfaces-users-and-file-permissions/local-accounts/images/confirm-the-second-account.png)
 
 #### 6. Inspect the guest account
 
-`id adrian` returns `gid=1002(guest)` and `100(users)`. This account does not appear in the `sudo` group.
+`id labguest` returns `gid=1002(guest)` and `100(users)`. This account does not appear in the `sudo` group.
 
 ![Inspect the guest account](labs/01-interfaces-users-and-file-permissions/local-accounts/images/inspect-the-guest-account.png)
 
 #### 7. Correct a misspelled username
 
-During cleanup, `deluser --remove-home adrina` fails because the username is misspelled. The corrected `deluser --remove-home adrian` removes only the temporary account and its home directory.
+During cleanup, `deluser --remove-home labguset` fails because the username is misspelled. The corrected `deluser --remove-home labguest` removes only the temporary account and its home directory.
 
 ![Correct a misspelled username](labs/01-interfaces-users-and-file-permissions/local-accounts/images/correct-a-misspelled-username.png)
 
@@ -1136,81 +1140,887 @@ The recording removes the original test directory. The command `ls -ls ~materia2
 
 [Video](https://youtu.be/j5EJpazgL2g) · [Commands](labs/01-interfaces-users-and-file-permissions/file-permissions/commands.en.txt)
 
+[Module guide](labs/01-interfaces-users-and-file-permissions/README.md)
+
 <a id="packages-scheduled-jobs-and-disks"></a>
 
 ## Package management, scheduling and storage
 
+[Open module 02](labs/02-packages-scheduled-jobs-and-disks/README.md) · [Lab notes](labs/02-packages-scheduled-jobs-and-disks/notes/overview.en.md)
+
 ### APT repositories and package upgrades
 
-#### 1. Noble repository returns HTTP 404
+#### Read the two APT messages
 
-`apt update` reaches the Ubuntu mirrors, but the Bashtop PPA returns `404 Not Found` for Noble. The failure is tied to one source.
+##### 1. Open a root shell
 
-![Noble repository returns HTTP 404](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/noble-repository-returns-http-404.png)
+I used a root shell on an Ubuntu Server test VM. Check the machine and account before running commands that change packages or sources.
 
-#### 2. Package search after removal
+```bash
+sudo su
+```
 
-`apt-cache search bashtop` still lists the package even though invoking `bashtop` now gives `command not found`. A search result is not proof of installation.
+![Open a root shell](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/open-a-root-shell.png)
 
-![Package search after removal](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/package-search-after-removal.png)
+##### 2. Refresh the package indexes
 
-#### 3. Removal of the Bashtop PPA
+I refreshed the indexes. The Ubuntu mirrors responded for `noble`, `noble-updates`, `noble-backports` and `noble-security`.
 
-The recording shows `add-apt-repository --remove ppa:bashtop-monitor/bashtop -y`. APT identifies the Noble source and removes its entry.
+```bash
+apt update
+```
 
-![Removal of the Bashtop PPA](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/removal-of-the-bashtop-ppa.png)
+![Refresh the package indexes](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/refresh-the-package-indexes.png)
 
-#### 4. Eight updates deferred by phasing
+##### 3. Identify the failed URL
 
-`apt list --upgradable` lists eight packages. `apt upgrade` then says they were deferred due to phasing. This is a separate result from the PPA error.
+The `Err:6` line points to the Bashtop PPA. The request for `noble Release` returned `404 Not Found`.
 
-![Eight updates deferred by phasing](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/eight-updates-deferred-by-phasing.png)
+![Identify the failed URL](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/noble-repository-returns-http-404.png)
 
-[Video](https://youtu.be/EKsQEwFZpT0) · [Commands](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/commands.en.txt)
+##### 4. Read why APT disables the source
+
+APT reports that the repository `does not have a Release file`. It disables updates from that source by default. I left verification enabled and looked for the entry.
+
+![Read why APT disables the source](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-why-apt-disables-the-source.png)
+
+##### 5. Check the proposed upgrade
+
+I ran the upgrade against the available indexes. APT read the package lists and calculated dependencies.
+
+```bash
+apt upgrade
+```
+
+![Check the proposed upgrade](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/check-the-proposed-upgrade.png)
+
+##### 6. Spot the phased rollout
+
+APT deferred eight packages, including `openssh-client`, due to phasing. I kept this count to compare it with the result after removing the PPA.
+
+![Spot the phased rollout](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/spot-the-phased-rollout.png)
+
+#### Find the file behind each repository
+
+##### 7. Locate the Ubuntu sources file
+
+On this VM, `/etc/apt/sources.list` points to `/etc/apt/sources.list.d/ubuntu.sources`. The Ubuntu entries are in that file.
+
+```bash
+cat /etc/apt/sources.list
+```
+
+![Locate the Ubuntu sources file](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/locate-the-ubuntu-sources-file.png)
+
+##### 8. Recognize a file path error
+
+I tried `cat /etc/apt/sources.list/*` and got `Not a directory`. I had treated the file as a directory and missed the `.d` suffix.
+
+![Recognize a file path error](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/recognize-a-file-path-error.png)
+
+##### 9. Match the PPA by URI
+
+I added `.d` and read the files inside the directory. The Launchpad URI, suite `noble` and component `main` identify the Bashtop source that failed.
+
+```bash
+cat /etc/apt/sources.list.d/*
+```
+
+![Match the PPA by URI](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/match-the-ppa-by-uri.png)
+
+##### 10. Read the Ubuntu archive entry
+
+The Ubuntu archive lists `noble`, `noble-updates` and `noble-backports`. Its `Signed-By` field points to the Ubuntu archive keyring.
+
+![Read the Ubuntu archive entry](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-the-ubuntu-archive-entry.png)
+
+##### 11. Locate the security suite
+
+The `noble-security` entry uses `security.ubuntu.com`. Leave it in place.
+
+![Locate the security suite](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/locate-the-security-suite.png)
+
+##### 12. Read the directory error
+
+I then tried `cat /etc/apt/sources.list.d/` without a filename. The shell showed `Is a directory`, so I switched to `ls` to see the filenames.
+
+![Read the directory error](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-the-directory-error.png)
+
+##### 13. Find the exact PPA filename
+
+The third-party entry is `bashtop-monitor-ubuntu-bashtop-noble.sources`. Ubuntu keeps its own sources separately.
+
+```bash
+ls /etc/apt/sources.list.d/
+```
+
+![Find the exact PPA filename](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/find-the-exact-ppa-filename.png)
+
+#### Remove the package and inspect its source
+
+##### 14. Purge the installed copy
+
+On the test VM I purged Bashtop with automatic confirmation. APT reported `Removing bashtop (0.9.25-1)` and estimated that it would free 255 kB. Check the removal list before using `-y` on another machine.
+
+```bash
+apt purge bashtop -y
+```
+
+![Purge the installed copy](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/purge-the-installed-copy.png)
+
+##### 15. Check which file remains
+
+I listed the directory again. The same Bashtop `.sources` file was still there after the purge. The application was gone and the PPA was still configured.
+
+```bash
+ls /etc/apt/sources.list.d/
+```
+
+![Check which file remains](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/check-which-file-remains.png)
+
+##### 16. Try the removed command
+
+The shell reports `Command 'bashtop' not found` and suggests installation options.
+
+```bash
+bashtop
+```
+
+![Try the removed command](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/try-the-removed-command.png)
+
+##### 17. Confirm the package state
+
+I repeated `apt purge bashtop`. APT reported `Package 'bashtop' is not installed, so not removed` and still listed `python3-psutil` as unused.
+
+![Confirm the package state](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/confirm-the-package-state.png)
+
+#### Install Bashtop from Ubuntu
+
+##### 18. Search the package cache
+
+The search still returned `bashtop`, `bpytop` and `btop`. The cache shows available packages even after local removal. I chose `bashtop` to check its download source.
+
+```bash
+apt-cache search bashtop
+```
+
+![Search the package cache](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/package-search-after-removal.png)
+
+##### 19. Check the download source
+
+The `Get:1` line shows 55.5 kB from `do.archive.ubuntu.com`, section `noble/universe`. Ubuntu supplies version 0.9.25-1.
+
+```bash
+apt install bashtop
+```
+
+![Check the download source](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/check-the-download-source.png)
+
+##### 20. Follow package configuration
+
+APT unpacked and configured Bashtop. The final lines reported that the running kernel was up to date and no services needed a restart.
+
+![Follow package configuration](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/follow-package-configuration.png)
+
+#### Read the resource monitor
+
+##### 21. Run the installed program
+
+I ran the same command that had failed after the purge. This time the monitor started.
+
+```bash
+bashtop
+```
+
+![Run the installed program](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/run-the-installed-program.png)
+
+##### 22. Watch the monitor initialize
+
+The splash screen shows the creation of the `psutil` coprocess.
+
+![Watch the monitor initialize](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/watch-the-monitor-initialize.png)
+
+##### 23. Read CPU load by core
+
+The top panel separates the two virtual cores and shows the load averages beside them.
+
+![Read CPU load by core](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-cpu-load-by-core.png)
+
+##### 24. Compare memory and storage
+
+Bashtop displays 1.92 GiB of RAM and a root volume of 11.1 GiB. Each disk bar shows used and free space.
+
+![Compare memory and storage](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/compare-memory-and-storage.png)
+
+##### 25. Inspect network traffic
+
+On `enp0s3` the download rate was 1.00 KiB/s. The total downloaded was 5.25 MiB. Compare the current rate with the cumulative total.
+
+![Inspect network traffic](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/inspect-network-traffic.png)
+
+##### 26. Read the process table
+
+The right panel lists the PID, program, arguments, user and resource use for each process.
+
+![Read the process table](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/read-the-process-table.png)
+
+##### 27. Open the Bashtop process
+
+I selected PID 1841 on this VM. The detail pane shows `bash /usr/bin/bashtop`, its parent and elapsed time. The PID may differ on another run.
+
+![Open the Bashtop process](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/open-the-bashtop-process.png)
+
+##### 28. Scroll through the process list
+
+I scrolled down to the kernel workers. The detail pane still showed Bashtop, so I could compare it with the other processes.
+
+![Scroll through the process list](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/scroll-through-the-process-list.png)
+
+##### 29. Inspect a kernel worker
+
+Selecting PID 427 changes the parent to `kthreadd` and displays that worker's status.
+
+![Inspect a kernel worker](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/inspect-a-kernel-worker.png)
+
+##### 30. Check startup progress
+
+The startup screen now shows the tool checks, data collection and screen drawing stages.
+
+![Check startup progress](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/check-startup-progress.png)
+
+##### 31. Return to the shell
+
+Close the monitor. The root prompt is available again.
+
+![Return to the shell](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/return-to-the-shell.png)
+
+#### Cancel a purge and then confirm it
+
+##### 32. Review the proposed purge
+
+Leave off `-y` to see the removal list and the confirmation prompt before proceeding.
+
+```bash
+apt purge bashtop
+```
+
+![Review the proposed purge](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/review-the-proposed-purge.png)
+
+##### 33. Decline the change
+
+Answer `n`. APT prints `Abort.` and leaves the installed package in place.
+
+![Decline the change](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/decline-the-change.png)
+
+##### 34. Confirm the purge automatically
+
+After reviewing the list, the second run uses `-y`. The output now includes `Removing bashtop`.
+
+```bash
+apt purge bashtop -y
+```
+
+![Confirm the purge automatically](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/confirm-the-purge-automatically.png)
+
+##### 35. Remove the unused dependency
+
+APT removed `python3-psutil`, the only unused dependency it listed on this VM. Review the list without `-y` before accepting automatic removal elsewhere.
+
+```bash
+apt autoremove -y
+```
+
+![Remove the unused dependency](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/remove-the-unused-dependency.png)
+
+#### Remove the PPA and repeat both checks
+
+##### 36. Target the obsolete source
+
+I matched the Launchpad URI and `noble` suite to the original error, then removed the Bashtop PPA by name. This step changes the configured sources.
+
+```bash
+add-apt-repository --remove ppa:bashtop-monitor/bashtop -y
+```
+
+![Target the obsolete source](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/target-the-obsolete-source.png)
+
+##### 37. Verify removal of the PPA entry
+
+The output says `Removing entry from /etc/apt/sources.list.d/bashtop-monitor-ubuntu-bashtop-noble.sources`. The tool then refreshed the remaining indexes.
+
+![Verify removal of the PPA entry](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/removal-of-the-bashtop-ppa.png)
+
+##### 38. Repeat the original update
+
+All four Ubuntu entries respond. The Bashtop URL and the missing Release error have disappeared.
+
+```bash
+apt update
+```
+
+![Repeat the original update](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/repeat-the-original-update.png)
+
+##### 39. List the pending versions
+
+Read each candidate version next to the installed version. Eight packages still have newer versions available.
+
+```bash
+apt list --upgradable
+```
+
+![List the pending versions](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/list-the-pending-versions.png)
+
+##### 40. Verify what remains deferred
+
+The result still reads `0 upgraded` and `8 not upgraded`. APT attributes the delay to phasing. Removing the PPA resolved the 404 while the same eight upgrades remained deferred.
+
+```bash
+apt upgrade
+```
+
+![Verify what remains deferred](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/images/eight-updates-deferred-by-phasing.png)
+
+[Video](https://youtu.be/EKsQEwFZpT0) · [Commands](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/commands.en.txt) · [Open this topic](labs/02-packages-scheduled-jobs-and-disks/apt-repositories/README.md)
 
 ### Scheduled jobs with cron and at
 
-#### 1. Daily maintenance at 23:00
+#### Build a daily package update
 
-The crontab entry `0 23 * * * apt update && apt upgrade -y` schedules the update for 23:00 every day. The second command depends on the first succeeding.
+##### 1. Check the active account
 
-![Daily maintenance at 23:00](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/daily-maintenance-at-23-00.png)
+I opened a root shell on a disposable Ubuntu VM. The crontab belongs to the account that edits it, so these jobs would run with administrative privileges.
 
-#### 2. Crontab saved and at installed
+```bash
+sudo su
+```
 
-The terminal confirms that the new crontab was installed. `apt install at -y` reports that the latest available version of `at` was already present.
+![Check the active account](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/check-the-active-account.png)
 
-![Crontab saved and at installed](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/crontab-saved-and-at-installed.png)
+##### 2. Open the crontab editor
 
-#### 3. One-time job and execution time
+Use the edit option. This machine opens GNU nano 7.2.
 
-`at now + 1 minute` accepts job 3 and warns that it will use `/bin/sh`. The recording then compares `date` with the scheduled time and runs `ls /tmp`. The cleanup in this VM removes temporary files. Do not replay it on a shared machine.
+```bash
+crontab -e
+```
 
-![One-time job and execution time](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/one-time-job-and-execution-time.png)
+![Open the crontab editor](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/open-the-crontab-editor.png)
 
-[Video](https://youtu.be/sO5N1mu0BIA) · [Commands](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/commands.en.txt)
+##### 3. Inspect the existing entries
+
+GNU nano 7.2 opened a crontab that already contained both schedules. I rewrote them one at a time for this test. Preserve unrelated entries when editing your own file.
+
+![Inspect the existing entries](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/inspect-the-existing-entries.png)
+
+##### 4. Identify the five time fields
+
+Read left to right for minute, hour, day of month, month and day of week. A star accepts every value for its field.
+
+![Identify the five time fields](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/identify-the-five-time-fields.png)
+
+##### 5. Draft the command chain
+
+The operator `&&` runs the upgrade only if the index refresh succeeds. Five stars would run it every minute, so change the time before saving.
+
+![Draft the command chain](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/draft-the-command-chain.png)
+
+##### 6. Set the minute and hour
+
+I entered `0 23` for minute and hour. The line was still incomplete. Three `*` fields must follow the hour to run every day.
+
+![Set the minute and hour](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/set-the-minute-and-hour.png)
+
+##### 7. Check the complete daily entry
+
+I checked the five fields and the space before `apt`. This entry schedules an update every day at 23:00 on the server clock. The `-y` option accepts the upgrade automatically.
+
+```cron
+0 23 * * * apt update && apt upgrade -y
+```
+
+![Check the complete daily entry](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/daily-maintenance-at-23-00.png)
+
+##### 8. Save the temporary file
+
+In nano, press Ctrl+X, confirm the changes and accept the proposed temporary filename with Enter. I checked the saved line by reopening the editor.
+
+![Save the temporary file](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/save-the-temporary-file.png)
+
+#### Add a weekly restart
+
+##### 9. Reopen the same crontab
+
+Open the editor again under the same account so the weekly entry goes below the daily one.
+
+```bash
+crontab -e
+```
+
+![Reopen the same crontab](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/reopen-the-same-crontab.png)
+
+##### 10. Verify that the update persisted
+
+The daily line is still there. Move to the next line to add the second schedule.
+
+![Verify that the update persisted](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/verify-that-the-update-persisted.png)
+
+##### 11. Choose an early restart time
+
+I entered `0 3` for 03:00. A reboot interrupts active sessions and services. Keep this example on a disposable VM and reserve a maintenance window before any real reboot.
+
+![Choose an early restart time](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/choose-an-early-restart-time.png)
+
+##### 12. Limit the restart to Sunday
+
+Use stars for the day of the month and month. The last `0` selects Sunday.
+
+![Limit the restart to Sunday](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/limit-the-restart-to-sunday.png)
+
+##### 13. Spot the extra letter
+
+The draft ends in `/sbin/rebootg`. The extra `g` changes the executable name.
+
+![Spot the extra letter](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/spot-the-extra-letter.png)
+
+##### 14. Correct the executable path
+
+I deleted the extra `g` before saving. With `/sbin/reboot`, the second entry schedules a restart every Sunday at 03:00.
+
+```cron
+0 3 * * 0 /sbin/reboot
+```
+
+![Correct the executable path](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/correct-the-executable-path.png)
+
+##### 15. Save both schedules
+
+Confirm the filename again. Nano uses a different temporary file for this edit.
+
+![Save both schedules](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/save-both-schedules.png)
+
+#### Check the saved schedules and prepare at
+
+##### 16. Read the installation confirmation
+
+The message `crontab: installing new crontab` confirms installation. The recording shows neither the nightly upgrade nor the Sunday restart running.
+
+![Read the installation confirmation](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/read-the-installation-confirmation.png)
+
+##### 17. Check whether at is installed
+
+APT reports that `at` is already at version 3.2.5-2.1ubuntu3. There is no new package to install.
+
+```bash
+apt install at -y
+```
+
+![Check whether at is installed](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/crontab-saved-and-at-installed.png)
+
+##### 18. Enable and start atd
+
+I requested startup at boot and an immediate start with `--now`. The output shows systemd synchronizing `atd.service` with the startup script.
+
+```bash
+systemctl enable --now atd
+```
+
+![Enable and start atd](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/enable-and-start-atd.png)
+
+##### 19. Inspect the temporary directory first
+
+Before scheduling the job I listed `/tmp`. It contained `snap-private-tmp` and several `systemd-private-` directories. Deleting temporary files can interrupt running services.
+
+```bash
+ls /tmp
+```
+
+![Inspect the temporary directory first](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/inspect-the-temporary-directory-first.png)
+
+#### Check a one-time job against the clock
+
+##### 20. Submit a one-time job
+
+**Disposable VM only. Do not repeat this cleanup.** I sent a deletion command to `at now + 1 minute`. The shell expanded the unquoted `/tmp/*` wildcard when I submitted it. The example below the final check writes the time to a test file instead.
+
+![Submit a one-time job](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/submit-a-one-time-job.png)
+
+##### 21. Read the job number and shell
+
+The warning identifies `/bin/sh` as the shell. The next line reads `job 3 at Thu Jun  5 21:51:00 2025`. This confirms that `at` accepted the request.
+
+![Read the job number and shell](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/one-time-job-and-execution-time.png)
+
+##### 22. Compare the system clock
+
+I checked the server clock. It read `09:51:15 PM AST`, fifteen seconds after the scheduled time of 21:51:00.
+
+```bash
+date
+```
+
+![Compare the system clock](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/compare-the-system-clock.png)
+
+##### 23. Read the second directory listing
+
+The next `ls /tmp` returned straight to the prompt. The visible entries had disappeared, consistent with the scheduled cleanup. Plain `ls` omits hidden files and the recording shows no job exit status.
+
+```bash
+ls /tmp
+```
+
+![Read the second directory listing](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/images/read-the-second-directory-listing.png)
+
+#### Optional test with the date command
+
+This example is separate from the recording. Use a regular test account and a new filename. Submit the job and check the queue with `atq`.
+
+```bash
+echo 'date > "$HOME/at-demo.txt"' | at now + 1 minute
+atq
+```
+
+After the scheduled time, run `cat "$HOME/at-demo.txt"`. A date in the file shows that the command ran.
+
+[Video](https://youtu.be/sO5N1mu0BIA) · [Commands](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/commands.en.txt) · [Open this topic](labs/02-packages-scheduled-jobs-and-disks/cron-and-at/README.md)
 
 ### Partitioning and mounting an ext4 volume
 
-#### 1. Partition table and ext4 filesystem
+#### Create an empty virtual disk
 
-The VM reports a new 20 GiB partition. After `fdisk` writes the table, `mkfs.ext4 /dev/sdb1` creates a fresh filesystem. Formatting replaces the contents of the selected partition.
+##### 1. Identify the system disk
 
-![Partition table and ext4 filesystem](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/partition-table-and-ext4-filesystem.png)
+I used a powered-off VirtualBox VM. The Ubuntu system disk occupied SATA port 0 and had a capacity of 25 GB. Leave it untouched and use a separate, empty disk for this exercise.
 
-#### 2. A file written to the mounted volume
+![Identify the system disk](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/identify-the-system-disk.png)
 
-`mount /dev/sdb1 ~/DiscoAdrian` attaches the disk. After `touch AdrianAlcantara.txt`, the listing shows the new file next to `lost+found`.
+##### 2. Open the VM settings
 
-![A file written to the mounted volume](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/a-file-written-to-the-mounted-volume.png)
+Open **Settings** for the VM and select **Storage** in the left column. This VM uses the expert view.
 
-#### 3. The correct unmount command
+![Open the VM settings](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/open-the-vm-settings.png)
 
-The history preserves a useful typo. `unmount` failed and `umount ~/DiscoAdrian` was used instead. The last two checks were `mount /dev/sdb1 /mnt` and `ls /mnt`.
+##### 3. Find the storage controllers
 
-![The correct unmount command](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/the-correct-unmount-command.png)
+The IDE controller holds the optical image. The existing Ubuntu VDI is on SATA.
 
-[Video](https://youtu.be/UOFuyTB9POw) · [Commands](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/commands.en.txt)
+![Find the storage controllers](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/find-the-storage-controllers.png)
+
+##### 4. Choose Hard Disk
+
+I selected SATA and opened the attachment menu. Choose **Hard Disk** to reach the disk selector.
+
+![Choose Hard Disk](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/choose-hard-disk.png)
+
+##### 5. Start the disk wizard
+
+In the Hard Disk Selector use Create to make a new image. Add would register an existing one.
+
+![Start the disk wizard](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/start-the-disk-wizard.png)
+
+##### 6. Inspect the proposed file and size
+
+The wizard initially suggests 25 GB. Open the folder picker to name the new disk separately.
+
+![Inspect the proposed file and size](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/inspect-the-proposed-file-and-size.png)
+
+##### 7. Name the new VDI
+
+I saved the new file as `DATA LAB 2.vdi`. Its name distinguishes it from the system image and the older `DATA.vdi` visible in the selector.
+
+![Name the new VDI](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/name-the-new-vdi.png)
+
+##### 8. Set a 20 GB virtual capacity
+
+Choose VDI and leave Pre-allocate Full Size unchecked. Finish creates a dynamically allocated image.
+
+![Set a 20 GB virtual capacity](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/set-a-20-gb-virtual-capacity.png)
+
+##### 9. Verify the new medium
+
+Under Not Attached, the new entry shows a 20 GB virtual size and just 2 MB of space used on the host.
+
+![Verify the new medium](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/verify-the-new-medium.png)
+
+#### Attach the VDI to the right controller
+
+##### 10. Check whether the disk is attached
+
+Back in Storage only the Ubuntu image appears under SATA. Creating a VDI alone has not connected it to the VM.
+
+![Check whether the disk is attached](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/check-whether-the-disk-is-attached.png)
+
+##### 11. Notice the first attachment under IDE
+
+My first attachment put `DATA LAB 2.vdi` under IDE, above the optical image. The system disk was still on SATA. I corrected the attachment before booting.
+
+![Notice the first attachment under IDE](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/notice-the-first-attachment-under-ide.png)
+
+##### 12. Confirm the selected device
+
+The attributes show IDE Primary Device 0 and a 20 GB VDI. Check these details before detaching anything.
+
+![Confirm the selected device](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/confirm-the-selected-device.png)
+
+##### 13. Detach the new image
+
+I used **Remove Attachment** on the 20 GB VDI. This disconnected it from IDE and left the image available for reuse.
+
+![Detach the new image](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/detach-the-new-image.png)
+
+##### 14. Add a disk under SATA
+
+Select SATA first, then choose Hard Disk from its attachment menu.
+
+![Add a disk under SATA](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/add-a-disk-under-sata.png)
+
+##### 15. Select the intended image
+
+Two images had the same 20 GB capacity. I selected `DATA LAB 2.vdi` by name, then clicked **Choose**.
+
+![Select the intended image](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/select-the-intended-image.png)
+
+##### 16. Save the two-disk layout
+
+Both VDIs now appear under SATA. Confirm with OK to apply the change.
+
+![Save the two-disk layout](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/save-the-two-disk-layout.png)
+
+##### 17. Verify both port assignments
+
+The summary now shows Ubuntu on SATA port 0 and the new 20 GB disk on SATA port 1. The optical drive remains on IDE.
+
+![Verify both port assignments](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/verify-both-port-assignments.png)
+
+#### Identify the new device in Ubuntu
+
+##### 18. Boot the machine
+
+Start the VM after verifying the disk order. VirtualBox begins loading the existing system.
+
+![Boot the machine](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/boot-the-machine.png)
+
+##### 19. Sign in to Ubuntu Server
+
+I signed in to the existing installation. The console identified Ubuntu 24.04.2 LTS and kernel `6.8.0-60-generic`.
+
+![Sign in to Ubuntu Server](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/sign-in-to-ubuntu-server.png)
+
+##### 20. Open the administrator shell
+
+I switched to `root`. In this shell `~` expands to `/root`, so `~/DiscoLab` will be under the administrator’s home directory.
+
+```bash
+sudo su
+```
+
+![Open the administrator shell](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/open-the-administrator-shell.png)
+
+##### 21. Compare sda and sdb
+
+The 25G `sda` disk contains `/boot` and the volume mounted at `/`. The new 20G `sdb` has no partitions listed. **Check the device, size and mount points on your own VM before writing.** Device names can change.
+
+```bash
+lsblk
+```
+
+![Compare sda and sdb](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/compare-sda-and-sdb.png)
+
+##### 22. Open the empty disk in fdisk
+
+I opened the whole test disk, `/dev/sdb`. The initial message says that changes remain in memory until I write the partition table.
+
+```bash
+fdisk /dev/sdb
+```
+
+![Open the empty disk in fdisk](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/open-the-empty-disk-in-fdisk.png)
+
+#### Partition the 20 GiB disk
+
+##### 23. Inspect the proposed disk label
+
+This disk has no recognizable partition table. Here fdisk prepares a DOS partition table using MBR.
+
+![Inspect the proposed disk label](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/inspect-the-proposed-disk-label.png)
+
+##### 24. Request a new partition
+
+Enter `n` at the command prompt. The partition type menu offers primary and extended partitions.
+
+![Request a new partition](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/request-a-new-partition.png)
+
+##### 25. Choose a primary partition
+
+Enter `p` and accept partition number 1 with Enter. The new device will be `/dev/sdb1`.
+
+![Choose a primary partition](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/choose-a-primary-partition.png)
+
+##### 26. Accept the first sector
+
+Press Enter to use the default starting sector, 2048.
+
+![Accept the first sector](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/accept-the-first-sector.png)
+
+##### 27. Correct the last-sector entry
+
+I entered `w` at `Last sector` too early. The same question appeared again. I pressed Enter to accept the default last sector, `41943039`, leaving the write command for the main prompt.
+
+![Correct the last-sector entry](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/correct-the-last-sector-entry.png)
+
+##### 28. Check the partition size
+
+The new Linux partition spans 20 GiB. Verify this before committing the table.
+
+![Check the partition size](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/check-the-partition-size.png)
+
+##### 29. Write the table
+
+After checking the disk and size, I entered `w` at `Command (m for help)`. The response was `The partition table has been altered.`
+
+![Write the table](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/write-the-table.png)
+
+##### 30. Wait for the kernel to reread the table
+
+The terminal reports the table reread and disk synchronization before returning control.
+
+![Wait for the kernel to reread the table](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/wait-for-the-kernel-to-reread-the-table.png)
+
+#### Create the ext4 filesystem
+
+##### 31. Format the new partition
+
+**Formatting destroys existing data on the selected partition.** I formatted the new partition `/dev/sdb1` on the empty test disk. Check the final `1` before proceeding. The output includes the filesystem UUID.
+
+```bash
+mkfs.ext4 /dev/sdb1
+```
+
+![Format the new partition](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/partition-table-and-ext4-filesystem.png)
+
+##### 32. Locate backup superblocks
+
+The formatter lists the blocks that hold backup copies of the ext4 superblock.
+
+![Locate backup superblocks](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/locate-backup-superblocks.png)
+
+##### 33. Confirm that formatting completed
+
+The group tables, inode tables, journal and filesystem metadata must finish writing. Each line here ends in `done`.
+
+![Confirm that formatting completed](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/confirm-that-formatting-completed.png)
+
+#### Mount the partition and write a file
+
+##### 34. Create the mount point
+
+Create `DiscoLab` under root's home directory. Use the same capitalization in each command.
+
+```bash
+mkdir ~/DiscoLab
+```
+
+![Create the mount point](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/create-the-mount-point.png)
+
+##### 35. Attach the filesystem
+
+Specify the partition first and the existing directory second.
+
+```bash
+mount /dev/sdb1 ~/DiscoLab
+```
+
+![Attach the filesystem](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/attach-the-filesystem.png)
+
+##### 36. Enter the mounted directory
+
+Change into the directory before creating the test file.
+
+```bash
+cd ~/DiscoLab
+```
+
+![Enter the mounted directory](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/enter-the-mounted-directory.png)
+
+##### 37. Create an empty test file
+
+The prompt now shows `~/DiscoLab`. Create `volume-test.txt` there.
+
+```bash
+touch volume-test.txt
+```
+
+![Create an empty test file](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/a-file-written-to-the-mounted-volume.png)
+
+##### 38. Identify the file beside lost+found
+
+The listing showed `volume-test.txt` and `lost+found`, the recovery directory created by ext4. I used those two names for the later comparison.
+
+```bash
+ls
+```
+
+![Identify the file beside lost+found](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/identify-the-file-beside-lost-found.png)
+
+#### Move the mount point and check persistence
+
+##### 39. Leave the mounted directory
+
+After repeating `cd ~/DiscoLab`, I ran `cd ~` to leave the volume. This keeps the current directory of the shell from blocking the unmount.
+
+```bash
+cd ~/DiscoLab
+cd ~
+```
+
+![Leave the mounted directory](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/leave-the-mounted-directory.png)
+
+##### 40. Find the typo in unmount
+
+I tried `unmount ~/DiscoLab`. Ubuntu returned `Command 'unmount' not found` and suggested `umount`.
+
+![Find the typo in unmount](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/find-the-typo-in-unmount.png)
+
+##### 41. Unmount with the corrected spelling
+
+I used `umount` without the first `n`. The command returned to the shell without reporting an error.
+
+```bash
+umount ~/DiscoLab
+```
+
+![Unmount with the corrected spelling](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/the-correct-unmount-command.png)
+
+##### 42. Mount the partition at a second path
+
+I mounted the same `/dev/sdb1` partition at `/mnt` without formatting again. Check that `/mnt` is free before using it.
+
+```bash
+mount /dev/sdb1 /mnt
+```
+
+![Mount the partition at a second path](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/mount-the-partition-at-a-second-path.png)
+
+##### 43. Verify the file after remounting
+
+The listing at `/mnt` showed `volume-test.txt` and `lost+found` again. The test file survived the change of mount point. I checked its presence by name.
+
+```bash
+ls /mnt
+```
+
+![Verify the file after remounting](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/verify-the-file-after-remounting.png)
+
+##### 44. Review the recorded command order
+
+The history shows the failed `unmount` and the corrected `umount`. Both mount commands target `/dev/sdb1`. The preceding `ls /mnt` output confirms the result.
+
+```bash
+history
+```
+
+![Review the recorded command order](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/images/review-the-recorded-command-order.png)
+
+[Video](https://youtu.be/UOFuyTB9POw) · [Commands](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/commands.en.txt) · [Open this topic](labs/02-packages-scheduled-jobs-and-disks/ext4-storage/README.md)
 
 <a id="boot-settings-shell-scripts-and-ssh"></a>
 
@@ -1230,21 +2040,29 @@ The starting file `/etc/default/grub` shows `GRUB_DEFAULT=0`, `GRUB_TIMEOUT_STYL
 
 ![Kernel detection and the os-prober warning](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/kernel-detection-and-the-os-prober-warning.png)
 
-#### 3. A twenty-second timeout
+#### 3. Check the kernel after startup
+
+After the first restart, the login banner shows Ubuntu 24.04.2 LTS and kernel `6.8.0-60-generic`. Compare that version with the image found by `update-grub`. The menu appears on a later boot.
+
+![Check the kernel after startup](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/confirm-ubuntu-kernel.png)
+
+#### 4. A twenty-second timeout
 
 The file now shows a timeout of 20 seconds. The timeout value and the menu visibility setting are different fields.
 
 ![A twenty-second timeout](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/a-twenty-second-timeout.png)
 
-#### 4. Boot menu after restart
+#### 5. Boot menu after restart
 
-The GRUB menu on the next boot lists the standard kernel entry and the recovery entry for comparison.
+The GRUB menu on a later boot lists the standard kernel entry and the recovery entry for comparison.
 
 ![Boot menu after restart](labs/03-boot-settings-shell-scripts-and-ssh/grub/images/boot-menu-after-restart.png)
 
-[Video](https://youtu.be/GGjDnubMXc8) · [Commands](labs/03-boot-settings-shell-scripts-and-ssh/grub/commands.en.txt)
+[Video](https://youtu.be/GGjDnubMXc8) · [Notes and commands](labs/03-boot-settings-shell-scripts-and-ssh/grub/commands.en.txt) · [Topic guide](labs/03-boot-settings-shell-scripts-and-ssh/grub/README.md)
 
 ### Bash backups and network reports
+
+The report and the archive are separate outputs. A later directory listing only checks the report.
 
 #### 1. Script permissions
 
@@ -1260,13 +2078,21 @@ The backup script reports a file, but `tar -tzvf bak_11-06-2025:19:09.tar.gz` fa
 
 #### 3. A network report on the desktop
 
-The second script also starts with a permissions error. After `chmod +x ifconfig1.sh`, `./ifconfig1.sh` accepts the name `AdrianSo3` and reports a text file on the desktop.
+The second script also starts with a permissions error. After `chmod +x ifconfig1.sh`, `./ifconfig1.sh` accepts the name `reportSo3` and reports a text file on the desktop.
 
 ![A network report on the desktop](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/images/a-network-report-on-the-desktop.png)
 
-[Video](https://youtu.be/fGu3YiPTCR0) · [Commands](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/commands.en.txt)
+#### 4. Find the report in the destination folder
+
+In `~/Desktop`, run `ls`. The listing includes `reportSo3.txt`, the name chosen when the script ran. This checks that the file exists. Open it separately to check the contents.
+
+![Find the report in the destination folder](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/images/list-the-saved-report.png)
+
+[Video](https://youtu.be/fGu3YiPTCR0) · [Notes and commands](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/commands.en.txt) · [Topic guide](labs/03-boot-settings-shell-scripts-and-ssh/shell-scripts/README.md)
 
 ### Remote administration with OpenSSH
+
+`lab01` stands for the account hidden in the screenshots. Replace it with your VM login.
 
 #### 1. OpenSSH listening on port 22
 
@@ -1274,31 +2100,41 @@ The second script also starts with a permissions error. After `chmod +x ifconfig
 
 ![OpenSSH listening on port 22](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/openssh-listening-on-port-22.png)
 
-#### 2. The hidden .ssh directory
+#### 2. Check the installed OpenSSH package
+
+Later, `apt install -y openssh-server` reports that `1:9.6p1-3ubuntu13.12` is already current. This answers a different question from `systemctl status ssh`, which showed the running service.
+
+![Check the installed OpenSSH package](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/check-openssh-package.png)
+
+#### 3. The hidden .ssh directory
 
 `chmod` cannot find `~/ssh/authorized_keys`. The missing dot matters. The next attempt targets `~/.ssh/authorized_keys` and sets modes 700 for the directory and 600 for the file.
 
 ![The hidden .ssh directory](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/the-hidden-ssh-directory.png)
 
-#### 3. Identity file in PowerShell
+#### 4. Identity file in PowerShell
 
-The Windows client selects the lab identity explicitly with `ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" michael20250845@10.0.0.154`.
+The Windows client selects the lab identity explicitly with `ssh -i "$env:USERPROFILE\.ssh\id_rsa_vm" lab01@10.0.0.154`.
 
 ![Identity file in PowerShell](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/identity-file-in-powershell.png)
 
-#### 4. Firewall rule and administrator privileges
+#### 5. Firewall rule and administrator privileges
 
 In the remote session, `ufw allow ssh` first reports `You need to be root to run this script`. After `sudo su`, the same command returns `Rules updated` for IPv4 and IPv6.
 
 ![Firewall rule and administrator privileges](labs/03-boot-settings-shell-scripts-and-ssh/openssh/images/firewall-rule-and-administrator-privileges.png)
 
-[Video](https://youtu.be/AWlR5x99_SU) · [Commands](labs/03-boot-settings-shell-scripts-and-ssh/openssh/commands.en.txt)
+[Video](https://youtu.be/AWlR5x99_SU) · [Notes and commands](labs/03-boot-settings-shell-scripts-and-ssh/openssh/commands.en.txt) · [Topic guide](labs/03-boot-settings-shell-scripts-and-ssh/openssh/README.md)
+
+[Module guide](labs/03-boot-settings-shell-scripts-and-ssh/README.md)
 
 <a id="web-mail-and-print-services"></a>
 
 ## Web, mail and print services
 
 ### Apache and NGINX on the same server
+
+I checked syntax, the listening port and the response from a second machine in that order. A successful syntax check can still leave the site offline.
 
 #### 1. Apache virtual host
 
@@ -1318,75 +2154,101 @@ The syntax check now passes. A reload still fails because NGINX is inactive. `sy
 
 ![Port 80 already in use](labs/04-web-mail-and-print-services/apache-nginx/images/port-80-already-in-use.png)
 
-#### 4. HTTP response in the Windows terminal
+#### 4. Check the second port in the NGINX log
+
+After changing the listener, the log still reports `Address already in use`, this time for `0.0.0.0:8080`. Check the port in each error before testing the site from Windows. These lines do not identify the process that held it.
+
+![Check the second port in the NGINX log](labs/04-web-mail-and-print-services/apache-nginx/images/check-the-second-port.png)
+
+#### 5. HTTP response in the Windows terminal
 
 Windows does not recognize `telnet`. From the same terminal, `curl http://10.0.0.200:8080` returns the HTML from the NGINX site.
 
 ![HTTP response in the Windows terminal](labs/04-web-mail-and-print-services/apache-nginx/images/http-response-in-the-windows-terminal.png)
 
-#### 5. The NGINX site in the browser
+#### 6. The NGINX site in the browser
 
 The browser renders the page served on port 8080.
 
 ![The NGINX site in the browser](labs/04-web-mail-and-print-services/apache-nginx/images/the-nginx-site-in-the-browser.png)
 
-[Video](https://youtu.be/WX8tEPQS_rg) · [Commands](labs/04-web-mail-and-print-services/apache-nginx/commands.en.txt)
+[Video](https://youtu.be/WX8tEPQS_rg) · [Notes and commands](labs/04-web-mail-and-print-services/apache-nginx/commands.en.txt) · [Topic guide](labs/04-web-mail-and-print-services/apache-nginx/README.md)
 
 ### Outgoing mail with Postfix and Gmail
 
-#### 1. SASL password table error
+I kept the credentials out of the recording excerpts. The final SMTP response confirms acceptance by the relay. Delivery to the recipient would require a separate check.
+
+#### 1. Review the initial Postfix configuration
+
+The installer highlights `Internet Site`. That screen describes direct SMTP delivery. The later relay setup uses separate settings in `main.cf`, including the SASL lookup table.
+
+![Review the initial Postfix configuration](labs/04-web-mail-and-print-services/postfix/images/postfix-configuration-type.png)
+
+#### 2. SASL password table error
 
 Postfix stops because it cannot find the SASL password table. The log names the parameter it expects, `smtp_sasl_password_maps`.
 
 ![SASL password table error](labs/04-web-mail-and-print-services/postfix/images/sasl-password-table-error.png)
 
-#### 2. An extra letter in the parameter name
+#### 3. An extra letter in the parameter name
 
 In `main.cf`, `smtp_sasl_passwords_maps` has an extra `s` after `password`. Postfix ignores that setting.
 
 ![An extra letter in the parameter name](labs/04-web-mail-and-print-services/postfix/images/an-extra-letter-in-the-parameter-name.png)
 
-#### 3. Corrected Postfix map
+#### 4. Corrected Postfix map
 
 The corrected setting is `smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd`.
 
 ![Corrected Postfix map](labs/04-web-mail-and-print-services/postfix/images/corrected-postfix-map.png)
 
-#### 4. Relay acceptance
+#### 5. Relay acceptance
 
 The relay accepts the message. Postfix records `dsn=2.0.0`, `status=sent` and an SMTP `250` response.
 
 ![Relay acceptance](labs/04-web-mail-and-print-services/postfix/images/relay-acceptance.png)
 
-[Video](https://youtu.be/3D6ZiT-LnDs) · [Commands](labs/04-web-mail-and-print-services/postfix/commands.en.txt)
+[Open the full-size screenshot](labs/04-web-mail-and-print-services/postfix/images/relay-acceptance.png)
+
+[Video](https://youtu.be/3D6ZiT-LnDs) · [Notes and commands](labs/04-web-mail-and-print-services/postfix/commands.en.txt) · [Topic guide](labs/04-web-mail-and-print-services/postfix/README.md)
 
 ### Printing to PDF from Windows with CUPS
 
-#### 1. Virtual printer connection
+#### 1. Identify the PDF printer driver
+
+Run `apt install cups cups-pdf -y`. APT selects `printer-driver-cups-pdf` for `cups-pdf`. Use the selected name when checking the installed packages.
+
+![Identify the PDF printer driver](labs/04-web-mail-and-print-services/cups/images/resolve-cups-pdf-driver.png)
+
+#### 2. Virtual printer connection
 
 The `PDFlol` queue points to `cups-pdf:/`, a virtual PDF printer on Ubuntu.
 
 ![Virtual printer connection](labs/04-web-mail-and-print-services/cups/images/virtual-printer-connection.png)
 
-#### 2. Two queues ready to print
+#### 3. Two queues ready to print
 
 CUPS lists two queues, `PDF` and `PDFlol`, both in the `Idle` state.
 
 ![Two queues ready to print](labs/04-web-mail-and-print-services/cups/images/two-queues-ready-to-print.png)
 
-#### 3. PDF output on the server
+#### 4. PDF output on the server
 
 `ls -l /var/spool/cups-pdf/ANONYMOUS` shows `Microsoft_Word_-_HOLA.docx.pdf`, the output from the Windows print job.
 
 ![PDF output on the server](labs/04-web-mail-and-print-services/cups/images/pdf-output-on-the-server.png)
 
-[Video](https://youtu.be/5o1l3VROgRs) · [Commands](labs/04-web-mail-and-print-services/cups/commands.en.txt)
+[Video](https://youtu.be/5o1l3VROgRs) · [Notes and commands](labs/04-web-mail-and-print-services/cups/commands.en.txt) · [Topic guide](labs/04-web-mail-and-print-services/cups/README.md)
+
+[Module guide](labs/04-web-mail-and-print-services/README.md)
 
 <a id="file-replication-and-http-failover"></a>
 
 ## Replication and service availability
 
 ### Directory replication with rsync
+
+`lab01` and `lab02` stand for the two lab accounts. Use disposable folders. Preview any mirror operation with `--dry-run` and check the direction before using `--delete`.
 
 #### 1. A set of 100 files
 
@@ -1396,25 +2258,33 @@ Inside `sync_folder`, `touch file{001..100}.txt` creates 100 files with consiste
 
 #### 2. The rsync source and destination
 
-In `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` mirrors the contents of the source directory to `holi@10.0.0.201:/home/holi/sync_folder`. Files missing from the source are also removed at the destination.
+In `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` mirrors the contents of the source directory to `lab02@10.0.0.201:/home/lab02/sync_folder`. Files missing from the source are also removed at the destination.
 
 ![The rsync source and destination](labs/05-file-replication-and-http-failover/rsync/images/the-rsync-source-and-destination.png)
 
-#### 3. One synchronization per minute
+#### 3. Choose an editor for the synchronization account
 
-The entry `* * * * * /home/michael20250845/sync.sh` runs the script every minute.
+The first edit opens an empty crontab for the account that will run rsync. The prompt `Choose 1-4 [1]` offers `/bin/nano` as option 1. Check the account name before saving the schedule.
+
+![Choose an editor for the synchronization account](labs/05-file-replication-and-http-failover/rsync/images/choose-crontab-editor.png)
+
+#### 4. One synchronization per minute
+
+The entry `* * * * * /home/lab01/sync.sh` schedules the script once per minute. The entry alone cannot confirm execution.
 
 ![One synchronization per minute](labs/05-file-replication-and-http-failover/rsync/images/one-synchronization-per-minute.png)
 
-#### 4. New file on the replica
+#### 5. New file on the replica
 
-A second `ls` on the destination shows `adrianmambru.txt` alongside the numbered files. The file had just been created on the source server.
+A second `ls` on the destination shows `replica-test.txt` alongside the numbered files. The file had just been created on the source server.
 
 ![New file on the replica](labs/05-file-replication-and-http-failover/rsync/images/new-file-on-the-replica.png)
 
-[Video](https://youtu.be/Kh-dhhee4X4) · [Commands](labs/05-file-replication-and-http-failover/rsync/commands.en.txt)
+[Video](https://youtu.be/Kh-dhhee4X4) · [Notes and commands](labs/05-file-replication-and-http-failover/rsync/commands.en.txt) · [Topic guide](labs/05-file-replication-and-http-failover/rsync/README.md)
 
 ### A two-node Heartbeat cluster
+
+Compare the two fixed addresses with the shared address. A reply from the shared address alone cannot tell you which node answered.
 
 #### 1. Node names and heartbeat intervals
 
@@ -1422,53 +2292,69 @@ In `/etc/ha.d/ha.cf`, `keepalive 2` sets a two-second heartbeat interval. The cl
 
 ![Node names and heartbeat intervals](labs/05-file-replication-and-http-failover/heartbeat/images/node-names-and-heartbeat-intervals.png)
 
-#### 2. Shared IP address
+#### 2. Match node names to addresses
+
+The entries in `/etc/hosts` pair `10.0.0.201` with the clone and `10.0.0.200` with the first node. Match the local names to the two `node` entries in Heartbeat. I hid those names in the screenshots.
+
+![Match node names to addresses](labs/05-file-replication-and-http-failover/heartbeat/images/map-heartbeat-nodes.png)
+
+#### 3. Shared IP address
 
 The `haresources` entry assigns `IPaddr2::10.0.0.101/24/enp0s3` to the preferred node.
 
 ![Shared IP address](labs/05-file-replication-and-http-failover/heartbeat/images/shared-ip-address.png)
 
-#### 3. Replies resume after an interruption
+#### 4. Replies resume after an interruption
 
 On Windows, `ping -t 10.0.0.101` shows a run of timeouts followed by replies from the same address. The interruption is visible from the client.
 
 ![Replies resume after an interruption](labs/05-file-replication-and-http-failover/heartbeat/images/replies-resume-after-an-interruption.png)
 
-#### 4. An unreachable destination in a second test
+#### 5. An unreachable destination in a second test
 
 In a later test, `10.0.0.92` returns `Destination host unreachable`. That address belongs to the system reporting the error. The shared IP remains `10.0.0.101`.
 
 ![An unreachable destination in a second test](labs/05-file-replication-and-http-failover/heartbeat/images/an-unreachable-destination-in-a-second-test.png)
 
-[Video](https://youtu.be/NeWZ7Mn8Fic) · [Commands](labs/05-file-replication-and-http-failover/heartbeat/commands.en.txt)
+[Video](https://youtu.be/NeWZ7Mn8Fic) · [Notes and commands](labs/05-file-replication-and-http-failover/heartbeat/commands.en.txt) · [Topic guide](labs/05-file-replication-and-http-failover/heartbeat/README.md)
 
 ### HTTP failover with Keepalived
 
-#### 1. Apache cannot bind its listening socket
+#### 1. Check both packages on the node
+
+Run `sudo apt install -y apache2 keepalived`. Both packages are already current on the VM. If the web server still fails to start, inspect the service log before reinstalling it.
+
+![Check both packages on the node](labs/05-file-replication-and-http-failover/keepalived/images/check-apache-keepalived.png)
+
+#### 2. Apache cannot bind its listening socket
 
 `sudo systemctl start apache2` fails. The service log contains `Address already in use` and `no listening sockets available`. The listener conflict must be resolved before HTTP can be tested.
 
 ![Apache cannot bind its listening socket](labs/05-file-replication-and-http-failover/keepalived/images/apache-cannot-bind-its-listening-socket.png)
 
-#### 2. Address on the first host
+#### 3. Address on the first host
 
 On the first node, `ip a` lists `10.0.0.200/24` and the secondary address `10.0.0.101/24` on `enp0s3`.
 
 ![Address on the first host](labs/05-file-replication-and-http-failover/keepalived/images/address-on-the-first-host.png)
 
-#### 3. A failed startup condition
+#### 4. A failed startup condition
 
 The journal records earlier starts skipped because `ConditionFileNotEmpty=/etc/keepalived/keepalived.conf` was not met. That message concerns the configuration file.
 
 ![A failed startup condition](labs/05-file-replication-and-http-failover/keepalived/images/a-failed-startup-condition.png)
 
-#### 4. Virtual IP on the second host
+[Open the full-size screenshot](labs/05-file-replication-and-http-failover/keepalived/images/a-failed-startup-condition.png)
+
+#### 5. Virtual IP on the second host
 
 The second node at `10.0.0.201` now lists `10.0.0.101/24`. The two interface listings document the change in address ownership. An HTTP response would be needed to measure the application’s recovery time.
 
 ![Virtual IP on the second host](labs/05-file-replication-and-http-failover/keepalived/images/virtual-ip-on-the-second-host.png)
 
-[Video](https://youtu.be/yE9frwjjyFg) · [Commands](labs/05-file-replication-and-http-failover/keepalived/commands.en.txt)
+[Video](https://youtu.be/yE9frwjjyFg) · [Notes and commands](labs/05-file-replication-and-http-failover/keepalived/commands.en.txt) · [Topic guide](labs/05-file-replication-and-http-failover/keepalived/README.md)
+
+[Module guide](labs/05-file-replication-and-http-failover/README.md)
 
 <a id="file-protection-and-access-controls"></a>
 
@@ -1476,71 +2362,95 @@ The second node at `10.0.0.201` now lists `10.0.0.101/24`. The two interface lis
 
 ### File encryption with GnuPG
 
-#### 1. Recipient missing from the keyring
+I used a test file. `lab01` replaces the local recipient identifier in the command below.
 
-The initial `gpg -e -r michael20250845 secreto.txt` attempt ends with `No public key`. GnuPG cannot select a recipient from that identifier in the local keyring.
+#### 1. Install the GnuPG tools
+
+Run `sudo apt install gnupg2 -y`. APT selects the package and reaches `Setting up gnupg2`. The next check concerns the recipient key in the current account's keyring.
+
+![Install the GnuPG tools](labs/06-file-protection-and-access-controls/gnupg/images/install-gnupg-tools.png)
+
+#### 2. Recipient missing from the keyring
+
+The initial `gpg -e -r lab01 secreto.txt` attempt ends with `No public key`. GnuPG cannot select a recipient from that identifier in the local keyring.
 
 ![Recipient missing from the keyring](labs/06-file-protection-and-access-controls/gnupg/images/recipient-missing-from-the-keyring.png)
 
-#### 2. The output option in GnuPG
+#### 3. The output option in GnuPG
 
 The terminal first rejects `pgp`. Then `gpg` rejects `-0`, the digit zero. The command that specifies an output file uses a lowercase letter o, `gpg -o secretodes.txt -d secreto.txt.gpg`.
 
 ![The output option in GnuPG](labs/06-file-protection-and-access-controls/gnupg/images/the-output-option-in-gnupg.png)
 
-#### 3. The recovered test file
+#### 4. The recovered test file
 
 `ls` shows the input, its encrypted copy and `secretodes.txt`. Running `cat secretodes.txt` displays the recovered test message.
 
 ![The recovered test file](labs/06-file-protection-and-access-controls/gnupg/images/the-recovered-test-file.png)
 
-[Video](https://youtu.be/L_KQGVYKEIA) · [Commands](labs/06-file-protection-and-access-controls/gnupg/commands.en.txt)
+[Video](https://youtu.be/L_KQGVYKEIA) · [Notes and commands](labs/06-file-protection-and-access-controls/gnupg/commands.en.txt) · [Topic guide](labs/06-file-protection-and-access-controls/gnupg/README.md)
 
 ### Linux firewall rules with iptables and UFW
 
-#### 1. Rule numbers after deletion
+Use the VM console. Blocking port 22 can interrupt remote access. Rule numbers below belong only to the captured tables.
+
+#### 1. Read the rule numbers before making changes
+
+In the VM console, run `sudo iptables -L INPUT -v -n --line-numbers`. Rule 7 currently drops TCP traffic to port 80. The packet counter is zero. List the rules again after any deletion because their positions change.
+
+![Read the rule numbers before making changes](labs/06-file-protection-and-access-controls/iptables-ufw/images/inspect-input-before-deletion.png)
+
+#### 2. Rule numbers after deletion
 
 `sudo iptables -L INPUT -v -n --line-numbers` displays the rule positions. After `sudo iptables -D INPUT 6`, a deletion at position 7 returns `Index of deletion too big`. The next listing shows the updated chain.
 
 ![Rule numbers after deletion](labs/06-file-protection-and-access-controls/iptables-ufw/images/rule-numbers-after-deletion.png)
 
-#### 2. UFW rules for SSH and FTP
+#### 3. UFW rules for SSH and FTP
 
-`sudo ufw enable` activates the firewall and enables it at boot. The terminal shows `sudo ufw deny 22/tcp` updating the IPv4 and IPv6 rules, followed by `sudo ufw deny 21/tcp`.
+From the VM console, `sudo ufw enable` activates the firewall and enables it at boot. The terminal shows `sudo ufw deny 22/tcp` updating the IPv4 and IPv6 rules, followed by `sudo ufw deny 21/tcp`.
 
 ![UFW rules for SSH and FTP](labs/06-file-protection-and-access-controls/iptables-ufw/images/ufw-rules-for-ssh-and-ftp.png)
 
-#### 3. FTP connections from Windows
+#### 4. FTP connections from Windows
 
 The Windows client runs `ftp 10.0.0.200` several times. The first connection receives a `220` banner, the next attempt times out and the last reaches vsFTPd again.
 
 ![FTP connections from Windows](labs/06-file-protection-and-access-controls/iptables-ufw/images/ftp-connections-from-windows.png)
 
-[Video](https://youtu.be/rWNp0gQYzog) · [Commands](labs/06-file-protection-and-access-controls/iptables-ufw/commands.en.txt)
+[Video](https://youtu.be/rWNp0gQYzog) · [Notes and commands](labs/06-file-protection-and-access-controls/iptables-ufw/commands.en.txt) · [Topic guide](labs/06-file-protection-and-access-controls/iptables-ufw/README.md)
 
 ### Network alerts with Snort
 
-#### 1. Local protocol rules
+#### 1. Check that Snort initializes
+
+The startup output reaches `Initialization Complete` and identifies Snort `2.9.20 GRE (Build 82)`. Next, compare the identifiers in the local rules with the console alerts.
+
+![Check that Snort initializes](labs/06-file-protection-and-access-controls/snort/images/snort-initialization.png)
+
+#### 2. Local protocol rules
 
 The local rules distinguish ICMP from TCP traffic on ports 21, 22 and 80. Each rule has its own identifier so the console output can be matched to a protocol.
 
 ![Local protocol rules](labs/06-file-protection-and-access-controls/snort/images/local-protocol-rules.png)
 
-#### 2. Live ICMP alerts
+#### 3. Live ICMP alerts
 
 `sudo snort -A console -q -i enp0s3 -c /etc/snort/snort.conf` sends alerts to the terminal. The first ICMP entries carry rule ID `1000001`, revision 2.
 
 ![Live ICMP alerts](labs/06-file-protection-and-access-controls/snort/images/live-icmp-alerts.png)
 
-#### 3. HTTP and FTP alerts
+#### 4. HTTP and FTP alerts
 
 The HTTP and FTP tests trigger `1000004` for port 80 and `1000002` for port 21. The messages show which traffic Snort detected.
 
 ![HTTP and FTP alerts](labs/06-file-protection-and-access-controls/snort/images/http-and-ftp-alerts.png)
 
-[Video](https://youtu.be/IR3yOwuf90I) · [Commands](labs/06-file-protection-and-access-controls/snort/commands.en.txt)
+[Video](https://youtu.be/IR3yOwuf90I) · [Notes and commands](labs/06-file-protection-and-access-controls/snort/commands.en.txt) · [Topic guide](labs/06-file-protection-and-access-controls/snort/README.md)
 
 ### Two-factor authentication for SSH
+
+Keep a console available. As a precaution, check the configuration with `sudo sshd -t` before restarting the service. The recording does not show this check.
 
 #### 1. PAM module for SSH
 
@@ -1560,13 +2470,21 @@ An early sign-in attempt returns `Permission denied, please try again`. The mess
 
 ![Rejected sign-in](labs/06-file-protection-and-access-controls/ssh-mfa/images/rejected-sign-in.png)
 
-#### 4. Repeated verification prompt
+#### 4. Restart SSH from the VM console
+
+After the first rejection I revisited `/etc/ssh/sshd_config` and `/etc/pam.d/sshd`, then ran `sudo systemctl restart sshd`. Keep the console open to test a separate login.
+
+![Restart SSH from the VM console](labs/06-file-protection-and-access-controls/ssh-mfa/images/restart-sshd-from-console.png)
+
+#### 5. Repeated verification prompt
 
 The Windows SSH client now prompts for a verification code, a password and a code again. The repeated prompt is visible here. This attempt does not show a completed session.
 
 ![Repeated verification prompt](labs/06-file-protection-and-access-controls/ssh-mfa/images/repeated-verification-prompt.png)
 
-[Video](https://youtu.be/b1b7la-8czM) · [Commands](labs/06-file-protection-and-access-controls/ssh-mfa/commands.en.txt)
+[Video](https://youtu.be/b1b7la-8czM) · [Notes and commands](labs/06-file-protection-and-access-controls/ssh-mfa/commands.en.txt) · [Topic guide](labs/06-file-protection-and-access-controls/ssh-mfa/README.md)
+
+[Module guide](labs/06-file-protection-and-access-controls/README.md)
 
 <a id="nfs-samba-and-directory-services"></a>
 
@@ -1574,93 +2492,117 @@ The Windows SSH client now prompts for a verification code, a password and a cod
 
 ### NFS file sharing between Linux systems
 
+The video uses home directories. `lab01` and `lab02` replace the server and client account names. The alternative example in the notes uses `/srv/nfs/OS3`. Keep the same export path throughout each test.
+
 #### 1. Brace expansion for test filenames
 
-Escaping the braces treats `Adrian{1..100}.txt` as one literal filename. After `No such file or directory`, `touch Adrian{1..100}.txt` expands the range into 100 names.
+Escaping the braces treats `sample{1..100}.txt` as one literal filename. After `No such file or directory`, `touch sample{1..100}.txt` expands the range into 100 names.
 
 ![Brace expansion for test filenames](labs/07-nfs-samba-and-directory-services/nfs/images/brace-expansion-for-test-filenames.png)
 
 #### 2. NFS export restricted to one client
 
-The server exports `/home/michael20250845/OS3` to client `10.0.0.201` with `rw,sync,no_subtree_check`.
+The server exports `/home/lab01/OS3` to client `10.0.0.201` with `rw,sync,no_subtree_check`.
 
 ![NFS export restricted to one client](labs/07-nfs-samba-and-directory-services/nfs/images/nfs-export-restricted-to-one-client.png)
 
-#### 3. Mounting the share
+#### 3. Apply the NFS export with the correct command
 
-The client mounts the export with `sudo mount 10.0.0.200:/home/michael20250845/OS3 /home/holi/mnt/OS3`.
+`sudo exports -a` returns `command not found`. The file is named `exports`, but the command is `sudo exportfs -a`. After `sudo systemctl restart nfs-kernel-server`, `sudo systemctl status nfs-kernel-server` shows `active (exited)` with `status=0/SUCCESS`. Verify the mount from the client next.
+
+![Apply the NFS export with the correct command](labs/07-nfs-samba-and-directory-services/nfs/images/correct-exportfs.png)
+
+#### 4. Mounting the share
+
+The client mounts the export with `sudo mount 10.0.0.200:/home/lab01/OS3 /home/lab02/mnt/OS3`.
 
 ![Mounting the share](labs/07-nfs-samba-and-directory-services/nfs/images/mounting-the-share.png)
 
-#### 4. Persistent mount entry
+#### 5. Persistent mount entry
 
 The entry in `/etc/fstab` uses the same remote directory and mount point with filesystem type `nfs`.
 
 ![Persistent mount entry](labs/07-nfs-samba-and-directory-services/nfs/images/persistent-mount-entry.png)
 
-#### 5. Ownership on the client
+#### 6. Ownership on the client
 
 The client lists the numbered files. The displayed owner and group are `nobody` and `nogroup`, a detail that matters when comparing identities across hosts.
 
 ![Ownership on the client](labs/07-nfs-samba-and-directory-services/nfs/images/ownership-on-the-client.png)
 
-[Video](https://youtu.be/EsyWZVW4ZCY) · [Commands](labs/07-nfs-samba-and-directory-services/nfs/commands.en.txt)
+[Video](https://youtu.be/EsyWZVW4ZCY) · [Notes and commands](labs/07-nfs-samba-and-directory-services/nfs/commands.en.txt) · [Topic guide](labs/07-nfs-samba-and-directory-services/nfs/README.md)
 
 ### Samba file server for Windows clients
 
-#### 1. Access rules for OS3
+I checked the `OS3` share. `lab01` replaces the local account. The notes also give an example using a different share name.
+
+#### 1. Enable the Samba services at boot
+
+Run `sudo systemctl enable smbd nmbd`. The two messages show systemd synchronizing the startup settings for each service. Check access from Windows after configuring the share.
+
+![Enable the Samba services at boot](labs/07-nfs-samba-and-directory-services/samba/images/enable-samba-services.png)
+
+#### 2. Access rules for OS3
 
 The `[OS3]` share maps to `/srv/samba/OS3`. The configuration limits access to `@sambashare`, permits writes and disallows guest access.
 
 ![Access rules for OS3](labs/07-nfs-samba-and-directory-services/samba/images/access-rules-for-os3.png)
 
-#### 2. Windows network error
+#### 3. Windows network error
 
 Windows reports that it cannot reach `\\10.0.0.200\OS3`. The dialog identifies the failed path without isolating the cause.
 
 ![Windows network error](labs/07-nfs-samba-and-directory-services/samba/images/windows-network-error.png)
 
-#### 3. The shared folder in File Explorer
+#### 4. The shared folder in File Explorer
 
-File Explorer later opens the share at `10.0.0.200` and lists the test documents, including `adrian81.txt` through `adrian87.txt`.
+File Explorer later opens the share at `10.0.0.200` and lists the test documents, including `sample81.txt` through `sample87.txt`.
 
 ![The shared folder in File Explorer](labs/07-nfs-samba-and-directory-services/samba/images/the-shared-folder-in-file-explorer.png)
 
-#### 4. Services advertised by Samba
+#### 5. Services advertised by Samba
 
-On Ubuntu, `smbclient -L localhost -U michael20250845` lists `OS3` as a disk share alongside `print$` and `IPC$`.
+On Ubuntu, `smbclient -L localhost -U lab01` lists `OS3` as a disk share alongside `print$` and `IPC$`.
 
 ![Services advertised by Samba](labs/07-nfs-samba-and-directory-services/samba/images/services-advertised-by-samba.png)
 
-[Video](https://youtu.be/TQyzKhZ2USY) · [Commands](labs/07-nfs-samba-and-directory-services/samba/commands.en.txt)
+[Video](https://youtu.be/TQyzKhZ2USY) · [Notes and commands](labs/07-nfs-samba-and-directory-services/samba/commands.en.txt) · [Topic guide](labs/07-nfs-samba-and-directory-services/samba/README.md)
 
 ### A Samba domain controller for Windows
 
-#### 1. Domain identity
+#### 1. Enable the domain controller service
+
+On the dedicated domain controller, run `sudo systemctl unmask samba-ad-dc`, then `sudo systemctl enable --now samba-ad-dc`. The output shows the startup configuration. The following checks identify the provisioned domain and the server role.
+
+![Enable the domain controller service](labs/07-nfs-samba-and-directory-services/domain-controller/images/enable-samba-ad-dc.png)
+
+#### 2. Domain identity
 
 Samba reports the server role as `active directory domain controller`, hostname `dc`, NetBIOS domain `SO3` and DNS domain `so3.inet`.
 
 ![Domain identity](labs/07-nfs-samba-and-directory-services/domain-controller/images/domain-identity.png)
 
-#### 2. Samba configuration check
+#### 3. Samba configuration check
 
 `testparm` loads `/etc/samba/smb.conf` successfully and returns `ROLE_ACTIVE_DIRECTORY_DC`. The same output flags legacy cryptography in the compatibility settings.
 
 ![Samba configuration check](labs/07-nfs-samba-and-directory-services/domain-controller/images/samba-configuration-check.png)
 
-#### 3. Account selection in Windows
+#### 4. Account selection in Windows
 
 The Windows domain setup dialog shows the account field and the local account type selection.
 
 ![Account selection in Windows](labs/07-nfs-samba-and-directory-services/domain-controller/images/account-selection-in-windows.png)
 
-#### 4. Domain session after restart
+#### 5. Domain session after restart
 
 After restart, `whoami` returns a name prefixed with `so3\`. The prefix identifies the domain of the Windows session.
 
 ![Domain session after restart](labs/07-nfs-samba-and-directory-services/domain-controller/images/domain-session-after-restart.png)
 
-[Video](https://youtu.be/YQltBDej7a0) · [Commands](labs/07-nfs-samba-and-directory-services/domain-controller/commands.en.txt)
+[Video](https://youtu.be/YQltBDej7a0) · [Notes and commands](labs/07-nfs-samba-and-directory-services/domain-controller/commands.en.txt) · [Topic guide](labs/07-nfs-samba-and-directory-services/domain-controller/README.md)
+
+[Module guide](labs/07-nfs-samba-and-directory-services/README.md)
 
 <a id="containers-and-persistent-wordpress"></a>
 
@@ -1680,43 +2622,61 @@ After restart, `whoami` returns a name prefixed with `so3\`. The prefix identifi
 
 ![Client and server versions](labs/08-containers-and-persistent-wordpress/docker-engine/images/client-and-server-versions.png)
 
-#### 3. NGINX on host port 8888
+#### 3. Download the NGINX image
+
+Run `sudo docker pull nginx:latest`. The message `Downloaded newer image for nginx:latest` identifies the image Docker fetched. The next step publishes the web port when creating the container.
+
+![Download the NGINX image](labs/08-containers-and-persistent-wordpress/docker-engine/images/download-nginx-image.png)
+
+#### 4. NGINX on host port 8888
 
 The `mi-nginx` container uses `nginx:latest` with `-p 8888:80`. The host directory `/home/website` is mounted read-only at `/usr/share/nginx/html`. `sudo docker ps` confirms the running container and port mapping.
 
 ![NGINX on host port 8888](labs/08-containers-and-persistent-wordpress/docker-engine/images/nginx-on-host-port-8888.png)
 
-[Video](https://youtu.be/NU4SpaCJSgE) · [Commands](labs/08-containers-and-persistent-wordpress/docker-engine/commands.en.txt)
+[Video](https://youtu.be/NU4SpaCJSgE) · [Notes and commands](labs/08-containers-and-persistent-wordpress/docker-engine/commands.en.txt) · [Topic guide](labs/08-containers-and-persistent-wordpress/docker-engine/README.md)
 
 ### Container management with Portainer
 
-#### 1. Persistent Portainer data
+Before starting the container, check which host ports it publishes. The mapping `8000:8000` matters in the WordPress exercise.
+
+#### 1. Identify the Portainer image
+
+Check the final line of the download. Docker resolves `portainer/portainer-ce:latest` to `docker.io/portainer/portainer-ce:latest`. The next command creates a separate volume for the application data.
+
+![Identify the Portainer image](labs/08-containers-and-persistent-wordpress/portainer/images/download-portainer-image.png)
+
+#### 2. Persistent Portainer data
 
 `sudo docker volume create portainer_data` creates the persistent volume. The Portainer container mounts it at `/data` and connects to the local Docker socket.
 
 ![Persistent Portainer data](labs/08-containers-and-persistent-wordpress/portainer/images/persistent-portainer-data.png)
 
-#### 2. Local Docker connection
+#### 3. Local Docker connection
 
 Portainer detects the local Docker environment. The setup screen offers direct access to that host or a connection to an additional environment.
 
 ![Local Docker connection](labs/08-containers-and-persistent-wordpress/portainer/images/local-docker-connection.png)
 
-#### 3. Container states in Portainer
+#### 4. Container states in Portainer
 
 Portainer is `running`. At this point `mi-nginx` is stopped with exit code `0`. The view distinguishes the management service from the application it manages.
 
 ![Container states in Portainer](labs/08-containers-and-persistent-wordpress/portainer/images/container-states-in-portainer.png)
 
-[Video](https://youtu.be/HE86PGQovWc) · [Commands](labs/08-containers-and-persistent-wordpress/portainer/commands.en.txt)
+[Video](https://youtu.be/HE86PGQovWc) · [Notes and commands](labs/08-containers-and-persistent-wordpress/portainer/commands.en.txt) · [Topic guide](labs/08-containers-and-persistent-wordpress/portainer/README.md)
 
 ### WordPress with Docker Compose
+
+The database and the web application have separate startup checks. On a shared host, choose a free port for WordPress before interrupting another service.
 
 #### 1. Permission denied by the Docker API
 
 Compose cannot read the Docker API version and reports `PermissionError(13, 'Permission denied')`.
 
 ![Permission denied by the Docker API](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/permission-denied-by-the-docker-api.png)
+
+[Open the full-size screenshot](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/permission-denied-by-the-docker-api.png)
 
 #### 2. Port conflict on 8000
 
@@ -1730,19 +2690,27 @@ After `sudo docker-compose up`, the database container `wp_db` is current. WordP
 
 ![Process ID and container ID](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/process-id-and-container-id.png)
 
-#### 4. WordPress installation in the browser
+#### 4. Check the database before opening WordPress
+
+In the next Compose log, `wp_db` reports `mysqld: ready for connections.` This is the database check. I then opened WordPress in the browser to check the web service.
+
+![Check the database before opening WordPress](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/check-mysql-readiness.png)
+
+#### 5. WordPress installation in the browser
 
 The web server now responds with the WordPress language selector.
 
 ![WordPress installation in the browser](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/wordpress-installation-in-the-browser.png)
 
-#### 5. The WordPress dashboard
+#### 6. The WordPress dashboard
 
-The administrator dashboard loads and identifies the installed version as WordPress `6.8.2`.
+I opened the dashboard and saw `Welcome to WordPress!`. The `Learn more about the 6.8.2 version.` link points to information about that release. Check the Updates screen in the dashboard to confirm the installed version.
 
 ![The WordPress dashboard](labs/08-containers-and-persistent-wordpress/wordpress-compose/images/the-wordpress-dashboard.png)
 
-[Video](https://youtu.be/eQ6FjgvSb0M) · [Commands](labs/08-containers-and-persistent-wordpress/wordpress-compose/commands.en.txt)
+[Video](https://youtu.be/eQ6FjgvSb0M) · [Notes and commands](labs/08-containers-and-persistent-wordpress/wordpress-compose/commands.en.txt) · [Topic guide](labs/08-containers-and-persistent-wordpress/wordpress-compose/README.md)
+
+[Module guide](labs/08-containers-and-persistent-wordpress/README.md)
 
 <a id="infrastructure-as-code-and-mixed-fleets"></a>
 
@@ -2410,6 +3378,8 @@ The session receives `^C` at the confirmation prompt. Terraform shuts down and r
 The recorded retry uses `terraform apply -auto-approve`. This skips the confirmation and can create billable resources. Review the plan first.
 
 ![Identify the retry with automatic approval](labs/09-infrastructure-as-code-and-mixed-fleets/terraform/images/identify-the-retry-with-automatic-approval.png)
+
+[Open the full-size screenshot](labs/09-infrastructure-as-code-and-mixed-fleets/terraform/images/identify-the-retry-with-automatic-approval.png)
 
 ##### 34. Observe the key being created first
 
@@ -3958,13 +4928,229 @@ On the Windows VM, open Notepad++. The title bar, editor toolbar and blank `new 
 
 [Video](https://youtu.be/0zCXljvg0AY) · [Commands](labs/09-infrastructure-as-code-and-mixed-fleets/ansible-playbooks/commands.en.txt)
 
+[Module guide](labs/09-infrastructure-as-code-and-mixed-fleets/README.md)
+
 <a id="issabel"></a>
 
 ## IP telephony with Issabel
 
-The Issabel 5 configuration on Rocky Linux pairs SIP extensions `2221` and `2220`. SIP signaling uses UDP port `5060`. RTP carries the call audio over UDP ports `10000–20000`. The Asterisk console opens with `asterisk -rvvvvv`. The peer list is available through `sip show peers` for chan_sip or `pjsip show endpoints` for PJSIP. A call between the extensions tests routing. The echo service at `*43` checks audio in both directions.
+Two boots stopped at the timer check. With `noapic` I could open the Issabel 5 installer. In a separate QEMU guest I installed the system, checked the web sign-in form and verified a two-way audio call on a temporary Asterisk instance. Provisioning extensions through Issabel remained unverified on that installation.
 
-[Configuration and commands](labs/10-issabel-on-rocky-linux/issabel/commands.en.txt)
+### 1. Identify the Q35 boot failure
+
+When I booted the Issabel 5 ISO in QEMU, the kernel stopped before the installer appeared. The console identifies `Q35 + ICH9` and reports `8254 timer not connected to IO-APIC`. I kept that line for comparison with a second boot.
+
+![Identify the Q35 boot failure](labs/10-issabel-on-rocky-linux/issabel/images/q35-timer-panic.png)
+
+### 2. Repeat the boot on a different virtual chipset
+
+I tried the `pc` machine type. The hardware line changed to `i440FX + PIIX`, but the panic still reads `IO-APIC + timer doesn't work!`. Changing the virtual chipset alone did not get past this point.
+
+![Repeat the boot on a different virtual chipset](labs/10-issabel-on-rocky-linux/issabel/images/pc-timer-panic.png)
+
+### 3. Change the boot arguments for one attempt
+
+The panic suggested `noapic`. In the ISO boot menu I edited the selected entry, typed a space followed by `noapic` after `quiet`, and started that entry. The final line shows the temporary argument. This test made no change to an installed bootloader.
+
+![Change the boot arguments for one attempt](labs/10-issabel-on-rocky-linux/issabel/images/one-time-noapic.png)
+
+### 4. Read the installer log
+
+This time Anaconda started and ran its pre-installation scripts. It warned that a network device was already defined in Kickstart. I would check the selected adapter before configuring networking. The warning does not establish the cause of the earlier panic.
+
+![Read the installer log](labs/10-issabel-on-rocky-linux/issabel/images/anaconda-kickstart-warning.png)
+
+### 5. Open the language selector
+
+Anaconda reached `WELCOME TO ISSABEL 5.` and offered a language choice. This is where the graphical test ended. The next two VirtualBox screens illustrate the installer options. Installation on my second virtual disk begins at step 8.
+
+![Open the language selector](labs/10-issabel-on-rocky-linux/issabel/images/issabel-language-selection.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/issabel-language-selection.png)
+
+### 6. Tell the example disk apart from the lab disk
+
+In the [Issabel installation tutorial](https://www.youtube.com/watch?v=1Rp6VzMY4fw), the presenter selects `ATA VBOX HARDDISK` and `Custom`. The 12.22 GiB disk belongs to the VirtualBox demonstration. Check the target model and capacity before confirming an installation. I used a different, empty disk for my second test.
+
+![Tell the example disk apart from the lab disk](labs/10-issabel-on-rocky-linux/issabel/images/virtualbox-installation-destination.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/virtualbox-installation-destination.png) · Cropped frame from [Issabel 5 Installation](https://www.youtube.com/watch?v=1Rp6VzMY4fw) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 7. Identify the version offered by the ISO
+
+The video shows Asterisk 18 selected under `SOFTWARE SELECTION`. My installer offered Asterisk 20. I checked both the package and the executable after booting to find out which version was actually installed.
+
+![Identify the version offered by the ISO](labs/10-issabel-on-rocky-linux/issabel/images/virtualbox-asterisk-selection.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/virtualbox-asterisk-selection.png) · Cropped frame from [Issabel 5 Installation](https://www.youtube.com/watch?v=1Rp6VzMY4fw) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 8. Install from local media onto an empty disk
+
+I started a second QEMU guest with two virtual CPUs, 3056 MiB of RAM and a 26 GiB disk. I booted the kernel and initial image from the ISO with `inst.text`, `noapic` and a separate Kickstart file. I restricted installation to the virtual disk `vda`. Anaconda reports `Local media`, connects `ens3` and creates ext4 file systems.
+
+![Install from local media onto an empty disk](labs/10-issabel-on-rocky-linux/issabel/images/isolated-installation-target.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/isolated-installation-target.png)
+
+### 9. Locate the telephony packages
+
+I selected the `@^issabelast20` environment. The list includes `asterisk20`, `asterisk20-core` and `issabelPBX`. The last line of this screenshot shows package 904 of 1140. Service startup still needed a separate check.
+
+![Locate the telephony packages](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-and-issabel-packages.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-and-issabel-packages.png)
+
+### 10. Wait for package verification to finish
+
+Anaconda verified package 1140 of 1140, installed the bootloader and ran the post-installation scripts. The guest powered off at the end. I detached both the ISO and the Kickstart medium for the next boot.
+
+![Wait for package verification to finish](labs/10-issabel-on-rocky-linux/issabel/images/boot-loader-and-final-checks.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/boot-loader-and-final-checks.png)
+
+### 11. Resolve an apparent missing package
+
+The installed system booted with `noapic`. The root file system was on `/dev/vda5` and `ens3` was connected. The query `rpm -q asterisk` returned `package asterisk is not installed`. I asked which package owned the executable with `rpm -qf /usr/sbin/asterisk` and found `asterisk20-core`. Then `asterisk -V` confirmed version 20.12.0.
+
+![Resolve an apparent missing package](labs/10-issabel-on-rocky-linux/issabel/images/rocky-linux-package-provider.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/rocky-linux-package-provider.png) · Typeset excerpt from the local log.
+
+### 12. Identify the account requested by the wizard
+
+Screen 1 of 4 asks for the MariaDB administrative account. This is the database password. I captured the empty field and used a temporary value unique to this test machine.
+
+![Identify the account requested by the wizard](labs/10-issabel-on-rocky-linux/issabel/images/mariadb-first-boot.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/mariadb-first-boot.png)
+
+### 13. Repeat an interrupted confirmation
+
+When I resumed at the second screen, I entered a different confirmation. The wizard reported `Password and confirmation do not match!`. I acknowledged the message, returned to the first field and entered the same new value on both screens. The wizard advanced to step 3.
+
+![Repeat an interrupted confirmation](labs/10-issabel-on-rocky-linux/issabel/images/mariadb-confirmation-mismatch.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/mariadb-confirmation-mismatch.png)
+
+### 14. Separate the web and database accounts
+
+On screen 3, I set a different password for the Issabel `admin` account and confirmed it on screen 4. Completing the dialogs only establishes that the wizard accepted the fields. I checked the services next.
+
+![Separate the web and database accounts](labs/10-issabel-on-rocky-linux/issabel/images/issabel-web-admin-setup.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/issabel-web-admin-setup.png)
+
+### 15. Distinguish the web server from the application
+
+I queried each service with `systemctl is-active`. MariaDB and Apache were active. Asterisk was still `activating` and its console was unavailable. The HTTP request received a 302 redirect and the HTTPS request returned 500. The `issabel-firstboot` unit also reported a failure.
+
+![Distinguish the web server from the application](labs/10-issabel-on-rocky-linux/issabel/images/first-boot-and-web-failure.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/first-boot-and-web-failure.png) · Typeset excerpt from the local log.
+
+### 16. Check the runtime directory
+
+Comparing `rpm -V asterisk20-core` with `stat /run/asterisk` showed differences in owner, group and mode. I used `systemd-tmpfiles` to recreate the directory with the packaged attributes and `restorecon` to restore its expected label. The check `matchpathcon -V /run/asterisk` now passed, but the unit still returned to `auto-restart`.
+
+![Check the runtime directory](labs/10-issabel-on-rocky-linux/issabel/images/runtime-verified-still-restarting.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/runtime-verified-still-restarting.png) · Typeset excerpt from the local log.
+
+### 17. Trace the denial to the local database
+
+The audit log showed `map` denials on `astdb.sqlite3-shm` even with the expected label. In this VM, I added a local rule for that operation by `asterisk_t` on files labeled `asterisk_var_lib_t`. The permission applies to that file type. Asterisk stayed `running` with SELinux `Enforcing`. The cumulative restart counter stopped at 204.
+
+![Trace the denial to the local database](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-service-running.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-service-running.png) · Typeset excerpt from the local log.
+
+### 18. Check the form response
+
+PHP-FPM logged write denials for the template directory and the `settings.db` and `acl.db` databases. I adjusted the labels on those paths and their supporting files with `semanage` and `restorecon`. I repeated the local request. The title `Issabel - Login page` and status 200 identify the sign-in page. The query `pjsip show endpoints` still returned `No objects found.`
+
+![Check the form response](labs/10-issabel-on-rocky-linux/issabel/images/web-login-response.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/web-login-response.png) · Typeset excerpt from the local log.
+
+### 19. Recognize the Issabel sign-in page
+
+This image from the [terminal installation tutorial](https://www.youtube.com/watch?v=5e3jHq2TEPs) shows the empty form. Look for the username and password fields. My previous check inspected the HTML from inside the test guest. This reference image comes from the video.
+
+![Recognize the Issabel sign-in page](labs/10-issabel-on-rocky-linux/issabel/images/issabel-login-reference.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/issabel-login-reference.png) · Cropped frame from [Instalación de Issabel 5 en Rocky Linux 8 \| Guía Completa con Script en Terminal](https://www.youtube.com/watch?v=5e3jHq2TEPs) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 20. Distinguish the PBX language setting
+
+The VirtualBox installation video shows `Select PBX language` with `English` selected. This menu belongs to the PBX. The language selection in step 5 belonged to the operating system installer.
+
+![Distinguish the PBX language setting](labs/10-issabel-on-rocky-linux/issabel/images/pbx-language-reference.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/pbx-language-reference.png) · Cropped frame from [Issabel 5 Installation](https://www.youtube.com/watch?v=1Rp6VzMY4fw) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 21. Read the selected SIP channel driver
+
+In the second tutorial, the highlighted row is `chan_sip`, but the selection asterisk is next to `chan_pjsip`. The dialog lists ports 5060 and 5066. My software test used PJSIP and a separate local port to avoid interfering with the main service.
+
+![Read the selected SIP channel driver](labs/10-issabel-on-rocky-linux/issabel/images/sip-driver-reference.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/sip-driver-reference.png) · Cropped frame from [Instalación de Issabel 5 en Rocky Linux 8 \| Guía Completa con Script en Terminal](https://www.youtube.com/watch?v=5e3jHq2TEPs) · Issabel Unified Communications · [CC BY](https://creativecommons.org/licenses/by/4.0/).
+
+### 22. Correct a temporary instance startup failure
+
+I tested the installed binary with its own temporary directory and configuration. The requested modules were present, yet startup stopped at `Stasis initialization failed.  ASTERISK EXITING!`. The log also reported missing XML documentation. After I linked the installed `/var/lib/asterisk/documentation` directory into the test data directory, the instance finished starting.
+
+![Correct a temporary instance startup failure](labs/10-issabel-on-rocky-linux/issabel/images/stasis-startup-failure.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/stasis-startup-failure.png) · Typeset excerpt from the local log.
+
+### 23. Register two software endpoints
+
+I created temporary extensions 2221 and 2220 with separate credentials. Both clients registered over UDP at `127.0.0.1:15060` inside the guest. Each registration received 200. Extension 2221 called 2220 and received `200 OK`. Both channels confirmed `BYE` at hangup.
+
+![Register two software endpoints](labs/10-issabel-on-rocky-linux/issabel/images/sip-registration-and-dialog.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/sip-registration-and-dialog.png) · Typeset excerpt from the local log.
+
+### 24. Check media in both directions
+
+The call detail record (CDR) shows `ANSWERED` and four seconds after answer. To verify audio, I sent a different tone from each extension. Extension 2221 received all 200 packets carrying 950 Hz. Extension 2220 received all 200 carrying 600 Hz. Each endpoint decoded the PCMU audio and measured the other endpoint’s tone.
+
+![Check media in both directions](labs/10-issabel-on-rocky-linux/issabel/images/rtp-tones-and-call-record.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/rtp-tones-and-call-record.png) · Typeset excerpt from the local log.
+
+### 25. Wait for a complete boot from disk
+
+I powered down the guest and started it again without the ISO. The service already appeared active while some console queries still returned `No such command`. I waited for `asterisk -rx 'core waitfullybooted'` and checked again. The service reported `NRestarts=0`, the runtime directory label was still correct and HTTPS returned 200 again.
+
+![Wait for a complete boot from disk](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-after-restart.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/asterisk-after-restart.png) · Typeset excerpt from the local log.
+
+### 26. Compare the call after the restart
+
+I recreated the two temporary endpoints. From 2220 to 2221 I received 199 of 200 packets. In the opposite direction I received 200 of 200. Audio reached both sides and the call record again showed four seconds. The counts alone cannot explain the missing packet. The test instance exited and its temporary configuration was removed.
+
+![Compare the call after the restart](labs/10-issabel-on-rocky-linux/issabel/images/call-after-restart.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/call-after-restart.png) · Typeset excerpt from the local log.
+
+### 27. Identify the limits of this installation
+
+The main service was still missing PBX management files. The `issabel-firstboot`, `amportal-reload` and `fail2ban` units reported failures. The previous call verifies the telephony engine with two software clients inside one VM. Provisioning through the Issabel interface, traffic between machines and physical phones still require separate tests.
+
+![Identify the limits of this installation](labs/10-issabel-on-rocky-linux/issabel/images/management-still-incomplete.png)
+
+[Open the full-size image](labs/10-issabel-on-rocky-linux/issabel/images/management-still-incomplete.png) · Typeset excerpt from the local log.
+
+The [Asterisk call detail record specification](https://docs.asterisk.org/Configuration/Reporting/Call-Detail-Records-CDR/CDR-Specification/) distinguishes time after answer (`billsec`) from total duration. I consulted [Red Hat’s SELinux troubleshooting guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/using_selinux/troubleshooting-problems-related-to-selinux_using-selinux) to interpret denials. The policy changes apply to this VM.
+
+The credited Issabel Unified Communications frames retain their CC BY license. The repository’s MIT license covers the original material.
+
+[Commands, results and remaining phone checks](labs/10-issabel-on-rocky-linux/issabel/commands.en.txt) · [Topic guide](labs/10-issabel-on-rocky-linux/issabel/README.md)
+
+[Module guide](labs/10-issabel-on-rocky-linux/README.md)
 
 ---
 

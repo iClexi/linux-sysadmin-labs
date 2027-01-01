@@ -2,6 +2,8 @@
 
 # Ubuntu Server, redes y cuentas locales
 
+> Para proteger los datos personales, esta guía usa nombres de ejemplo en las cuentas, rutas y archivos afectados. Las capturas ocultan esos datos. Conserva las mayúsculas y usa el mismo nombre en cada paso.
+
 ## Ubuntu Server en VirtualBox
 
 ### 1. Medio de instalación de Ubuntu Server
@@ -12,7 +14,7 @@ El punto de partida es la [descarga de Ubuntu Server](https://ubuntu.com/downloa
 
 ### 2. Crear la máquina virtual
 
-En VirtualBox, elige `Nueva` y asigna un nombre a la máquina. En el video se llama `Ubuntu Server Adrian Lab 1`. VirtualBox identifica Linux y Ubuntu de 64 bits.
+En VirtualBox, elige `Nueva` y asigna un nombre a la máquina. En esta guía usaremos `Ubuntu Server Lab 1`. VirtualBox identifica Linux y Ubuntu de 64 bits.
 
 ![Crear la máquina virtual](ubuntu-server/images/create-the-virtual-machine.png)
 
@@ -232,7 +234,7 @@ La sesión identifica Ubuntu 24.04.2 LTS y la versión del kernel en uso.
 
 ![Dirección dinámica en enp0s3](ubuntu-server/images/dynamic-address-on-enp0s3.png)
 
-[Video](https://youtu.be/eeVui2rOAEc)
+[Video](https://youtu.be/eeVui2rOAEc) · [Apuntes de la sesión](ubuntu-server/commands.es.txt)
 
 ## Dirección IP estática con Netplan
 
@@ -386,25 +388,25 @@ Una barra invertida al final deja la consola a la espera de otra línea. Tras pu
 
 ### 4. Crear un grupo y asignarlo como principal
 
-Ejecuta `groupadd guest` y luego `adduser --ingroup guest adrian`. La cuenta recibe el UID 1002, el grupo principal `guest` y el directorio personal `/home/adrian`.
+Ejecuta `groupadd guest` y luego `adduser --ingroup guest labguest`. La cuenta recibe el UID 1002, el grupo principal `guest` y el directorio personal `/home/labguest`.
 
 ![Crear un grupo y asignarlo como principal](local-accounts/images/create-a-group-and-set-it-as-the-primary-group.png)
 
 ### 5. Confirmar la segunda cuenta
 
-La segunda cuenta sigue la misma secuencia de contraseña y confirmación. Ubuntu también añade a `adrian` al grupo suplementario `users`.
+La segunda cuenta sigue la misma secuencia de contraseña y confirmación. Ubuntu también añade a `labguest` al grupo suplementario `users`.
 
 ![Confirmar la segunda cuenta](local-accounts/images/confirm-the-second-account.png)
 
 ### 6. Consultar los grupos de la cuenta invitada
 
-`id adrian` devuelve `gid=1002(guest)` y `100(users)`. La cuenta no aparece en el grupo `sudo`.
+`id labguest` devuelve `gid=1002(guest)` y `100(users)`. La cuenta no aparece en el grupo `sudo`.
 
 ![Consultar los grupos de la cuenta invitada](local-accounts/images/inspect-the-guest-account.png)
 
 ### 7. Corregir el nombre de usuario
 
-Durante la limpieza, `deluser --remove-home adrina` falla porque el nombre está mal escrito. Al usar `deluser --remove-home adrian` se eliminan la cuenta temporal y su directorio personal.
+Durante la limpieza, `deluser --remove-home labguset` falla porque el nombre está mal escrito. Al usar `deluser --remove-home labguest` se eliminan la cuenta temporal y su directorio personal.
 
 ![Corregir el nombre de usuario](local-accounts/images/correct-a-misspelled-username.png)
 
@@ -467,3 +469,5 @@ En el video se elimina la carpeta original de prueba. El comando `ls -ls ~materi
 ![La ruta completa del directorio personal](file-permissions/images/the-resolved-home-directory.png)
 
 [Video](https://youtu.be/j5EJpazgL2g) · [Comandos](file-permissions/commands.es.txt)
+
+[Apuntes del módulo](notes/overview.es.md) · [Colección](../../README.es.md#interfaces-users-and-file-permissions)

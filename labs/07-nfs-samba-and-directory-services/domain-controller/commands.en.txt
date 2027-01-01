@@ -1,3 +1,5 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+
 # ===========================================
 # 1) UBUNTU SERVER CONFIGURATION FOR SAMBA AD DC
 # ===========================================
@@ -28,7 +30,7 @@ sudo unlink /etc/resolv.conf
 
 # Manually create the resolv.conf to indicate DNS of the own server and external
 sudo nano /etc/resolv.conf
-# CONTENIDO:
+# FILE CONTENTS
 # nameserver 10.0.0.200
 # nameserver 8.8.8.8
 # search so3.inet
@@ -143,10 +145,11 @@ sudo samba-tool group removemembers <group> <user>
 
 # List and remove domain-joined computers
 sudo samba-tool computer list
+# In the original command, <equipo> stands for the computer name.
 sudo samba-tool computer delete <equipo>
 
-#TROUBLESHOOT WINDOWS
-# Troubleshooting Windows joining Samba AD DC
+# Windows diagnostics
+# Troubleshoot joining Windows to Samba AD DC
 
 This document describes the complete steps for diagnosis, troubleshooting, and configuration
 to join a Windows client to an Active Directory domain controlled by Samba AD DC.

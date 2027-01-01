@@ -2,6 +2,8 @@
 
 # Provisioning a DigitalOcean VM with Terraform
 
+> Dark bars hide account or contact details in the screenshots.
+
 ## Ubuntu packages and the HashiCorp repository
 
 ### 1. Refresh the Ubuntu package lists
@@ -277,6 +279,8 @@ The recorded retry uses `terraform apply -auto-approve`. This skips the confirma
 
 ![Identify the retry with automatic approval](images/identify-the-retry-with-automatic-approval.png)
 
+[Open the full-size screenshot](images/identify-the-retry-with-automatic-approval.png)
+
 ### 34. Observe the key being created first
 
 The first creation message belongs to `digitalocean_ssh_key.ansible_controller`. The Droplet definition depends on that key's fingerprint.
@@ -398,3 +402,5 @@ The history shows `sudo nano jj` followed by the `root@OS3vm` prompt. The record
 ![Return to the remote shell](images/return-to-the-remote-shell.png)
 
 [Video](https://youtu.be/xD0Umh3cSxg) · [Alternative setup with the Terraform 1.9.8 ZIP](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#infrastructure-as-code-and-mixed-fleets)

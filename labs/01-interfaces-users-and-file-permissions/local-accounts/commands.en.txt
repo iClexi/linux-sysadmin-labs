@@ -1,3 +1,4 @@
+# Sample names replace personal details. Use the same paths and accounts throughout the test.
 # Switch to superuser to have all permissions
 sudo su
 
@@ -10,14 +11,14 @@ id michael
 # Create a new group called 'guest'
 groupadd guest
 
-# Create the user 'adrian' assigning him directly to the primary group 'guest'
-adduser --ingroup guest adrian
+# Create the user 'labguest' assigning him directly to the primary group 'guest'
+adduser --ingroup guest labguest
 
-# Verify UID, GID and groups of 'adrian'
-id adrian
+# Verify UID, GID and groups of 'labguest'
+id labguest
 
-# Delete the user 'adrian' along with his personal folder
-deluser --remove-home adrian
+# Delete the user 'labguest' along with his personal folder
+deluser --remove-home labguest
 
 # Delete the group 'guest' (only if there are no users using it as a primary group)
 groupdel guest

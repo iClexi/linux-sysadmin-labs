@@ -1,3 +1,6 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# El informe y el respaldo son archivos distintos. El listado posterior solo comprueba el informe.
+
 # -----------------------------------------
 # SINTAXIS BÁSICA DE UN SCRIPT EN BASH
 # -----------------------------------------

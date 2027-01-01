@@ -2,6 +2,8 @@
 
 # File permissions and home directories
 
+> Dark bars hide account or contact details in the screenshots.
+
 ## 1. Create the directory and open the file
 
 Run `mkdir ~/materia` and open `vi ~/materia/estudiante.txt`. The shell is running as root, so `~` resolves to `/root` in this session.
@@ -45,3 +47,5 @@ The recording removes the original test directory. The command `ls -ls ~materia2
 ![The resolved home directory](images/the-resolved-home-directory.png)
 
 [Video](https://youtu.be/j5EJpazgL2g) · [Commands](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#interfaces-users-and-file-permissions)

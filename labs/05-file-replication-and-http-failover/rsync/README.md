@@ -2,6 +2,10 @@
 
 # Directory replication with rsync
 
+> This guide uses sample names for accounts, paths and files that contained personal details. The screenshots hide those details. Keep the same spelling and case throughout the steps.
+
+`lab01` and `lab02` stand for the two lab accounts. Use disposable folders. Preview any mirror operation with `--dry-run` and check the direction before using `--delete`.
+
 ## 1. A set of 100 files
 
 Inside `sync_folder`, `touch file{001..100}.txt` creates 100 files with consistent three-digit names.
@@ -10,20 +14,28 @@ Inside `sync_folder`, `touch file{001..100}.txt` creates 100 files with consiste
 
 ## 2. The rsync source and destination
 
-In `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` mirrors the contents of the source directory to `holi@10.0.0.201:/home/holi/sync_folder`. Files missing from the source are also removed at the destination.
+In `sync.sh`, `rsync -az --delete "$SRC/" "$DEST"` mirrors the contents of the source directory to `lab02@10.0.0.201:/home/lab02/sync_folder`. Files missing from the source are also removed at the destination.
 
 ![The rsync source and destination](images/the-rsync-source-and-destination.png)
 
-## 3. One synchronization per minute
+## 3. Choose an editor for the synchronization account
 
-The entry `* * * * * /home/michael20250845/sync.sh` runs the script every minute.
+The first edit opens an empty crontab for the account that will run rsync. The prompt `Choose 1-4 [1]` offers `/bin/nano` as option 1. Check the account name before saving the schedule.
+
+![Choose an editor for the synchronization account](images/choose-crontab-editor.png)
+
+## 4. One synchronization per minute
+
+The entry `* * * * * /home/lab01/sync.sh` schedules the script once per minute. The entry alone cannot confirm execution.
 
 ![One synchronization per minute](images/one-synchronization-per-minute.png)
 
-## 4. New file on the replica
+## 5. New file on the replica
 
-A second `ls` on the destination shows `adrianmambru.txt` alongside the numbered files. The file had just been created on the source server.
+A second `ls` on the destination shows `replica-test.txt` alongside the numbered files. The file had just been created on the source server.
 
 ![New file on the replica](images/new-file-on-the-replica.png)
 
-[Video](https://youtu.be/Kh-dhhee4X4) · [Commands](commands.en.txt)
+[Video](https://youtu.be/Kh-dhhee4X4) · [Notes and commands](commands.en.txt)
+
+[Replication and service availability](../README.md) · [Collection](../../../README.md#file-replication-and-http-failover)

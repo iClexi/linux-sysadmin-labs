@@ -1,3 +1,7 @@
+# Los nombres de ejemplo sustituyen a los personales. Usa las mismas rutas y cuentas durante toda la prueba.
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# Comprobé el recurso OS3. lab01 sustituye a la cuenta local. Los apuntes también incluyen un ejemplo con otro nombre de recurso.
+
 # 1) Instalar Samba y módulos
 sudo apt update && sudo apt install -y samba samba-dsdb-modules samba-vfs-modules krb5-user krb5-config krb5-kdc krb5-admin-server dnsutils
 
@@ -10,14 +14,14 @@ sudo systemctl enable --now smbd nmbd
 # 3) Grupo, carpeta y permisos (SetGID para heredar grupo)
 sudo groupadd sambashare
 
-sudo mkdir -p /srv/samba/adrian
-sudo chown root:sambashare /srv/samba/adrian
-sudo chmod 2775 /srv/samba/adrian
+sudo mkdir -p /srv/samba/lab01
+sudo chown root:sambashare /srv/samba/lab01
+sudo chmod 2775 /srv/samba/lab01
 
 # 4) Usuario Samba (sin shell), agregar al grupo y crear clave de Samba
-sudo useradd -M -d /srv/samba/adrian -s /usr/sbin/nologin adrian
-sudo usermod -aG sambashare adrian
-sudo smbpasswd -a adrian       # ponle la clave que usarás desde Windows
+sudo useradd -M -d /srv/samba/lab01 -s /usr/sbin/nologin lab01
+sudo usermod -aG sambashare lab01
+sudo smbpasswd -a lab01       # ponle la clave que usarás desde Windows
 
 # 5) Configurar el recurso compartido
 sudo nano /etc/samba/smb.conf
@@ -25,8 +29,8 @@ sudo nano /etc/samba/smb.conf
 # ----------------------------------------
 
 #
-# [adrian]
-#    path = /srv/samba/adrian
+# [lab01]
+#    path = /srv/samba/lab01
 #    browsable = yes
 #    writable = yes
 #    valid users = @sambashare
@@ -40,12 +44,12 @@ testparm
 sudo systemctl restart smbd nmbd
 
 # 7) Crear 100 archivos de prueba
-cd /srv/samba/adrian
-sudo touch adrian{1..100}
+cd /srv/samba/lab01
+sudo touch sample{1..100}
 
-# 8) (Desde Windows) Conectar a \\IP_DEL_SERVIDOR\adrian
-#    Usuario: adrian  |  Clave: (la de smbpasswd)
-#    Edita y guarda el archivo adrian99 con una frase.
+# 8) (Desde Windows) Conectar a \\IP_DEL_SERVIDOR\lab01
+#    Usuario: lab01  |  Clave: (la de smbpasswd)
+#    Edita y guarda el archivo sample99 con una frase.
 
 # 9) Verificar desde Linux que se grabó el cambio
-sudo grep -n '' /srv/samba/adrian/adrian99 || sudo ls -l /srv/samba/adrian/adrian99
+sudo grep -n '' /srv/samba/lab01/sample99 || sudo ls -l /srv/samba/lab01/sample99

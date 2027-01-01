@@ -2,6 +2,8 @@
 
 # Aprovisionamiento y automatización
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 ## Administración de servidores con Webmin
 
 ### Instalación del paquete y acceso
@@ -664,6 +666,8 @@ La sesión recibe `^C` en la confirmación. Terraform detiene el proceso y muest
 El reintento grabado usa `terraform apply -auto-approve`. Omite la confirmación y puede crear recursos con coste. Revisa primero el plan.
 
 ![Identificar el reintento con aprobación automática](terraform/images/identify-the-retry-with-automatic-approval.png)
+
+[Abrir la captura a tamaño completo](terraform/images/identify-the-retry-with-automatic-approval.png)
 
 #### 34. Observar la creación de la clave antes de la VM
 
@@ -2211,3 +2215,5 @@ Abre Notepad++ en la máquina virtual de Windows. La barra de título, las herra
 ![Abrir Notepad++ en Windows](ansible-playbooks/images/open-notepad-on-windows.png)
 
 [Video](https://youtu.be/0zCXljvg0AY) · [Comandos](ansible-playbooks/commands.es.txt)
+
+[Apuntes del módulo](notes/overview.es.md) · [Colección](../../README.es.md#infrastructure-as-code-and-mixed-fleets)

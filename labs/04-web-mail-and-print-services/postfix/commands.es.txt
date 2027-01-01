@@ -1,3 +1,6 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# Omití las credenciales de las capturas. La respuesta SMTP final confirma la aceptación por el servidor de retransmisión. Para acreditar la entrega habría que comprobar el buzón de destino.
+
 GUÍA PASO A PASO PARA CONFIGURAR POSTFIX CON GMAIL COMO RELAY SMTP
 
 OBJETIVO:
@@ -91,7 +94,7 @@ sudo systemctl restart postfix
 ------------------------------------------------------------
 7) ENVIAR CORREO DE PRUEBA
 ------------------------------------------------------------
-echo "Michael Robles – 20250845" | mail -s "MambruSeFueALaGuerra" recipient@example.com
+echo "SMTP test" | mail -s "SMTP" recipient@example.com
 
 Explicación:
 - El texto entre comillas es el cuerpo del mensaje.

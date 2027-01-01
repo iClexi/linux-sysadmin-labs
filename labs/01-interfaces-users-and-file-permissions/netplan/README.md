@@ -2,6 +2,8 @@
 
 # Static addressing with Netplan
 
+> Dark bars hide account or contact details in the screenshots.
+
 ## 1. Identify the two IPv4 addresses
 
 Run `ip a` in the VM console. The first listing shows `10.0.0.200/24` and the secondary DHCP address `10.0.0.154/24` on `enp0s3`. This is why the configuration needs a closer look.
@@ -129,3 +131,5 @@ Netplan warns about permissions on `01-netcfg.yaml` and the deprecated `gateway4
 ![Address confirmed on enp0s3](images/address-confirmed-on-enp0s3.png)
 
 [Video](https://youtu.be/d91AZTRsiFU) · [Commands](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#interfaces-users-and-file-permissions)

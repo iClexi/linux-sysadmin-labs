@@ -1,3 +1,6 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# Use a disposable VM with console access. Back up /etc/default/grub and save work before rebooting.
+
 # Log in as superuser
 sudo su
 
@@ -23,53 +26,6 @@ clear
 
 # Update GRUB configuration
 update-grub
-
-# Restart the system
-reboot
-
-# --- AFTER REBOOT ---
-
-# (Optional) reset the timeout back to 0 if you want:
-
-sudo su
-nano /etc/default/grub
-
-# Modify these lines:
-
-GRUB_DEFAULT=0
-GRUB_TIMEOUT_STYLE=hidden
-GRUB_TIMEOUT=0
-GRUB_DISTRIBUTOR=$(. /etc/os-release; echo ${NAME:-Ubuntu})
-GRUB_CMDLINE_LINUX_DEFAULT=""
-GRUB_CMDLINE_LINUX=""
-
-# Save changes:
-# CTRL + O
-# ENTER
-# CTRL + X
-
-# Restart again:
-reboot
-
-# --- AT BOOT ---
-
-# Press SHIFT (if BIOS) or ESC (if UEFI) to open GRUB
-
-# Select:
-# Ubuntu, with Linux 6.8.0-60-generic (recovery mode)
-# ENTER
-
-# In the Recovery Menu, select:
-# Drop to root shell prompt
-# ENTER
-
-# Remount the file system in read-write mode
-mount -o remount,rw /
-
-# Change root password
-passwd root
-
-# (Enter the new password when prompted)
 
 # Restart the system
 reboot

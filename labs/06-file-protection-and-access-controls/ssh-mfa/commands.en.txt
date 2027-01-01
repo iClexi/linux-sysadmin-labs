@@ -1,8 +1,11 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# Keep a console available. As a precaution, check the configuration with sudo sshd -t before restarting the service. The recording does not show this check.
+
 # Install Google Authenticator module for PAM
 sudo apt install -y libpam-google-authenticator
 
 # Generate 2FA configuration for the user
-sudo -i -u michael20250845
+sudo -i -u lab01
 google-authenticator
 # Answer everything with 'y' to allow:
 # - Update configuration
@@ -28,4 +31,4 @@ ChallengeResponseAuthentication yes
 sudo systemctl restart sshd
 
 # Test SSH connection (you will be prompted for password and then 2FA code)
-ssh michael20250845@10.0.0.200
+ssh lab01@10.0.0.200

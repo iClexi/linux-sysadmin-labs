@@ -2,6 +2,8 @@
 
 # Playbooks de Ansible para Windows y Linux
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 ## Preparación de los dos playbooks
 
 ### 1. Abrir el primer playbook de Windows
@@ -299,3 +301,5 @@ Abre Notepad++ en la máquina virtual de Windows. La barra de título, las herra
 ![Abrir Notepad++ en Windows](images/open-notepad-on-windows.png)
 
 [Video](https://youtu.be/0zCXljvg0AY) · [Comandos](commands.es.txt)
+
+[Guía del módulo](../README.es.md) · [Colección](../../../README.es.md#infrastructure-as-code-and-mixed-fleets)

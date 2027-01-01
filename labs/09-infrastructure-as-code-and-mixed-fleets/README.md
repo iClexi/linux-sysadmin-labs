@@ -2,6 +2,8 @@
 
 # Provisioning and automation
 
+> Dark bars hide account or contact details in the screenshots.
+
 ## Server administration with Webmin
 
 ### Package installation and access
@@ -664,6 +666,8 @@ The session receives `^C` at the confirmation prompt. Terraform shuts down and r
 The recorded retry uses `terraform apply -auto-approve`. This skips the confirmation and can create billable resources. Review the plan first.
 
 ![Identify the retry with automatic approval](terraform/images/identify-the-retry-with-automatic-approval.png)
+
+[Open the full-size screenshot](terraform/images/identify-the-retry-with-automatic-approval.png)
 
 #### 34. Observe the key being created first
 
@@ -2211,3 +2215,5 @@ On the Windows VM, open Notepad++. The title bar, editor toolbar and blank `new 
 ![Open Notepad++ on Windows](ansible-playbooks/images/open-notepad-on-windows.png)
 
 [Video](https://youtu.be/0zCXljvg0AY) · [Commands](ansible-playbooks/commands.en.txt)
+
+[Module notes](notes/overview.en.md) · [Collection](../../README.md#infrastructure-as-code-and-mixed-fleets)

@@ -1,3 +1,6 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# I kept the credentials out of the recording excerpts. The final SMTP response confirms acceptance by the relay. Delivery to the recipient would require a separate check.
+
 STEP-BY-STEP GUIDE TO CONFIGURE POSTFIX WITH GMAIL AS SMTP RELAY
 
 OBJETIVO:
@@ -65,7 +68,7 @@ Explanation:
 ------------------------------------------------------------
 sudo nano /etc/postfix/sasl_passwd
 
-Contenido:
+Contents
 [smtp.gmail.com]:587    sender@example.com:<APP_PASSWORD>
 
 Explanation:
@@ -91,7 +94,7 @@ sudo systemctl restart postfix
 ------------------------------------------------------------
 7) SEND TEST EMAIL
 ------------------------------------------------------------
-echo "Michael Robles – 20250845" | mail -s "MambruSeFueALaGuerra" recipient@example.com
+echo "SMTP test" | mail -s "SMTP" recipient@example.com
 
 Explanation:
 - The text between quotes is the message body.

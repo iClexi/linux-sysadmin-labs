@@ -1,3 +1,7 @@
+# Sample names replace personal details. Use the same paths and accounts throughout the test.
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+# I checked the OS3 share. lab01 replaces the local account. The notes also give an example using a different share name.
+
 # 1) Install Samba and modules
 sudo apt update && sudo apt install -y samba samba-dsdb-modules samba-vfs-modules krb5-user krb5-config krb5-kdc krb5-admin-server dnsutils
 
@@ -10,14 +14,14 @@ sudo systemctl enable --now smbd nmbd
 # 3) Group, folder and permissions (SetGID for inheriting group)
 sudo groupadd sambashare
 
-sudo mkdir -p /srv/samba/adrian
-sudo chown root:sambashare /srv/samba/adrian
-sudo chmod 2775 /srv/samba/adrian
+sudo mkdir -p /srv/samba/lab01
+sudo chown root:sambashare /srv/samba/lab01
+sudo chmod 2775 /srv/samba/lab01
 
 # 4) Samba user (no shell), add to group and create Samba key
-sudo useradd -M -d /srv/samba/adrian -s /usr/sbin/nologin adrian
-sudo usermod -aG sambashare adrian
-sudo smbpasswd -a adrian       # put the key you will use from Windows
+sudo useradd -M -d /srv/samba/lab01 -s /usr/sbin/nologin lab01
+sudo usermod -aG sambashare lab01
+sudo smbpasswd -a lab01       # put the key you will use from Windows
 
 # 5) Configure the shared resource
 sudo nano /etc/samba/smb.conf
@@ -25,8 +29,8 @@ sudo nano /etc/samba/smb.conf
 # ----------------------------------------
 
 #
-# [adrian]
-#    path = /srv/samba/adrian
+# [lab01]
+#    path = /srv/samba/lab01
 #    browsable = yes
 #    writable = yes
 #    valid users = @sambashare
@@ -40,12 +44,12 @@ testparm
 sudo systemctl restart smbd nmbd
 
 # 7) Create 100 test files
-cd /srv/samba/adrian
-sudo touch adrian{1..100}
+cd /srv/samba/lab01
+sudo touch sample{1..100}
 
-# 8) (From Windows) Connect to \\IP_DEL_SERVIDOR\adrian
-#    User: adrian  |  Password: (the one from smbpasswd)
-#    Edit and save the file adrian99 with a phrase.
+# 8) (From Windows) Connect to \\IP_DEL_SERVIDOR\lab01
+#    User: lab01  |  Password: (the one from smbpasswd)
+#    Edit and save the file sample99 with a phrase.
 
 # 9) Verify from Linux that the change was saved
-sudo grep -n '' /srv/samba/adrian/adrian99 || sudo ls -l /srv/samba/adrian/adrian99
+sudo grep -n '' /srv/samba/lab01/sample99 || sudo ls -l /srv/samba/lab01/sample99

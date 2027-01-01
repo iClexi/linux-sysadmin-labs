@@ -2,6 +2,8 @@
 
 # Ubuntu command reference
 
+> Dark bars hide account or contact details in the screenshots.
+
 These console captures come from a fresh run on isolated Ubuntu 24.04.5 virtual machines. The working folder is `~/demo`. The volume labeled `demo` is a separate 128 MiB test disk.
 
 ## Identify the operating system and its workload
@@ -647,3 +649,5 @@ apt-get -s purge net-tools | tail -n 8
 ![Compare removal with purge](images/compare-removal-with-purge.png)
 
 [Command reference](commands.en.txt)
+
+[Module guide](../README.md) · [Collection](../../../README.md#ubuntu-terminal)

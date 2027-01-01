@@ -1,52 +1,41 @@
-# Actualizar lista de paquetes
-apt update
+# Grabación de la máquina de prueba con Ubuntu Server. Revisa cada resultado antes de seguir.
+# Estas órdenes cambian el sistema. Revisa las eliminaciones antes de usar -y.
+sudo su
 
-# Instalar actualizaciones disponibles
+# El PPA de Bashtop devolvió 404 para noble Release. Ocho actualizaciones quedaron aplazadas por el despliegue gradual.
+apt update
 apt upgrade
 
-# Ver lista de repositorios principales
+# Identificar los archivos .sources. Los dos intentos fallidos aparecen como comentarios.
 cat /etc/apt/sources.list
-
-# Ver repositorios adicionales (archivos .list en la carpeta sources.list.d)
+# cat /etc/apt/sources.list/*  → Not a directory
 cat /etc/apt/sources.list.d/*
+# cat /etc/apt/sources.list.d/  → Is a directory
+ls /etc/apt/sources.list.d/
 
-# Listar archivos de repos adicionales
-ls /etc/apt/sources.list.d/*
-
-# Eliminar paquete bashtop (y confirmar automáticamente)
+# Purgar la copia instalada. El archivo del PPA permaneció en el directorio.
 apt purge bashtop -y
-
-# Buscar bashtop en el repositorio
-apt-cache search bashtop
-
-# Instalar bashtop
-apt install bashtop
-
-# Ejecutar bashtop
-bashtop
-# ^C para salir
-
-# Salir del prompt si quedó en modo interactivo
-#q
-
-# Intentar purgar bashtop (sin confirmar)
+ls /etc/apt/sources.list.d/
+# bashtop  → Command 'bashtop' not found
 apt purge bashtop
-#n para cancelar
+# Package 'bashtop' is not installed, so not removed
 
-# Purgar bashtop con confirmación automática
+# Buscar y reinstalar desde el archivo noble/universe de Ubuntu.
+apt-cache search bashtop
+apt install bashtop
+bashtop
+
+# Tras cerrar el monitor, revisé la purga propuesta.
+apt purge bashtop
+# Respondí n en la confirmación. APT mostró Abort.
+
+# La ejecución siguiente eliminó Bashtop. En esta máquina solo sobraba python3-psutil.
 apt purge bashtop -y
-
-# Eliminar dependencias que ya no se usan
 apt autoremove -y
 
-# Quitar el repositorio PPA de bashtop
+# Retirar el repositorio es una operación independiente. Verifica primero su URI.
 add-apt-repository --remove ppa:bashtop-monitor/bashtop -y
-
-# Actualizar lista de paquetes nuevamente
 apt update
-
-# Ver paquetes que se pueden actualizar
 apt list --upgradable
-
-# Actualizar paquetes disponibles
 apt upgrade
+# El 404 desapareció. Por el despliegue gradual, APT aún indicó 0 upgraded y 8 not upgraded.

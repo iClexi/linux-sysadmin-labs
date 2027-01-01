@@ -1,3 +1,5 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+
 # ===============================================
 # INSTALLATION AND CONFIGURATION OF DOCKER + NGINX
 # ===============================================
@@ -32,8 +34,8 @@ sudo docker version
 # 7. Create a folder for the web files
 sudo mkdir -p /home/website
 
-# Change permissions so the current user and the 'holi' group have access
-sudo chown $USER:holi /home/website
+# Change permissions so the current user and the 'lab02' group have access
+sudo chown $USER:lab02 /home/website
 
 # 8. Create the main HTML file
 sudo nano /home/website/index.html
@@ -41,7 +43,6 @@ sudo nano /home/website/index.html
 # <html>
 #   <body>
 #     <h1>Michael</h1>
-#     <h2>Student ID: 20250845</h2>
 #   </body>
 # </html>
 

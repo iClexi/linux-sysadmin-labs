@@ -1,47 +1,51 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# lab01 y lab02 representan las dos cuentas de prueba. Usa carpetas desechables. Simula la copia con --dry-run y comprueba la dirección antes de usar --delete.
+# Estos ejemplos simulan cada dirección por separado. Elige un solo origen de referencia. Las dos simulaciones no sincronizan archivos.
+
 # Crear carpeta y archivos de prueba en 10.0.0.200
-mkdir -p /home/michael20250845/sync_folder
-cd /home/michael20250845/sync_folder
+mkdir -p /home/lab01/sync_folder
+cd /home/lab01/sync_folder
 touch file{001..100}.txt
 
 # Crear carpeta remota en 10.0.0.201
-ssh holi@10.0.0.201 'mkdir -p /home/holi/sync_folder'
+ssh lab02@10.0.0.201 'mkdir -p /home/lab02/sync_folder'
 
 # Sincronización inicial (200 -> 201)
-rsync -az --delete /home/michael20250845/sync_folder/ holi@10.0.0.201:/home/holi/sync_folder
+rsync -az --dry-run --delete /home/lab01/sync_folder/ lab02@10.0.0.201:/home/lab02/sync_folder
 # Sincronización inicial (201 -> 200)
-rsync -az --delete holi@10.0.0.201:/home/holi/sync_folder/ /home/michael20250845/sync_folder
+rsync -az --dry-run --delete lab02@10.0.0.201:/home/lab02/sync_folder/ /home/lab01/sync_folder
 
 # Configurar clave SSH para no pedir contraseña
 ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519
-ssh-copy-id holi@10.0.0.201
+ssh-copy-id lab02@10.0.0.201
 
 # Crear script de sincronización bidireccional
-nano /home/michael20250845/sync.sh
+nano /home/lab01/sync.sh
 # Contenido dentro de nano:
 #!/bin/bash
-SRC_LOCAL="/home/michael20250845/sync_folder"
-SRC_REMOTE="holi@10.0.0.201:/home/holi/sync_folder"
+SRC_LOCAL="/home/lab01/sync_folder"
+SRC_REMOTE="lab02@10.0.0.201:/home/lab02/sync_folder"
 # Local -> Remoto
-rsync -az --delete "$SRC_LOCAL/" "$SRC_REMOTE"
+rsync -az --dry-run --delete "$SRC_LOCAL/" "$SRC_REMOTE"
 # Remoto -> Local
-rsync -az --delete "$SRC_REMOTE/" "$SRC_LOCAL"
+rsync -az --dry-run --delete "$SRC_REMOTE/" "$SRC_LOCAL"
 # Guardar con CTRL+O, ENTER y salir con CTRL+X
 
 # Dar permisos de ejecución
-chmod +x /home/michael20250845/sync.sh
+chmod +x /home/lab01/sync.sh
 
 # Programar en cron cada minuto
-crontab -u michael20250845 -e
+crontab -u lab01 -e
 # Agregar al final:
-* * * * * /home/michael20250845/sync.sh
+* * * * * /home/lab01/sync.sh
 # Guardar y salir
 
 # Probar creando un archivo nuevo en el local
-touch /home/michael20250845/sync_folder/prueba_local.txt
+touch /home/lab01/sync_folder/prueba_local.txt
 
 # Probar creando un archivo nuevo en el remoto
-ssh holi@10.0.0.201 'touch /home/holi/sync_folder/prueba_remoto.txt'
+ssh lab02@10.0.0.201 'touch /home/lab02/sync_folder/prueba_remoto.txt'
 
 # Esperar un minuto y verificar que ambos estén en las dos carpetas
-ls /home/michael20250845/sync_folder
-ssh holi@10.0.0.201 ls /home/holi/sync_folder
+ls /home/lab01/sync_folder
+ssh lab02@10.0.0.201 ls /home/lab02/sync_folder

@@ -2,6 +2,8 @@
 
 # Permisos de archivos y directorios personales
 
+> Las franjas oscuras ocultan datos de cuenta o de contacto en las capturas.
+
 ## 1. Crear el directorio y abrir el archivo
 
 Ejecuta `mkdir ~/materia` y abre `vi ~/materia/estudiante.txt`. La sesión se ejecuta como root y, en este caso, `~` equivale a `/root`.
@@ -45,3 +47,5 @@ En el video se elimina la carpeta original de prueba. El comando `ls -ls ~materi
 ![La ruta completa del directorio personal](images/the-resolved-home-directory.png)
 
 [Video](https://youtu.be/j5EJpazgL2g) · [Comandos](commands.es.txt)
+
+[Guía del módulo](../README.es.md) · [Colección](../../../README.es.md#interfaces-users-and-file-permissions)

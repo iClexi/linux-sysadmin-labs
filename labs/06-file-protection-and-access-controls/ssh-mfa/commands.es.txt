@@ -1,8 +1,11 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# Mantén disponible una consola. Como precaución, valida la configuración con sudo sshd -t antes de reiniciar el servicio. Esta comprobación no aparece en la grabación.
+
 # Instalar módulo de Google Authenticator para PAM
 sudo apt install -y libpam-google-authenticator
 
 # Generar configuración de 2FA para el usuario
-sudo -i -u michael20250845
+sudo -i -u lab01
 google-authenticator
 # Responder todo con 'y' para permitir:
 # - Actualizar configuración
@@ -28,4 +31,4 @@ ChallengeResponseAuthentication yes
 sudo systemctl restart sshd
 
 # Probar conexión SSH (te pedirá password y luego código 2FA)
-ssh michael20250845@10.0.0.200
+ssh lab01@10.0.0.200

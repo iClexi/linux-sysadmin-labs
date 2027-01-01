@@ -1,3 +1,6 @@
+# Apuntes y ejemplos del laboratorio. La guía identifica los pasos visibles en la grabación.
+# Comprobé primero la sintaxis, luego el puerto de escucha y por último la respuesta desde otro equipo. El sitio puede seguir sin responder aunque pase la prueba de sintaxis.
+
 # ------------------ INSTALAR Y CONFIGURAR APACHE ------------------
 
 sudo apt update                                # Actualiza la lista de paquetes del sistema
@@ -13,7 +16,7 @@ sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-availab
 sudo nano /etc/apache2/sites-available/michaelrobles.conf
 # --- Contenido dentro del archivo ---
 # <VirtualHost *:80>
-#     ServerAdmin michael20250845@localhost   # Email del administrador
+#     ServerAdmin lab01@localhost   # Email del administrador
 #     DocumentRoot /var/www/html              # Carpeta raíz del sitio
 #     ServerName michaelrobles.local          # Nombre del sitio
 # </VirtualHost>
@@ -41,7 +44,6 @@ sudo nano /var/www/misitio_nginx/index.html
 # <html>
 #   <body>
 #     <h1>Michael Robles</h1>
-#     <h2>Matrícula: 2025 0845</h2>
 #     <h2>Materia: Sistemas Operativos 3</h2>
 #     <p>Servidor NGINX en puerto 8080</p>
 #   </body>

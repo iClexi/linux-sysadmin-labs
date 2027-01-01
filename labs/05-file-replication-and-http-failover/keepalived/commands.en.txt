@@ -1,3 +1,5 @@
+# Lab notes and examples. The guide identifies the steps visible in the recording.
+
 # On both servers
 sudo apt-get update
 sudo apt-get install -y apache2 keepalived
