@@ -42,11 +42,60 @@ systemctl show asterisk -p NRestarts
   Each fraction gives received packets over sent packets.
   The CDR measures call timing. Audio was verified separately.
 
-3. Notes for a physical phone test, still to be performed
+3. Issabel-managed PBX on the third VM
 
-  With PBX management working, create 2221 and 2220 with different
-  credentials. Set up one phone per extension on an isolated network
-  and confirm the actual ports before registering.
+  The main PBX used 127.0.0.1:5060/UDP in this test.
+  I did not use the earlier temporary port 15060.
+  I ran these checks on the isolated guest.
+
+systemctl show asterisk -p NRestarts,SubState
+asterisk -rx 'core waitfullybooted'
+  Wait for Asterisk has fully booted. Check the restart count again.
+  The final check showed NRestarts=0 after the service restart.
+
+asterisk -rx 'logger show channels'
+fail2ban-client -t
+fail2ban-client ping
+  The messages, security and full channels were enabled. I got Server replied: pong.
+
+  Under PBX and Extensions I added two generic PJSIP devices.
+  I used distinct numbers, names and credentials. I left voicemail off.
+  I reopened the menu to verify 2220 and 2221 before applying the changes.
+
+systemctl show amportal-reload -p Result,ExecMainStatus
+asterisk -rx 'pjsip show transports'
+asterisk -rx 'pjsip show endpoints'
+asterisk -rx 'module show like pbx_config.so'
+  Result=success and ExecMainStatus=0 came before the route checks.
+  The driver was active but pbx_config.so reported Not Running.
+  With no active calls I loaded the module in the guest and rechecked both routes.
+
+asterisk -rx 'dialplan show 2220@from-internal'
+asterisk -rx 'dialplan show 2221@from-internal'
+asterisk -rx 'dialplan show 2220@ext-local'
+asterisk -rx 'dialplan show 2221@ext-local'
+  Both numbers appeared in both contexts.
+
+asterisk -rx 'module show like odbc'
+asterisk -rx 'cdr show status'
+asterisk -rx 'core show channels count'
+  After the final change I saw seven running ODBC modules, Adaptive ODBC and csv.
+  I checked the local CSV to verify the time after answer.
+
+  Calls from 2221 to 2220 on the managed PBX
+  RTP received/sent          2220 -> 2221       2221 -> 2220
+  Frequency                  950 Hz             600 Hz
+  First call                 199/200            200/200
+  Comparison without ODBC    199/200            200/200
+  Original list restored     200/200            200/200
+  Last call                  ANSWERED           4 billsec
+  The call ended with 0 active channels. No physical phones were involved.
+
+4. Pending test with two physical phones
+
+  Reserve two available numbers with separate credentials. Use one phone per
+  extension on an isolated network. Check the port for each transport
+  and verify the contacts before dialing.
   The notes suggest SIP 5060/UDP and RTP 10000–20000/UDP.
   Keep access controls enabled. Redact registration details.
 
@@ -56,6 +105,6 @@ systemctl show asterisk -p NRestarts
   PJSIP        pjsip show endpoints
                pjsip show contacts
 
-  Look for one reachable contact per phone. Call 2220 from 2221,
+  Look for one reachable contact per phone. Call the other number,
   answer and take turns speaking. Check the CDR and the audio at
   both ends. Try *43 only if the echo service is enabled.

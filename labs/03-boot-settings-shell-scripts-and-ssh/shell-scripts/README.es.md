@@ -14,7 +14,7 @@ La terminal rechaza `LS`, mientras que `ls` funciona. `./back.sh` devuelve `Perm
 
 ## 2. Fallo al listar el respaldo
 
-El script informa que creó un archivo, pero `tar -tzvf bak_11-06-2025:19:09.tar.gz` falla con `Cannot connect` y estado 128. Los dos puntos del nombre coinciden con el lugar donde tar divide la cadena. Este intento no permite validar el respaldo.
+El script anuncia que creó el respaldo. Al ejecutar `tar -tzvf bak_11-06-2025:19:09.tar.gz`, `tar` intenta conectar con `bak_11-06-2025` y muestra `Cannot connect`. El corte coincide con los dos puntos del nombre. La línea `tar: Child returned status 128` corresponde al proceso hijo. El listado falló y quedó pendiente verificar el contenido.
 
 ![Fallo al listar el respaldo](images/the-archive-listing-fails.png)
 

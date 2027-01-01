@@ -42,11 +42,60 @@ systemctl show asterisk -p NRestarts
   Cada fracción indica paquetes recibidos frente a paquetes enviados.
   El CDR mide el tiempo de llamada. El audio se verificó por separado.
 
-3. Plan de los apuntes para teléfonos físicos, pendiente de ejecución
+3. Central administrada desde Issabel en la tercera VM
 
-  Con la administración de la PBX operativa, crea 2221 y 2220 con
-  claves distintas. Configura un teléfono por extensión en una red
-  aislada y comprueba los puertos efectivos antes de registrar.
+  En esta prueba la central principal usó 127.0.0.1:5060/UDP.
+  No utilicé el puerto temporal 15060 del ensayo anterior.
+  Verifiqué estas consultas en el huésped aislado.
+
+systemctl show asterisk -p NRestarts,SubState
+asterisk -rx 'core waitfullybooted'
+  Espera Asterisk has fully booted. Repite el contador de reinicios.
+  Al final observé NRestarts=0 después de reiniciar el servicio.
+
+asterisk -rx 'logger show channels'
+fail2ban-client -t
+fail2ban-client ping
+  Se habilitaron messages, security y full. Recibí Server replied: pong.
+
+  Desde PBX y Extensiones, añadí dos dispositivos PJSIP genéricos.
+  Elegí números, nombres y claves diferentes. Dejé el buzón desactivado.
+  Volví al menú para confirmar 2220 y 2221 antes de aplicar los cambios.
+
+systemctl show amportal-reload -p Result,ExecMainStatus
+asterisk -rx 'pjsip show transports'
+asterisk -rx 'pjsip show endpoints'
+asterisk -rx 'module show like pbx_config.so'
+  Result=success y ExecMainStatus=0 precedieron a la prueba de rutas.
+  El controlador estaba activo, pero pbx_config.so indicaba Not Running.
+  Cargué ese módulo en la VM sin llamadas y volví a consultar las rutas.
+
+asterisk -rx 'dialplan show 2220@from-internal'
+asterisk -rx 'dialplan show 2221@from-internal'
+asterisk -rx 'dialplan show 2220@ext-local'
+asterisk -rx 'dialplan show 2221@ext-local'
+  Ambos números aparecieron en los dos contextos.
+
+asterisk -rx 'module show like odbc'
+asterisk -rx 'cdr show status'
+asterisk -rx 'core show channels count'
+  Tras el ajuste final vi siete módulos ODBC activos, Adaptive ODBC y csv.
+  Consulté el CSV local para comprobar el tiempo tras la respuesta.
+
+  Pruebas de 2221 a 2220 en la central administrada
+  RTP recibido/enviado       2220 -> 2221       2221 -> 2220
+  Frecuencia                 950 Hz             600 Hz
+  Primera llamada            199/200            200/200
+  Comparación sin ODBC       199/200            200/200
+  Lista original restaurada  200/200            200/200
+  Última llamada             ANSWERED           4 billsec
+  Al colgar quedaron 0 canales activos. No intervino ningún teléfono físico.
+
+4. Prueba pendiente en dos teléfonos físicos
+
+  Reserva dos números libres con claves distintas. Usa un teléfono por
+  extensión en una red aislada. Comprueba el puerto de cada transporte
+  y verifica los contactos antes de marcar.
   Los apuntes proponen SIP 5060/UDP y RTP 10000–20000/UDP.
   Mantén activos los controles de acceso. Oculta datos de registro.
 
@@ -56,6 +105,6 @@ systemctl show asterisk -p NRestarts
   PJSIP        pjsip show endpoints
                pjsip show contacts
 
-  Espera un contacto disponible por teléfono. Llama de 2221 a 2220,
+  Espera un contacto disponible por teléfono. Llama de un número al otro,
   contesta y habla por turnos. Comprueba el CDR y el audio en cada
   extremo. Prueba *43 solo si el servicio de eco está habilitado.

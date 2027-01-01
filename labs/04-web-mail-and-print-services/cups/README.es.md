@@ -22,7 +22,7 @@ CUPS muestra las colas `PDF` y `PDFlol`, ambas en estado `Idle`.
 
 ## 4. Archivo PDF en el servidor
 
-`ls -l /var/spool/cups-pdf/ANONYMOUS` muestra `Microsoft_Word_-_HOLA.docx.pdf`, el archivo generado por la impresión desde Windows.
+`ls -l /var/spool/cups-pdf/ANONYMOUS` muestra `Microsoft_Word_-_HOLA.docx.pdf` con un tamaño de 4257 bytes. La práctica contemplaba imprimir desde Windows. Este listado confirma el archivo en el servidor. Para identificar al cliente que envió el trabajo habría que consultar el registro de la cola.
 
 ![Archivo PDF en el servidor](images/pdf-output-on-the-server.png)
 

@@ -30,11 +30,11 @@ La entrada `* * * * * /home/lab01/sync.sh` programa el script cada minuto. La en
 
 ![Una sincronización por minuto](images/one-synchronization-per-minute.png)
 
-## 5. Archivo nuevo en la réplica
+## 5. Comprobar el contenido de la réplica
 
-El segundo `ls` en el destino muestra `replica-test.txt` junto a los archivos numerados. El archivo se acababa de crear en el servidor de origen.
+En el destino, `ls` muestra archivos numerados y un nombre parcialmente oculto. Con un solo listado no se puede saber cuándo llegó ese archivo ni si lo copió la tarea de cron. Para comprobar la réplica, guarda un listado del destino, crea en el origen un archivo de prueba como `replica-test.txt` y compara el listado después de la siguiente ejecución programada. Contrasta la hora con el registro de la tarea.
 
-![Archivo nuevo en la réplica](images/new-file-on-the-replica.png)
+![Comprobar el contenido de la réplica](images/new-file-on-the-replica.png)
 
 [Video](https://youtu.be/Kh-dhhee4X4) · [Apuntes y comandos](commands.es.txt)
 

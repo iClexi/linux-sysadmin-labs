@@ -2,7 +2,7 @@
 
 # Issabel PBX on Rocky Linux
 
-Two boots stopped at the timer check. With `noapic` I could open the Issabel 5 installer. In a separate QEMU guest I installed the system, checked the web sign-in form and verified a two-way audio call on a temporary Asterisk instance. Provisioning extensions through Issabel remained unverified on that installation.
+In QEMU, `noapic` let me get past the timer failure and open the Issabel 5 installer. I first tested audio on a temporary instance. On another installation I added two extensions through Issabel, recovered the PBX after a reboot and verified a call with two-way audio. The test clients ran inside one virtual machine.
 
 ## 1. Identify the Q35 boot failure
 
@@ -206,11 +206,263 @@ I recreated the two temporary endpoints. From 2220 to 2221 I received 199 of 200
 
 ## 27. Identify the limits of this installation
 
-The main service was still missing PBX management files. The `issabel-firstboot`, `amportal-reload` and `fail2ban` units reported failures. The previous call verifies the telephony engine with two software clients inside one VM. Provisioning through the Issabel interface, traffic between machines and physical phones still require separate tests.
+The main service was still missing PBX management files. The `issabel-firstboot`, `amportal-reload` and `fail2ban` units reported failures. The previous call verifies the telephony engine with two software clients inside one VM. I prepared another installation to test provisioning through Issabel. The next steps cover that machine.
 
 ![Identify the limits of this installation](images/management-still-incomplete.png)
 
 [Open the full-size image](images/management-still-incomplete.png) · Typeset excerpt from the local log.
+
+## 28. Separate first boot from the setup wizard
+
+To test the Issabel-managed PBX, I prepared a third isolated VM. I held the wizard behind a local startup condition. Although the service was marked active, `systemctl show asterisk -p NRestarts` showed 1128 restarts. The control socket was missing, the page returned 500 and the installer was still pending.
+
+![Separate first boot from the setup wizard](images/third-installation-preflight.png)
+
+[Open the full-size image](images/third-installation-preflight.png) · Typeset excerpt from the local log.
+
+## 29. Wait for Asterisk to accept queries
+
+I matched the denials to the previous test and applied the local database and application path fixes in the guest. I waited for MariaDB, the confirmation from `asterisk -rx 'core waitfullybooted'` and the sign-in form. With the restart counter steady at 1130, I satisfied the lab condition and started `issabel-firstboot.service`.
+
+![Wait for Asterisk to accept queries](images/firstboot-readiness-check.png)
+
+[Open the full-size image](images/firstboot-readiness-check.png) · Typeset excerpt from the local log.
+
+## 30. Recognize the start of the IssabelPBX installation
+
+The guest console showed `Installing IssabelPBX, please wait...`. I let it progress before checking the files. This message confirms that installation started.
+
+![Recognize the start of the IssabelPBX installation](images/install-pbx-console.png)
+
+[Open the full-size image](images/install-pbx-console.png)
+
+## 31. Follow database setup
+
+The wizard moved to `Applying MariaDB script` and named `endpointconfig_install.sql`. I let the installer run its own script. This screen shows the database setup phase.
+
+![Follow database setup](images/endpoint-schema-console.png)
+
+[Open the full-size image](images/endpoint-schema-console.png)
+
+## 32. Check which files appeared
+
+I checked for `amportal`, the administration entry point and the Asterisk configuration. This guest had `config.php`, `extensions.conf` and `pjsip.conf`. I checked that both MariaDB directories existed without displaying their contents. Setup was still in progress.
+
+![Check which files appeared](images/pbx-management-files.png)
+
+[Open the full-size image](images/pbx-management-files.png) · Typeset excerpt from the local log.
+
+## 33. Choose the PBX language
+
+In `Select PBX language` I selected `Spanish` and confirmed with `OK`. The asterisk indicates the choice on this guest. The earlier VirtualBox example showed the video author’s choice.
+
+![Choose the PBX language](images/spanish-selected-console.png)
+
+[Open the full-size image](images/spanish-selected-console.png)
+
+## 34. Select the default channel driver
+
+I chose `chan_pjsip`. The dialog lists 5060 as the primary port and 5066 as the secondary port. I checked the actual UDP transport later before configuring the clients.
+
+![Select the default channel driver](images/pjsip-selected-console.png)
+
+[Open the full-size image](images/pjsip-selected-console.png)
+
+## 35. Find the log Fail2Ban expects
+
+During setup I ran `systemctl is-active fail2ban` and tested the configuration with `fail2ban-client -t`. The message singles out the Asterisk jail. It lacked a usable log at `/var/log/asterisk/messages`.
+
+![Find the log Fail2Ban expects](images/asterisk-log-required.png)
+
+[Open the full-size image](images/asterisk-log-required.png) · Typeset excerpt from the local log.
+
+## 36. Record how setup ended
+
+The `/installamp` flag was gone, but `journalctl -b -u issabel-firstboot` showed `status=1/HUP`. I kept that result and checked each service separately. There were no PJSIP extensions at this point.
+
+![Record how setup ended](images/wizard-service-hangup.png)
+
+[Open the full-size image](images/wizard-service-hangup.png) · Typeset excerpt from the local log.
+
+## 37. Follow the configuration links
+
+Using `readlink -e`, I compared the Asterisk paths with their targets. Fifteen links led to configuration files labeled as web content. I corrected those targets in the guest, reloaded logging and used `asterisk -rx 'logger show channels'` to confirm that `messages`, `security` and `full` were enabled.
+
+![Follow the configuration links](images/pbx-log-files-enabled.png)
+
+[Open the full-size image](images/pbx-log-files-enabled.png) · Typeset excerpt from the local log.
+
+## 38. Check Fail2Ban after restoring the log
+
+I repeated `fail2ban-client -t` and started the service. After `fail2ban-client ping` returned `pong`, I checked `fail2ban-client status asterisk` and `fail2ban-client status apache-auth`. Both queries returned the status of the requested jail.
+
+![Check Fail2Ban after restoring the log](images/verify-two-jails.png)
+
+[Open the full-size image](images/verify-two-jails.png) · Typeset excerpt from the local log.
+
+## 39. Reach the extension form
+
+The direct address had returned 500. I signed in with a test account, followed **PBX → PBX Configuration → Extensions** and found the generic PJSIP device. I used a local client to submit the panel’s forms on this VM. This log summarizes that navigation. I could not isolate the cause of the earlier 500.
+
+![Reach the extension form](images/extension-menu-device.png)
+
+[Open the full-size image](images/extension-menu-device.png) · Typeset excerpt from the local log.
+
+## 40. Detect an extension that was never saved
+
+I selected generic PJSIP, entered `2220` with display name `Lab 2220` and left voicemail off. The form submission finished, but the extension list was still empty on a fresh read. The last line is the test assertion that expected the new number to appear.
+
+![Detect an extension that was never saved](images/first-save-no-extension.png)
+
+[Open the full-size image](images/first-save-no-extension.png) · Typeset excerpt from the local log.
+
+## 41. Check whether the voicemail template can be read
+
+The error pointed to the voicemail module trying to save an empty configuration. The audit log confirmed that PHP could not read `voicemail.conf`. I verified that the template referenced two local files and contained no subscribers. I applied the guest’s read label to that template, preserving its owner, group and mode.
+
+![Check whether the voicemail template can be read](images/empty-voicemail-template.png)
+
+[Open the full-size image](images/empty-voicemail-template.png) · Typeset excerpt from the local log.
+
+## 42. Save 2220 and 2221 through the panel
+
+I submitted 2220 again. A new visit to the menu confirmed the number even though my first response summary had hit a text encoding error. I added 2221 with a different name and credential. Both numbers appeared after reopening Extensions. Both use the `from-internal` context.
+
+![Save 2220 and 2221 through the panel](images/two-managed-extensions.png)
+
+[Open the full-size image](images/two-managed-extensions.png) · Typeset excerpt from the local log.
+
+## 43. Read the device selector and extension list
+
+The selector on the left shows `Dispositivo PJSIP genérico - Port:5060`. The list on the right shows `2220: Lab 2220` and `2221: Lab 2221`. I captured these two panel fragments after the restart, when the numbers had been saved. To check whether the clients are registered, inspect the contacts.
+
+![Read the device selector and extension list](images/extension-panel-detail.png)
+
+[Open the full-size image](images/extension-panel-detail.png) · Partial view of the guest’s form and menu. I rendered both fragments together with their local styles, omitting submission controls and sign-in details.
+
+## 44. Apply the saved configuration
+
+After checking that there were no active channels, I started `amportal-reload.service`. The unit finished with `ExecMainStatus=0`. I counted four transports in `asterisk -rx 'pjsip show transports'`. The test used UDP port 5060.
+
+![Apply the saved configuration](images/apply-two-extensions.png)
+
+[Open the full-size image](images/apply-two-extensions.png) · Typeset excerpt from the local log.
+
+## 45. Look up both numbers in the dialplan
+
+`pjsip show endpoints` already listed 2220 and 2221. I ran `dialplan show 2220@from-internal` and repeated it for 2221. Neither number had an active dialplan route. The panel had already saved both devices.
+
+![Look up both numbers in the dialplan](images/internal-route-missing.png)
+
+[Open the full-size image](images/internal-route-missing.png) · Typeset excerpt from the local log.
+
+## 46. Identify the missing module
+
+`extensions_additional.conf` contained both numbers, but `module show like pbx_config.so` reported `Not Running`. The PJSIP driver and dial application were running. A reload attempt prompted me to load the module first.
+
+![Identify the missing module](images/text-dialplan-module.png)
+
+[Open the full-size image](images/text-dialplan-module.png) · Typeset excerpt from the local log.
+
+## 47. Load the text dialplan
+
+With no calls in progress I ran `asterisk -rx 'module load pbx_config.so'`. The `from-internal` and `ext-local` contexts appeared. The total of 363 extensions counts entries throughout the dialplan, including internal application entries. I created only two test accounts.
+
+![Load the text dialplan](images/pbx-config-start.png)
+
+[Open the full-size image](images/pbx-config-start.png) · Typeset excerpt from the local log.
+
+## 48. Place a call through the Issabel-managed PBX
+
+I registered two software clients at `127.0.0.1:5060` and called 2220 from 2221. Both registrations and the invitation received a 200 response. After hangup I checked the PCMU tones. I received 199 of 200 packets carrying the 950 Hz tone and all 200 carrying the 600 Hz tone.
+
+![Place a call through the Issabel-managed PBX](images/managed-call.png)
+
+[Open the full-size image](images/managed-call.png) · Typeset excerpt from the local log.
+
+## 49. Boot the installed system again
+
+I shut down the VM and started the same installation without the ISO. The web page returned 200 again, but `systemctl show asterisk -p NRestarts` rose from 2 to 3 during one check and reached 13 before I stopped the service. The lab condition kept the setup wizard out of this boot.
+
+![Boot the installed system again](images/first-boot-after-setup.png)
+
+[Open the full-size image](images/first-boot-after-setup.png) · Typeset excerpt from the local log.
+
+## 50. Isolate the startup failure
+
+I saved `modules.conf` and separately tested load order, speech recognition, media components and other optional modules. The failure persisted. When I temporarily left out the seven ODBC modules in the lab copy, Asterisk finished starting. This was a diagnostic comparison. I restored the original list later.
+
+![Isolate the startup failure](images/odbc-comparison.png)
+
+[Open the full-size image](images/odbc-comparison.png) · Typeset excerpt from the local log.
+
+## 51. Follow the ODBC directory reference
+
+I reopened the panel, found both numbers and repeated the call. The local CSV now contained two answered calls. I followed the `#include odbc/*.conf` directive in `func_odbc.conf`. The directory was a link to a web module directory containing one configuration file.
+
+![Follow the ODBC directory reference](images/odbc-path.png)
+
+[Open the full-size image](images/odbc-path.png) · Typeset excerpt from the local log.
+
+## 52. Restore the PBX modules
+
+The audit log recorded a directory read denial for Asterisk. I checked the target using `readlink -e` and its labels with `matchpathcon`. I adjusted the directory and its single file in this guest. With no active channels, I restored `modules.conf` and compared it byte for byte with the original.
+
+![Restore the PBX modules](images/odbc-restore.png)
+
+[Open the full-size image](images/odbc-restore.png) · Typeset excerpt from the local log.
+
+## 53. Check for a regression in web access
+
+Asterisk started with the original configuration and the ODBC modules, but the web form returned 500 again. The `index.php` trace pointed to directory listing. The audit log confirmed that PHP was now unable to read the directory.
+
+![Check for a regression in web access](images/web-and-pbx-diverge.png)
+
+[Open the full-size image](images/web-and-pbx-diverge.png) · Typeset excerpt from the local log.
+
+## 54. Verify access from both services
+
+I applied a dedicated label to that directory in the VM so both services could read it. I added no write rules. The included file retained its Asterisk label. The web check returned 200 and the restart counter stayed at zero with SELinux still `Enforcing`.
+
+![Verify access from both services](images/odbc-web-read.png)
+
+[Open the full-size image](images/odbc-web-read.png) · Typeset excerpt from the local log.
+
+## 55. Restart Asterisk with its original configuration
+
+I checked for active calls and restarted the service with `systemctl restart asterisk`. I waited for `core waitfullybooted`. All seven ODBC modules and `pbx_config.so` returned. I separately verified HTTPS and `fail2ban-client ping`. No clients were registered at this point.
+
+![Restart Asterisk with its original configuration](images/restart-with-all-modules.png)
+
+[Open the full-size image](images/restart-with-all-modules.png) · Typeset excerpt from the local log.
+
+## 56. Recheck the routes for 2220 and 2221
+
+I signed back in and confirmed that the panel had retained both extensions. I looked up each number in `from-internal` and `ext-local`. All four queries returned routes. The total of three PJSIP objects includes an additional PBX object. The test used 2220 and 2221.
+
+![Recheck the routes for 2220 and 2221](images/internal-routes-ready.png)
+
+[Open the full-size image](images/internal-routes-ready.png) · Typeset excerpt from the local log.
+
+## 57. Measure audio after restoring the modules
+
+I registered both clients again and repeated the call. Both sides confirmed hangup. Each side received 200 of 200 RTP packets carrying the tone generated by its peer. This measurement covers the VM loopback interface. A call between separate devices can take a different network path.
+
+![Measure audio after restoring the modules](images/managed-call-restored.png)
+
+[Open the full-size image](images/managed-call-restored.png) · Typeset excerpt from the local log.
+
+## 58. Cross-check duration and final status
+
+I filtered the local CSV by source 2221, destination 2220 and `ANSWERED` status. I found three calls on this installation. The last recorded four seconds after answer. The active channel count returned to zero. I checked audio using tones and packets, and duration using the call record.
+
+![Cross-check duration and final status](images/final-local-call-record.png)
+
+[Open the full-size image](images/final-local-call-record.png) · Typeset excerpt from the local log.
+
+The last restart was of the Asterisk service. I did not repeat a full machine boot after the final change. `issabel-firstboot` had ended with `HUP`, and `fixfonts.service` still failed because `hyla.conf` was missing. A test with two phones on separate devices remains open. I did not test trunks, fax or external calls.
+
+I used the [Issabel extension guide](https://ccmanual.issabel.com/en/pbx-setup/extensions-creation.html) to interpret the form. To check startup I consulted the Asterisk documentation on the [module loader](https://docs.asterisk.org/Configuration/Core-Configuration/Configuring-the-Asterisk-Module-Loader/) and [ODBC connectivity](https://docs.asterisk.org/Configuration/Interfaces/Back-end-Database-and-Realtime-Connectivity/ODBC/Configuring-res_odbc/).
 
 The [Asterisk call detail record specification](https://docs.asterisk.org/Configuration/Reporting/Call-Detail-Records-CDR/CDR-Specification/) distinguishes time after answer (`billsec`) from total duration. I consulted [Red Hat’s SELinux troubleshooting guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/using_selinux/troubleshooting-problems-related-to-selinux_using-selinux) to interpret denials. The policy changes apply to this VM.
 

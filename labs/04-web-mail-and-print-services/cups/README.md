@@ -22,7 +22,7 @@ CUPS lists two queues, `PDF` and `PDFlol`, both in the `Idle` state.
 
 ## 4. PDF output on the server
 
-`ls -l /var/spool/cups-pdf/ANONYMOUS` shows `Microsoft_Word_-_HOLA.docx.pdf`, the output from the Windows print job.
+`ls -l /var/spool/cups-pdf/ANONYMOUS` lists `Microsoft_Word_-_HOLA.docx.pdf` at 4,257 bytes. The exercise called for printing from Windows. The listing confirms the file on the server. Identifying the client that submitted the job would require checking the queue log.
 
 ![PDF output on the server](images/pdf-output-on-the-server.png)
 

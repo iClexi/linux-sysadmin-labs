@@ -50,7 +50,7 @@ The shell rejects `LS`, while `ls` works. `./back.sh` returns `Permission denied
 
 ### 2. The archive listing fails
 
-The backup script reports a file, but `tar -tzvf bak_11-06-2025:19:09.tar.gz` fails with `Cannot connect` and status 128. The colon in the name coincides with the point where tar splits the string. This attempt does not verify the archive.
+The script reports that it created the archive. When I run `tar -tzvf bak_11-06-2025:19:09.tar.gz`, `tar` tries to connect to `bak_11-06-2025` and reports `Cannot connect`. The split occurs at the colon in the filename. The line `tar: Child returned status 128` refers to the child process. Listing failed and the contents still need verification.
 
 ![The archive listing fails](shell-scripts/images/the-archive-listing-fails.png)
 

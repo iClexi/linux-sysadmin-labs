@@ -32,11 +32,11 @@ The entry `* * * * * /home/lab01/sync.sh` schedules the script once per minute. 
 
 ![One synchronization per minute](rsync/images/one-synchronization-per-minute.png)
 
-### 5. New file on the replica
+### 5. Check the replica contents
 
-A second `ls` on the destination shows `replica-test.txt` alongside the numbered files. The file had just been created on the source server.
+On the destination, `ls` shows numbered files and a partially hidden filename. A single listing cannot establish when the file arrived or whether the cron job copied it. To check replication, save a destination listing, create a test file such as `replica-test.txt` on the source and compare the listing after the next scheduled run. Check the time against the job log.
 
-![New file on the replica](rsync/images/new-file-on-the-replica.png)
+![Check the replica contents](rsync/images/new-file-on-the-replica.png)
 
 [Video](https://youtu.be/Kh-dhhee4X4) · [Notes and commands](rsync/commands.en.txt) · [Topic guide](rsync/README.md)
 

@@ -4,7 +4,7 @@
 
 ## Central telefónica Issabel en Rocky Linux
 
-Dos arranques se detuvieron en el temporizador. Con `noapic` pude abrir el instalador de Issabel 5. En otra máquina QEMU instalé el sistema, comprobé el acceso al formulario web y verifiqué una llamada con audio en ambos sentidos en una instancia temporal de Asterisk. La administración de extensiones desde Issabel quedó pendiente en esa instalación.
+En QEMU, `noapic` me permitió superar el fallo del temporizador y abrir el instalador de Issabel 5. Primero probé el audio con una instancia temporal. En otra instalación di de alta dos extensiones desde Issabel, recuperé la central tras un reinicio y comprobé una llamada con audio en ambos sentidos. Las pruebas se hicieron con clientes de software dentro de una sola máquina virtual.
 
 ### 1. Localizar el fallo de arranque en Q35
 
@@ -208,11 +208,263 @@ Volví a crear los dos terminales temporales. De 2220 a 2221 recibí 199 de 200 
 
 ### 27. Delimitar lo que funcionó en esta instalación
 
-En el servicio principal seguían faltando los archivos de gestión de la PBX. Las unidades `issabel-firstboot`, `amportal-reload` y `fail2ban` aparecían fallidas. La llamada anterior prueba el motor de telefonía con dos clientes de software dentro de una VM. Quedan por comprobar el alta desde la interfaz de Issabel, la red entre equipos y los teléfonos físicos.
+En el servicio principal seguían faltando los archivos de gestión de la PBX. Las unidades `issabel-firstboot`, `amportal-reload` y `fail2ban` aparecían fallidas. La llamada anterior prueba el motor de telefonía con dos clientes de software dentro de una VM. Para comprobar el alta desde Issabel preparé otra instalación. Las pruebas siguientes corresponden a esa máquina.
 
 ![Delimitar lo que funcionó en esta instalación](issabel/images/management-still-incomplete.png)
 
 [Abrir la imagen a tamaño completo](issabel/images/management-still-incomplete.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 28. Separar el primer arranque del asistente
+
+Para probar la central de Issabel preparé una tercera VM aislada. Hice que el asistente esperara una condición local. Con `systemctl show asterisk -p NRestarts` vi 1128 reinicios aunque el servicio figuraba activo. Faltaba el socket de control, la página devolvía 500 y el instalador aún estaba pendiente.
+
+![Separar el primer arranque del asistente](issabel/images/third-installation-preflight.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/third-installation-preflight.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 29. Esperar a que Asterisk acepte consultas
+
+Contrasté las denegaciones con las del ensayo anterior y apliqué en la VM los ajustes de la base local y las rutas de la aplicación. Esperé a que MariaDB respondiera, a que `asterisk -rx 'core waitfullybooted'` confirmara el arranque y a que apareciera el formulario. Con el contador estable en 1130, cumplí la condición del laboratorio e inicié `issabel-firstboot.service`.
+
+![Esperar a que Asterisk acepte consultas](issabel/images/firstboot-readiness-check.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/firstboot-readiness-check.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 30. Identificar el inicio de la instalación de IssabelPBX
+
+En la consola del huésped apareció `Installing IssabelPBX, please wait...`. Dejé que avanzara antes de consultar los archivos. El mensaje confirma que la instalación empezó.
+
+![Identificar el inicio de la instalación de IssabelPBX](issabel/images/install-pbx-console.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/install-pbx-console.png)
+
+### 31. Seguir la instalación de las tablas
+
+El asistente pasó a `Applying MariaDB script` e identificó `endpointconfig_install.sql`. Dejé que el propio asistente ejecutara el script. Esta pantalla muestra la fase de carga de la base de datos.
+
+![Seguir la instalación de las tablas](issabel/images/endpoint-schema-console.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/endpoint-schema-console.png)
+
+### 32. Comprobar qué archivos aparecieron
+
+Busqué `amportal`, el archivo de entrada del administrador y la configuración de Asterisk. En esta VM ya existían `config.php`, `extensions.conf` y `pjsip.conf`. Comprobé la presencia de las dos carpetas de MariaDB sin mostrar su contenido. El asistente seguía en curso.
+
+![Comprobar qué archivos aparecieron](issabel/images/pbx-management-files.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/pbx-management-files.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 33. Elegir el idioma de la central
+
+En `Select PBX language` marqué `Spanish` y confirmé con `OK`. El asterisco señala la selección de esta máquina. El ejemplo anterior de VirtualBox mostraba la selección del autor del vídeo.
+
+![Elegir el idioma de la central](issabel/images/spanish-selected-console.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/spanish-selected-console.png)
+
+### 34. Seleccionar el controlador predeterminado
+
+Elegí `chan_pjsip`. La pantalla anuncia el puerto principal 5060 y el secundario 5066. Comprobé después cuál utilizaba realmente el transporte UDP antes de configurar los clientes.
+
+![Seleccionar el controlador predeterminado](issabel/images/pjsip-selected-console.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/pjsip-selected-console.png)
+
+### 35. Localizar el registro que necesita Fail2Ban
+
+Durante la instalación consulté `systemctl is-active fail2ban` y probé la configuración con `fail2ban-client -t`. El mensaje identifica el filtro de Asterisk. Faltaba un registro utilizable en `/var/log/asterisk/messages`.
+
+![Localizar el registro que necesita Fail2Ban](issabel/images/asterisk-log-required.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/asterisk-log-required.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 36. Registrar cómo terminó el asistente
+
+La marca `/installamp` desapareció, pero `journalctl -b -u issabel-firstboot` mostró `status=1/HUP`. Conservé ese resultado y comprobé cada servicio por separado. En esta consulta todavía no había extensiones PJSIP.
+
+![Registrar cómo terminó el asistente](issabel/images/wizard-service-hangup.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/wizard-service-hangup.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 37. Seguir los enlaces de configuración
+
+Con `readlink -e` comparé las rutas de Asterisk con sus destinos. Quince enlaces llevaban a archivos de configuración con etiquetas de contenido web. Ajusté únicamente esos destinos en la VM, recargué el registro y comprobé con `asterisk -rx 'logger show channels'` que aparecieran `messages`, `security` y `full`.
+
+![Seguir los enlaces de configuración](issabel/images/pbx-log-files-enabled.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/pbx-log-files-enabled.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 38. Comprobar Fail2Ban después de recuperar el registro
+
+Repetí `fail2ban-client -t` e inicié el servicio. Tras recibir `pong` de `fail2ban-client ping`, consulté `fail2ban-client status asterisk` y `fail2ban-client status apache-auth`. Ambas consultas devolvieron el estado del filtro solicitado.
+
+![Comprobar Fail2Ban después de recuperar el registro](issabel/images/verify-two-jails.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/verify-two-jails.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 39. Llegar al formulario de extensiones
+
+La dirección directa había devuelto 500. Con una cuenta de prueba inicié sesión en el panel, seguí **PBX → Configuración PBX → Extensiones** y encontré el dispositivo PJSIP genérico. En esta VM usé un cliente local que envió los formularios del panel. Este registro resume el recorrido. No pude aislar la causa del primer 500.
+
+![Llegar al formulario de extensiones](issabel/images/extension-menu-device.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/extension-menu-device.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 40. Detectar un alta que no se guardó
+
+Seleccioné PJSIP genérico e introduje `2220` y el nombre `Lab 2220`. Dejé el buzón desactivado. El envío terminó, pero al consultar de nuevo la lista seguía habiendo cero extensiones. La última línea corresponde a la comprobación que exigía ver el número guardado.
+
+![Detectar un alta que no se guardó](issabel/images/first-save-no-extension.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/first-save-no-extension.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 41. Comprobar la lectura de la plantilla del buzón
+
+El error apuntaba al guardado de una configuración vacía en el módulo de buzón. El registro de auditoría confirmó que PHP no podía leer `voicemail.conf`. Verifiqué que la plantilla solo incluía dos archivos locales y ninguna cuenta de abonado. Apliqué la etiqueta de lectura de la VM a esa plantilla y conservé propietario, grupo y modo.
+
+![Comprobar la lectura de la plantilla del buzón](issabel/images/empty-voicemail-template.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/empty-voicemail-template.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 42. Guardar 2220 y 2221 desde el panel
+
+Repetí el alta de 2220. Una nueva visita al menú confirmó el número, aunque mi primer informe de respuesta había fallado al mostrar caracteres. Añadí 2221 con otro nombre y una clave distinta. Al volver a abrir Extensiones aparecieron ambos números. Los dos usan el contexto `from-internal`.
+
+![Guardar 2220 y 2221 desde el panel](issabel/images/two-managed-extensions.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/two-managed-extensions.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 43. Leer el selector y la lista de extensiones
+
+A la izquierda se ve `Dispositivo PJSIP genérico - Port:5060`. A la derecha aparecen `2220: Lab 2220` y `2221: Lab 2221`. Tomé estos dos fragmentos del panel tras el reinicio, cuando los números ya estaban guardados. Para comprobar si los clientes están registrados hace falta consultar los contactos.
+
+![Leer el selector y la lista de extensiones](issabel/images/extension-panel-detail.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/extension-panel-detail.png) · Vista parcial del formulario y del menú de la VM. Rendericé juntos los dos fragmentos con sus estilos locales, sin controles de envío ni datos de acceso.
+
+### 44. Aplicar la configuración guardada
+
+Comprobé que no hubiera canales activos e inicié `amportal-reload.service`. La unidad terminó con `ExecMainStatus=0`. En `asterisk -rx 'pjsip show transports'` conté cuatro transportes. El que usé para la prueba fue UDP 5060.
+
+![Aplicar la configuración guardada](issabel/images/apply-two-extensions.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/apply-two-extensions.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 45. Comprobar los números en el plan de marcado
+
+`pjsip show endpoints` ya incluía 2220 y 2221. Consulté `dialplan show 2220@from-internal` y repetí la consulta para 2221. Ninguno tenía una ruta de marcado activa. El panel ya había guardado los dos dispositivos.
+
+![Comprobar los números en el plan de marcado](issabel/images/internal-route-missing.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/internal-route-missing.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 46. Identificar qué módulo faltaba
+
+`extensions_additional.conf` contenía los números. Sin embargo, `module show like pbx_config.so` devolvió `Not Running`. El controlador PJSIP y la aplicación de marcado estaban activos. Al intentar recargar el módulo, la consola indicó que primero debía cargarlo.
+
+![Identificar qué módulo faltaba](issabel/images/text-dialplan-module.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/text-dialplan-module.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 47. Cargar el plan de marcado
+
+Con la central sin llamadas ejecuté `asterisk -rx 'module load pbx_config.so'`. Aparecieron `from-internal` y `ext-local`. El resumen de 363 extensiones cuenta las entradas del plan completo, incluidas las internas de la aplicación. Solo creé dos cuentas de prueba.
+
+![Cargar el plan de marcado](issabel/images/pbx-config-start.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/pbx-config-start.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 48. Llamar a través de la central de Issabel
+
+Registré dos clientes de software en `127.0.0.1:5060` y llamé de 2221 a 2220. Los dos registros y la invitación recibieron una respuesta 200. Tras colgar comprobé los tonos PCMU. Llegaron 199 de 200 paquetes con el tono de 950 Hz y los 200 con el de 600 Hz.
+
+![Llamar a través de la central de Issabel](issabel/images/managed-call.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/managed-call.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 49. Volver a arrancar desde el disco
+
+Apagué la VM y arranqué la misma instalación sin la ISO. El panel volvió a responder con 200, pero `systemctl show asterisk -p NRestarts` pasó de 2 a 3 durante la consulta y acabó en 13 antes de detener el servicio. El asistente había quedado fuera de este arranque por la condición del laboratorio.
+
+![Volver a arrancar desde el disco](issabel/images/first-boot-after-setup.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/first-boot-after-setup.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 50. Aislar el fallo de arranque
+
+Guardé `modules.conf`. Probé por separado el orden de carga, el reconocimiento de voz, los componentes de medios y otros módulos opcionales. El fallo persistió. Al apartar temporalmente los siete módulos ODBC en la copia de laboratorio, Asterisk terminó de arrancar. Esta fue una prueba de diagnóstico y restauré la lista original más adelante.
+
+![Aislar el fallo de arranque](issabel/images/odbc-comparison.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/odbc-comparison.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 51. Seguir la referencia a la carpeta ODBC
+
+Al abrir de nuevo el panel encontré los dos números y repetí la llamada. El CSV local ya contabilizaba dos llamadas contestadas. Seguí la directiva `#include odbc/*.conf` de `func_odbc.conf`. La carpeta era un enlace a un directorio del módulo web con un solo archivo de configuración.
+
+![Seguir la referencia a la carpeta ODBC](issabel/images/odbc-path.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/odbc-path.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 52. Restaurar los módulos de la central
+
+La auditoría registró una denegación de lectura de Asterisk sobre ese directorio. Comprobé el destino con `readlink -e` y las etiquetas con `matchpathcon`. Ajusté las etiquetas de la carpeta y de su único archivo en la VM. Con cero canales activos recuperé el `modules.conf` original y lo comparé byte a byte con la copia.
+
+![Restaurar los módulos de la central](issabel/images/odbc-restore.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/odbc-restore.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 53. Buscar una regresión en el acceso web
+
+Asterisk arrancó con la configuración original y los módulos ODBC, pero el formulario web volvió a dar 500. La traza de `index.php` apuntó al listado del directorio. El registro de auditoría confirmó que esta vez quien no podía leerlo era PHP.
+
+![Buscar una regresión en el acceso web](issabel/images/web-and-pbx-diverge.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/web-and-pbx-diverge.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 54. Comprobar el acceso de los dos servicios
+
+Apliqué una etiqueta específica a ese directorio de la VM para permitir su lectura por los dos servicios. No añadí reglas de escritura. El archivo incluido conservó la etiqueta de Asterisk. Repetí la consulta web, obtuve 200 y comprobé que el contador de reinicios seguía a cero con SELinux en `Enforcing`.
+
+![Comprobar el acceso de los dos servicios](issabel/images/odbc-web-read.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/odbc-web-read.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 55. Reiniciar Asterisk con su configuración original
+
+Comprobé que no hubiera llamadas y reinicié el servicio con `systemctl restart asterisk`. Esperé a `core waitfullybooted`. Volvieron los siete módulos ODBC y `pbx_config.so`. Verifiqué por separado la respuesta HTTPS y `fail2ban-client ping`. En este punto aún no había clientes registrados.
+
+![Reiniciar Asterisk con su configuración original](issabel/images/restart-with-all-modules.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/restart-with-all-modules.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 56. Revisar de nuevo las rutas de 2220 y 2221
+
+Abrí otra sesión en el panel y confirmé que conservaba las extensiones. Consulté ambos números en `from-internal` y en `ext-local`. Las cuatro consultas devolvieron rutas. El total de tres objetos PJSIP incluye un objeto adicional de la central. Los dos números de este ensayo fueron 2220 y 2221.
+
+![Revisar de nuevo las rutas de 2220 y 2221](issabel/images/internal-routes-ready.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/internal-routes-ready.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 57. Medir el audio tras restaurar los módulos
+
+Registré de nuevo los clientes y repetí la llamada. Los dos extremos confirmaron el cierre. Cada lado recibió 200 de 200 paquetes RTP con el tono generado por el otro. Esta medición corresponde al bucle local de la VM. Una llamada entre equipos puede recorrer una red distinta.
+
+![Medir el audio tras restaurar los módulos](issabel/images/managed-call-restored.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/managed-call-restored.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+### 58. Contrastar la duración y el estado final
+
+Filtré el CSV local por origen 2221, destino 2220 y estado `ANSWERED`. Encontré tres llamadas en esta instalación. La última registró cuatro segundos tras la respuesta. El contador de canales quedó a cero. Comprobé el audio con los tonos y los paquetes, y la duración con el registro de llamadas.
+
+![Contrastar la duración y el estado final](issabel/images/final-local-call-record.png)
+
+[Abrir la imagen a tamaño completo](issabel/images/final-local-call-record.png) · Extracto del registro local, maquetado para facilitar la lectura.
+
+El último reinicio fue del servicio Asterisk. No repetí un arranque completo de la máquina después del ajuste final. `issabel-firstboot` había terminado con `HUP` y `fixfonts.service` seguía fallando por la ausencia de `hyla.conf`. Quedan por comprobar dos teléfonos en equipos separados. No se probaron troncales, fax ni llamadas externas.
+
+Para interpretar el formulario usé la [guía de extensiones de Issabel](https://ccmanual.issabel.com/es/pbx-setup/extensions-creation.html). Para revisar el arranque consulté la documentación de Asterisk sobre [carga de módulos](https://docs.asterisk.org/Configuration/Core-Configuration/Configuring-the-Asterisk-Module-Loader/) y [conexiones ODBC](https://docs.asterisk.org/Configuration/Interfaces/Back-end-Database-and-Realtime-Connectivity/ODBC/Configuring-res_odbc/).
 
 Consulté la [especificación de registros de llamada de Asterisk](https://docs.asterisk.org/Configuration/Reporting/Call-Detail-Records-CDR/CDR-Specification/) para distinguir el tiempo desde la respuesta (`billsec`) de la duración total. Para interpretar las denegaciones usé la [guía de diagnóstico de SELinux de Red Hat](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/using_selinux/troubleshooting-problems-related-to-selinux_using-selinux). Los cambios de política corresponden a esta VM.
 
