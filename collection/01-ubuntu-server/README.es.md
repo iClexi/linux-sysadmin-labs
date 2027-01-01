@@ -478,4 +478,4 @@ En el video se elimina la carpeta original de prueba. El comando `ls -ls ~materi
 
 ---
 
-[Anterior · Comandos de Ubuntu](../../README.es.md) · [Siguiente · Paquetes y discos](../02-packages-and-storage/README.es.md)
+[Anterior · Comandos de Ubuntu](../00-ubuntu-command-reference/README.es.md) · [Índice](../../README.es.md) · [Siguiente · Paquetes y discos](../02-packages-and-storage/README.es.md)
